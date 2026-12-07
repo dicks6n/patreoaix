@@ -79,6 +79,48 @@ main { padding: 0 !important; }
         .mt5-toast, .mt5-info-toast { max-width: 440px !important; }
     }
 
+
+    /* ═══════════ LAPTOP / DESKTOP WORKSPACE (body.mt5-desk, set by JS on wide screens with a mouse) ═══════════
+       Market Watch | Chart | New Order, with the Toolbox (Trade / History / Messages / Accounts) under the chart. */
+    #mt5-desk-bar, #mt5-desk-tabs { display: none; }
+    body.mt5-desk #mt5-app { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; border: 0 !important;
+        display: grid; grid-template-columns: 290px minmax(0, 1fr) 340px; grid-template-rows: 46px minmax(0, 1fr) 36px clamp(190px, 32vh, 320px);
+        grid-template-areas: "bar bar bar" "quotes chart order" "tabs tabs order" "tool tool order"; }
+    body.mt5-desk .mt5-status-bar, body.mt5-desk #mt5-bottom-nav, body.mt5-desk .mt5-op-back, body.mt5-desk .mt5-trade-plus { display: none !important; }
+    body.mt5-desk #mt5-desk-bar { grid-area: bar; display: flex; align-items: center; gap: 16px; padding: 0 14px; border-bottom: 1px solid var(--m-line); background: var(--m-panel); min-width: 0; }
+    #mt5-desk-bar .db-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: var(--m-text); white-space: nowrap; }
+    #mt5-desk-bar .db-brand b { color: #f5b301; } #mt5-desk-bar .db-brand small { font-weight: 600; font-size: 11px; color: var(--m-dim); margin-left: 4px; }
+    #mt5-desk-bar .db-mark { width: 26px; height: 26px; border-radius: 7px; background: #f5b301; color: #0b0e14; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+    #mt5-desk-bar .db-acct { height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--m-line); background: var(--m-bg); color: var(--m-text); font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; max-width: 300px; overflow: hidden; }
+    #mt5-desk-bar .db-figs { display: flex; gap: 18px; font-size: 12px; color: var(--m-dim); white-space: nowrap; overflow: hidden; }
+    #mt5-desk-bar .db-figs b { color: var(--m-text); font-variant-numeric: tabular-nums; margin-left: 4px; font-weight: 600; }
+    #mt5-desk-bar .db-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    #mt5-desk-bar .db-new { height: 30px; padding: 0 14px; border-radius: 8px; border: 0; background: #0a84ff; color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    #mt5-desk-bar .db-exit { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--m-line); display: inline-flex; align-items: center; justify-content: center; color: var(--m-dim); }
+    body.mt5-desk #tab-quotes { grid-area: quotes; display: block !important; border-right: 1px solid var(--m-line); min-height: 0; }
+    body.mt5-desk #tab-quotes .mt5-head { padding: 8px 10px 6px; }
+    body.mt5-desk #tab-quotes .mt5-head-title { font-size: 15px; }
+    body.mt5-desk #tab-quotes .mt5-head .mt5-circle { width: 30px; height: 30px; font-size: 12px; }
+    body.mt5-desk #tab-quotes .mt5-head > div:first-child { gap: 6px !important; }
+    body.mt5-desk #tab-quotes .mt5-head-right { gap: 6px; }
+    body.mt5-desk .mt5-quote-row { padding-top: 6px !important; padding-bottom: 6px !important; }
+    body.mt5-desk #tab-trade .mt5-empty { min-height: 90px !important; }
+    body.mt5-desk #tab-trade .mt5-empty svg { width: 36px; height: 36px; }
+    body.mt5-desk .mt5-quote-row.sel { background: rgba(10,132,255,.10); }
+    body.mt5-desk #tab-chart { grid-area: chart; display: flex !important; min-height: 0; min-width: 0; }
+    body.mt5-desk .mt5-chart-container { min-height: 0; }
+    body.mt5-desk #mt5-desk-tabs { grid-area: tabs; display: flex; align-items: stretch; gap: 2px; padding: 0 8px; border-top: 1px solid var(--m-line); border-bottom: 1px solid var(--m-line); background: var(--m-panel); }
+    #mt5-desk-tabs button { border: 0; background: transparent; color: var(--m-dim); font-size: 12.5px; font-weight: 600; padding: 0 14px; cursor: pointer; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 7px; }
+    #mt5-desk-tabs button.on { color: var(--m-text); border-bottom-color: #0a84ff; }
+    body.mt5-desk #tab-trade, body.mt5-desk #tab-history, body.mt5-desk #tab-messages, body.mt5-desk #tab-settings { grid-area: tool; min-height: 0; overflow-y: auto; }
+    body.mt5-desk #tab-trade .mt5-trade-summary { padding-top: 6px; padding-bottom: 6px; }
+    body.mt5-desk #tab-trade .mt5-trade-total { font-size: 20px; }
+    body.mt5-desk #tab-trade #mt5-site-metrics { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 18px; padding: 0 16px 6px; }
+    body.mt5-desk #tab-trade #mt5-site-metrics .mt5-detail-row { padding: 4px 0; }
+    body.mt5-desk #mt5-order-panel { display: flex !important; position: fixed; top: 46px !important; right: 0 !important; bottom: 0 !important; left: auto !important;
+        width: 340px; z-index: 6; border-left: 1px solid var(--m-line); }
+    body.mt5-desk #mt5-order-panel .mt5-op-header { padding-top: 14px; }
+    body.mt5-desk.mt5-deriv #mt5-order-panel { display: none !important; }
     /* ═══════════════════════════════════════════════════════════ */
     /* POSITIONING — clear both safe areas                         */
     /* ═══════════════════════════════════════════════════════════ */
@@ -955,6 +997,19 @@ main { padding: 0 !important; }
 
 <div id="mt5-app">
     <div class="mt5-status-bar"></div>
+    <!-- laptop / desktop only (body.mt5-desk): MT5-style workspace bar and toolbox tabs -->
+    <div id="mt5-desk-bar">
+        <a href="/" class="db-brand" title="Back to PATREOAIX"><span class="db-mark"><i class="fa-solid fa-chart-line"></i></span><span>PATREO<b>AIX</b></span><small>Web Terminal</small></a>
+        <button class="db-acct" onclick="mt5SwitchTab('settings')" title="Switch account"><i class="fa-solid fa-user"></i> <span id="db-login">—</span> <i class="fa-solid fa-chevron-down"></i></button>
+        <div class="db-figs"><span>Balance <b id="db-balance">—</b></span><span>Equity <b id="db-equity">—</b></span><span>Free margin <b id="db-free">—</b></span><span>P/L <b id="db-pnl">—</b></span></div>
+        <div class="db-right"><button onclick="mt5OpenOrderPanel(mt5ChartSymbol)" class="db-new"><i class="fa-solid fa-plus"></i> New Order</button><a href="/" class="db-exit" title="Back to the site"><i class="fa-solid fa-arrow-right-from-bracket"></i></a></div>
+    </div>
+    <div id="mt5-desk-tabs">
+        <button data-tool="trade" class="on" onclick="mt5SwitchTab('trade')"><i class="fa-solid fa-briefcase"></i> Trade</button>
+        <button data-tool="history" onclick="mt5SwitchTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+        <button data-tool="messages" onclick="mt5SwitchTab('messages')"><i class="fa-regular fa-comment-dots"></i> Messages</button>
+        <button data-tool="settings" onclick="mt5SwitchTab('settings')"><i class="fa-solid fa-id-card"></i> Accounts</button>
+    </div>
 
     <!-- Quotes -->
     <div id="tab-quotes" class="mt5-content" style="display:none;">
@@ -2057,6 +2112,10 @@ const MT5_TICKET_OFFSET  = MT5_CFG.ticket_offset;
 const MT5_KIND_LABELS    = { forex: 'Forex', metal: 'Metals', energy: 'Energies', index: 'Indices', crypto: 'Crypto', synthetic: 'Synthetic Indices' };
 
 let mt5CurrentTab = 'trade';
+// Laptop / desktop (wide screen + mouse): Market Watch, chart, order panel and toolbox side by side
+var MT5_DESK = !!(window.matchMedia && matchMedia('(min-width: 1100px) and (hover: hover) and (pointer: fine)').matches);
+var mt5DeskTool = 'trade';
+function mt5TabVisible(t) { return MT5_DESK ? (t === 'quotes' || t === 'chart' || t === mt5DeskTool) : mt5CurrentTab === t; }
 let mt5PriceCache = {};
 let mt5PrevPrice = {};
 let mt5QuoteCache = {};
@@ -2340,8 +2399,14 @@ function mt5CloseActionSheet() {
 }
 
 // ─── symbol sheet ───
-function mt5OpenSymbolSheet(symbol) {
+function mt5OpenSymbolSheet(symbol, menu) {
     if (!symbol) return;
+    if (MT5_DESK && !menu) {                                  // laptop: a click loads the symbol in the chart and the order panel
+        mt5SetChartSymbol(symbol);
+        if (mt5Acct === 'site') mt5OpenOrderPanel(symbol);
+        document.querySelectorAll('.mt5-quote-row').forEach(r => r.classList.toggle('sel', r.dataset.quoteSym === symbol));
+        return;
+    }
     mt5ActionSheet(`${symbol}: ${MT5_SYMBOL_NAMES[symbol] || symbol}`, [
         { label: 'Trade', fn: () => mt5OpenOrderPanel(symbol) },
         { label: 'Chart', fn: () => { mt5SetChartSymbol(symbol); mt5SwitchTab('chart'); } },
@@ -2359,8 +2424,9 @@ function mt5SetChartSymbol(sym) {
     mt5ChartSymbol = sym;
     try { sessionStorage.setItem('mt5ChartSymbol', sym); } catch (e) {}
     mt5SubscribeQuotes();
-    if (mt5CurrentTab === 'chart') mt5InitChart();
+    if (mt5TabVisible('chart')) mt5InitChart();
     mt5UpdateOneClick();
+    if (MT5_DESK && mt5Op && mt5Op.mode === 'new' && mt5Acct === 'site' && mt5Op.symbol !== sym) mt5OpenOrderPanel(sym);
 }
 function mt5ShowSpecification(sym) {
     const s = mt5Spec(sym), q = mt5Quote(sym);
@@ -2538,6 +2604,7 @@ function mt5OpenModifyOrderPanel(o) {
     mt5OpShow();
 }
 function mt5CloseOrderPanel() {
+    if (MT5_DESK && mt5Acct === 'site') { mt5OpenOrderPanel(mt5ChartSymbol); return; }   // docked on laptops: back to a new order
     document.getElementById('mt5-order-panel').classList.remove('show');
     document.body.style.overflow = '';
     if (mt5OpRefreshTimer) { clearInterval(mt5OpRefreshTimer); mt5OpRefreshTimer = null; }
@@ -2938,7 +3005,7 @@ function mt5ApplyQuote(sym, q) {
     if (!mt5DayOpen[sym]) { mt5DayOpen[sym] = q.bid; mt5Store('mt5DayOpen', { day: new Date().toDateString(), opens: mt5DayOpen }); }
 }
 function mt5OnQuotes(symbols) {
-    if (mt5CurrentTab === 'quotes') symbols.forEach(mt5UpdateQuoteRow);
+    if (mt5TabVisible('quotes')) symbols.forEach(mt5UpdateQuoteRow);
     mt5RecolorPositions();
     mt5UpdateFloatingPnL();
     if (mt5ActiveSheetPos && symbols.includes(mt5ActiveSheetPos.symbol)) mt5RefreshSheet();
@@ -2987,7 +3054,20 @@ function mt5StartFallback() {
 }
 
 // tabs
+function mt5DeskSwitch(tab) {
+    if (tab === 'quotes') { mt5RenderQuotes(); return; }
+    if (tab === 'chart') { setTimeout(() => { mt5InitChart(); mt5UpdateOneClick(); }, 60); return; }
+    mt5CurrentTab = mt5DeskTool = tab;
+    ['trade', 'history', 'messages', 'settings'].forEach(t => { const el = document.getElementById(`tab-${t}`); if (el) el.style.display = 'none'; });
+    const el = document.getElementById(`tab-${tab}`);
+    if (el) el.style.display = tab === 'history' ? 'flex' : 'block';
+    document.querySelectorAll('#mt5-desk-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tool === tab));
+    if (tab === 'trade') { mt5FetchPositions(); mt5FetchMetrics(); mt5FetchOrders(); }
+    if (tab === 'history') mt5FetchHistory();
+    if (tab === 'messages') mt5LoadChats();
+}
 function mt5SwitchTab(tab) {
+    if (MT5_DESK) return mt5DeskSwitch(tab);
     mt5CurrentTab = tab;
     ['quotes', 'chart', 'trade', 'history', 'messages', 'settings'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
@@ -3088,7 +3168,7 @@ function mt5QuoteRowInner(sym) {
         </div>`;
 }
 function mt5UpdateQuoteRow(sym) {
-    if (mt5CurrentTab !== 'quotes') return;
+    if (!mt5TabVisible('quotes')) return;
     const row = document.querySelector(`[data-quote-sym="${sym}"]`);
     if (row) row.innerHTML = mt5QuoteRowInner(sym);
 }
@@ -3100,7 +3180,7 @@ function mt5RenderQuotes() {
     if (ic) ic.className = mt5QuoteSimple ? 'fa-solid fa-table-list' : 'fa-solid fa-pen';
     container.innerHTML = (mt5QuoteSimple ? '<div class="mt5-qs-head"><span>Symbol</span><span>Bid</span><span>Ask</span><span>Day %</span></div>' : '') +
         MT5_SYMBOLS.map(sym =>
-            `<div class="mt5-quote-row ${mt5QuoteSimple ? 'simple' : ''} ${sym === mt5ChartSymbol ? 'sel' : ''}" data-quote-sym="${sym}" onclick="mt5OpenSymbolSheet('${sym}')">${mt5QuoteRowInner(sym)}</div>`
+            `<div class="mt5-quote-row ${mt5QuoteSimple ? 'simple' : ''} ${sym === mt5ChartSymbol ? 'sel' : ''}" data-quote-sym="${sym}" onclick="mt5OpenSymbolSheet('${sym}')" oncontextmenu="event.preventDefault(); mt5OpenSymbolSheet('${sym}', true)">${mt5QuoteRowInner(sym)}</div>`
         ).join('');
 }
 
@@ -3406,7 +3486,7 @@ async function mt5FetchMarketStatus() {
         if (d.success && d.markets && d.markets[sym]) { mt5MarketState[sym] = d.markets[sym]; mt5RenderChartInfo(); }
     } catch (e) {}
 }
-setInterval(() => { if (mt5CurrentTab === 'chart' && !document.hidden) mt5FetchMarketStatus(); }, 60000);
+setInterval(() => { if (mt5TabVisible('chart') && !document.hidden) mt5FetchMarketStatus(); }, 60000);
 
 // SELL | volume | BUY bar under the toolbar (the red/blue icon shows or hides it)
 function mt5ShowOneClickBar() {
@@ -4621,7 +4701,7 @@ function mt5RenderPositionsFull(positions) {
     container.innerHTML = html;
 }
 function mt5RecolorPositions() {
-    if (mt5CurrentTab !== 'trade') return;
+    if (!mt5TabVisible('trade')) return;
     document.querySelectorAll('[data-pos-id]').forEach(row => {
         const p = mt5PositionsCache[row.dataset.posId];
         if (!p) return;
@@ -4796,7 +4876,7 @@ function mt5RenderOrders(list) {
     c.innerHTML = html;
 }
 function mt5UpdateOrderRows() {
-    if (mt5CurrentTab !== 'trade') return;
+    if (!mt5TabVisible('trade')) return;
     document.querySelectorAll('[data-order-id]').forEach(row => {
         const o = mt5OrdersCache[row.dataset.orderId];
         const el = row.querySelector('[data-order-now]');
@@ -5032,7 +5112,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (dayOpen && dayOpen.day === new Date().toDateString()) mt5DayOpen = dayOpen.opens || {};
 
     mt5ConnectWS(); mt5ConnectTradeEvents(); mt5StartFallback();
-    mt5SwitchTab(initTab);
+    if (MT5_DESK) {                                          // laptop workspace: everything visible at once
+        document.body.classList.add('mt5-desk');
+        mt5RenderQuotes();
+        setTimeout(() => { mt5InitChart(); mt5UpdateOneClick(); mt5OpenOrderPanel(mt5ChartSymbol); }, 120);
+        const sync = () => {
+            const g = id => (document.getElementById(id) || {}).textContent || '—';
+            const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+            set('db-login', g('mt5-set-login')); set('db-balance', g('mt5-balance')); set('db-equity', g('mt5-equity'));
+            set('db-free', g('mt5-free-margin')); set('db-pnl', (g('mt5-total-pnl') || '').replace(/\s+/g, ' ').trim());
+        };
+        sync(); setInterval(sync, 1000);
+    }
+    mt5SwitchTab(MT5_DESK && (initTab === 'quotes' || initTab === 'chart') ? 'trade' : initTab);
     mt5FetchMetrics(); mt5FetchPositions(); mt5FetchOrders();
     mt5MetricsTimer = setInterval(() => { if (!document.hidden) mt5FetchMetrics(); }, 2000);
     mt5PositionsTimer = setInterval(() => { if (!document.hidden) { mt5FetchPositions(); mt5FetchOrders(); } }, 5000);
@@ -5230,6 +5322,8 @@ function mt5ApplyAccount() {
     const box = document.getElementById('mt5-deriv-box');
     if (box) box.style.display = 'none';
     mt5RenderAccountHeader();
+    document.body.classList.toggle('mt5-deriv', deriv);
+    if (MT5_DESK && !deriv) mt5OpenOrderPanel(mt5ChartSymbol);
     mt5LastPositionIds = null;                               // the next site render redraws the rows
     if (deriv) mt5DerivRefresh(); else { mt5DerivPositions = []; mt5FetchPositions(); mt5FetchMetrics(); mt5FetchOrders(); }
 }
@@ -5498,7 +5592,7 @@ document.addEventListener('DOMContentLoaded', () => { mt5LoadAccounts(); setInte
     };
     // unread counter on the bottom bar: at start and every 30 s
     async function poll() { try { const d = await mt5Get('/api/mt5/messages/'); if (d.success) badge(d.unread); } catch (e) {} }
-    poll(); setInterval(() => { if (!document.hidden) (mt5CurrentTab === 'messages' ? mt5LoadChats() : poll()); }, 30000);
+    poll(); setInterval(() => { if (!document.hidden) (mt5TabVisible('messages') ? mt5LoadChats() : poll()); }, 30000);
 })();
 </script>
 <style>
