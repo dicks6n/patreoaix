@@ -309,7 +309,6 @@ main { padding: 0 !important; }
     .mt5-pos-row .dir { font-weight: 600; font-size: 13px; }
     .mt5-pos-row .dir.buy  { color: #0a84ff; }
     .mt5-pos-row .dir.sell { color: #ff453a; }
-    .mt5-ai-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: .03em; background: rgba(245,179,1,.16); color: #f5b301; vertical-align: 1px; }
     .mt5-pos-row .vol { font-size: 13px; color: var(--m-text); font-variant-numeric: tabular-nums; font-weight: 500; }
     .mt5-pos-row .pnl { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--m-text); }
     .mt5-pos-row .pnl.pos { color: #0a84ff; }
@@ -2431,7 +2430,7 @@ function mt5ComputeFloatingPnL() {
 }
 function mt5UpdateFloatingPnL(force) {
     const totalEl = document.getElementById('mt5-total-pnl');
-    if (!totalEl) return;
+    if (!totalEl || mt5Acct !== 'site') return;            // Deriv accounts: mt5DerivRefresh sets the total
     const now = Date.now();
     const rounded = Math.round(mt5ComputeFloatingPnL() * 100) / 100;
     if (!force && rounded === mt5PnLLastRendered) return;
@@ -4614,7 +4613,7 @@ function mt5RenderPositionsFull(positions) {
             <div class="mt5-pos-row" data-pos-id="${p.id}" onclick="mt5OpenSheet(${p.id})">
                 <div class="left">
                     <div class="sym-line">${sym}<span class="dir ${dirCls}">${dirCls} ${Number(p.volume).toFixed(2)}</span></div>
-                    <div class="pr">${mt5Fmt(p.entry, sym)} → <span data-pos-live-val>${mt5Fmt(live.price, sym)}</span>${p.comment ? ` <span class="mt5-ai-tag">${mt5Escape(p.comment)}</span>` : ''}</div>
+                    <div class="pr">${mt5Fmt(p.entry, sym)} → <span data-pos-live-val>${mt5Fmt(live.price, sym)}</span></div>
                 </div>
                 <div class="pnl ${mt5Cls(live.profit)}">${mt5Signed(live.profit)}</div>
             </div>`;
@@ -5221,41 +5220,64 @@ function mt5RenderAccountHeader() {
     if (ribbon) { ribbon.textContent = real ? 'Real' : 'Demo'; ribbon.style.background = real ? '#f2524a' : '#ff9500'; }
 }
 function mt5ApplyAccount() {
+    // Deriv accounts use the same layout as the site accounts: Balance / Equity / Margin rows and position rows
     const deriv = mt5Acct !== 'site';
-    ['mt5-site-metrics', 'mt5-open-positions', 'mt5-pending-orders', 'mt5-margin-call'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = deriv ? 'none' : (id === 'mt5-margin-call' ? el.style.display : '');
-    });
+    const pend = document.getElementById('mt5-pending-orders');
+    if (pend) { pend.style.display = deriv ? 'none' : ''; }
+    const mc = document.getElementById('mt5-margin-call');
+    if (mc && deriv) mc.style.display = 'none';
+    ['mt5-site-metrics', 'mt5-open-positions'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = ''; });
     const box = document.getElementById('mt5-deriv-box');
-    if (box) box.style.display = deriv ? '' : 'none';
+    if (box) box.style.display = 'none';
     mt5RenderAccountHeader();
+    mt5LastPositionIds = null;                               // the next site render redraws the rows
     if (deriv) mt5DerivRefresh(); else { mt5DerivPositions = []; mt5FetchPositions(); mt5FetchMetrics(); mt5FetchOrders(); }
 }
 async function mt5DerivRefresh() {
     if (mt5Acct === 'site') return;
-    const acc = mt5DerivAccts[mt5Acct] || {};
     let d;
     try { d = await mt5Get(`/api/deriv/demo/positions/?account=${mt5Acct}`); } catch (e) { return; }
-    const box = document.getElementById('mt5-deriv-box');
-    if (!d.success) { if (box) box.innerHTML = `<div class="mt5-detail-row"><span class="label">${mt5Escape(d.error || 'Deriv unavailable')}</span></div>`; return; }
+    if (mt5Acct === 'site') return;                           // switched back while loading
+    const container = document.getElementById('mt5-open-positions');
+    const set = (id, v) => { const el = document.getElementById(id); if (el && el.textContent !== v) el.textContent = v; };
+    if (!d.success) {
+        if (container) container.innerHTML = `<div class="mt5-pos-section-header"><span class="title">Positions</span></div>
+            <div class="mt5-detail-row"><span class="label" style="color:var(--m-dim)">${mt5Escape(d.error || 'Deriv is not reachable right now')}</span></div>`;
+        return;
+    }
+    mt5PositionsCache = {}; mt5LastPositionIds = null;
     mt5DerivPositions = (d.positions || []);
     const total = mt5DerivPositions.reduce((a, p) => a + (p.profit || 0), 0);
     const tp = document.getElementById('mt5-total-pnl');
     if (tp) { tp.innerHTML = `${mt5Signed(total)} <span class="cur">${d.currency || 'USD'}</span>`; tp.className = 'mt5-trade-total ' + mt5Cls(total); }
-    const real = mt5Acct === 'real';
-    const row = (k, v) => `<div class="mt5-detail-row"><span class="label">${k}</span><span class="value">${v}</span></div>`;
-    let html = `<div class="mt5-detail-row"><span class="label" style="font-weight:700;color:${real ? 'var(--m-red)' : 'var(--m-blue)'}">${real ? 'DERIV REAL · REAL MONEY' : 'DERIV DEMO'} · ${mt5Escape(d.loginid || acc.loginid || '')}</span><span class="value"></span></div>`
-        + row('Balance:', d.balance != null ? Number(d.balance).toFixed(2) : '—')
-        + row('Equity:', d.balance != null ? (Number(d.balance) + mt5DerivPositions.reduce((a, p) => a + (p.bid_price || 0), 0)).toFixed(2) : '—')
-        + `<div class="mt5-pos-section-header"><span class="title">Positions</span></div>`;
-    html += mt5DerivPositions.length ? mt5DerivPositions.map(p => {
-        const buy = p.side === 'BUY';
-        return `<div class="mt5-detail-row" style="cursor:pointer" onclick="mt5DerivPositionSheet(${p.contract_id})">
-            <span class="label"><b>${mt5Escape(mt5DerivSiteSymbol(p.symbol))}</b>, <span style="color:${buy ? 'var(--m-blue)' : 'var(--m-red)'}">${buy ? 'buy' : 'sell'} ×${p.multiplier}</span><br>
-            <span style="font-size:12px;color:var(--m-dim)">stake ${Number(p.stake).toFixed(2)} · ${mt5Escape(p.entry)} → ${mt5Escape(p.current)}</span></span>
-            <span class="value ${mt5Cls(p.profit)}">${mt5Signed(p.profit)}</span></div>`;
-    }).join('') : '<div class="mt5-detail-row"><span class="label" style="color:var(--m-dim)">No open Deriv contracts</span></div>';
-    if (box) box.innerHTML = html;
+    const bal = d.balance != null ? Number(d.balance) : null;
+    const margin = mt5DerivPositions.reduce((a, p) => a + (Number(p.stake) || 0), 0);
+    const equity = bal != null ? bal + mt5DerivPositions.reduce((a, p) => a + (Number(p.bid_price) || 0), 0) : null;
+    set('mt5-balance', bal != null ? mt5Money(bal) : '—');
+    set('mt5-equity', equity != null ? mt5Money(equity) : '—');
+    set('mt5-margin', mt5Money(margin));
+    set('mt5-free-margin', bal != null ? mt5Money(bal) : '—');
+    set('mt5-margin-level', margin > 0 && equity != null ? mt5Group(equity / margin * 100) : '—');
+    const mlRow = document.getElementById('mt5-margin-level-row');
+    if (mlRow) mlRow.style.display = margin > 0 ? '' : 'none';
+    if (!container) return;
+    let html = `<div class="mt5-pos-section-header"><span class="title">Positions</span></div>`;
+    if (!mt5DerivPositions.length) {
+        html += `<div class="mt5-empty" style="min-height:180px;"><svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="14 7 21 7 21 14"></polyline></svg></div>`;
+    } else {
+        for (const p of mt5DerivPositions) {
+            const sym = mt5DerivSiteSymbol(p.symbol), dirCls = p.side === 'BUY' ? 'buy' : 'sell';
+            html += `
+            <div class="mt5-pos-row" onclick="mt5DerivPositionSheet(${p.contract_id})">
+                <div class="left">
+                    <div class="sym-line">${mt5Escape(sym)}<span class="dir ${dirCls}">${dirCls} ${Number(p.stake).toFixed(2)}</span></div>
+                    <div class="pr">${mt5Escape(p.entry)} → <span>${mt5Escape(p.current)}</span></div>
+                </div>
+                <div class="pnl ${mt5Cls(p.profit)}">${mt5Signed(p.profit)}</div>
+            </div>`;
+        }
+    }
+    container.innerHTML = html;
     mt5DrawChartEntryLines();
 }
 function mt5DerivPositionSheet(cid) {

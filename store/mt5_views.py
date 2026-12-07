@@ -215,7 +215,6 @@ def _position_dict(t):
         'sl': _f(t.stop_loss),
         'tp': _f(t.take_profit),
         'trailing': t.trailing_points or 0,
-        'comment': 'AI Gold' if getattr(t, 'source', '') == 'AI_GOLD' else '',
         'opened': t.date_opened.isoformat() if t.date_opened else None,
         'opened_at': _fmt_time(t.date_opened),
         'notional_usd': _notional_usd(s['symbol'], t.stake, s['current']),
