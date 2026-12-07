@@ -263,6 +263,24 @@
         background-color: var(--px-panel-2) !important; border-color: var(--px-line) !important; color: var(--px-text) !important;
     }
     main .bg-gradient-to-r.from-amber-600, main .bg-gradient-to-r.from-amber-500 { background: var(--px-accent) !important; color: var(--px-accent-ink) !important; box-shadow: none !important; }
+    /* AI Gold scalper card */
+    .ag-ic { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #f5b301; background: rgba(245,179,1,.14); border: 1px solid rgba(245,179,1,.35); }
+    .ag-set { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .ag-set label { display: flex; flex-direction: column; gap: 4px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; }
+    .ag-set select { height: 34px; border-radius: 9px; padding: 0 8px; font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--px-text); background: var(--px-panel-2); border: 1px solid var(--px-line); min-width: 0; }
+    .ag-acct { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-bottom: 8px; }
+    .ag-acct div { background: rgba(2,6,23,.6); border: 1px solid rgba(30,41,59,.6); border-radius: 9px; padding: 7px 8px; min-width: 0; }
+    .ag-acct span { display: block; font-size: 8.5px; text-transform: uppercase; color: #64748b; font-weight: 800; letter-spacing: .05em; }
+    .ag-acct b { display: block; font: 800 12.5px 'JetBrains Mono', monospace; color: var(--px-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ag-pos { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+    .ag-empty { font-size: 11px; color: #64748b; text-align: center; padding: 10px; border: 1px dashed rgba(51,65,85,.7); border-radius: 9px; }
+    .ag-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--px-panel-2); border: 1px solid var(--px-line); font-size: 11px; }
+    .ag-row .sd { font-weight: 900; font-size: 10px; padding: 3px 7px; border-radius: 6px; }
+    .ag-row .sd.BUY { background: rgba(22,199,132,.14); color: #16c784; } .ag-row .sd.SELL { background: rgba(234,57,67,.14); color: #ea3943; }
+    .ag-row .lv { font-family: 'JetBrains Mono', monospace; color: #94a3b8; font-size: 10px; }
+    .ag-row .lv b { color: var(--px-text); }
+    .ag-row .pl { font: 900 12.5px 'JetBrains Mono', monospace; text-align: right; }
+    @media (max-width: 420px) { .ag-set { grid-template-columns: 1fr 1fr; } .ag-set label:first-child { grid-column: 1 / -1; } .ag-acct { grid-template-columns: repeat(2, minmax(0,1fr)); } }
     /* AI Gold open-trade box (added) */
     #aiGoldOpenTrade { background: var(--px-panel-2); border: 1px solid var(--px-line); border-radius: 9px; }
 </style>
@@ -382,118 +400,60 @@
                 </div>
             </div>
 
-            <!-- AI GOLD AUTO-TRADER -->
-            <div class="digits-card-amber p-4 sm:p-5 relative">
-                <div class="flex items-center justify-between gap-3 mb-4 relative z-10">
+            <!-- AI GOLD AUTO-TRADER (store/ai_gold.py: real MT5 positions, closed by the engine at S/L or T/P) -->
+            <div class="digits-card-amber p-4 sm:p-5 relative" id="agCard">
+                <div class="flex items-center justify-between gap-3 mb-3 relative z-10">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-lg sm:text-xl" style="color:#f5b301"><i class="fa-solid fa-coins"></i></span>
+                        <span class="ag-ic"><i class="fa-solid fa-coins"></i></span>
                         <div class="min-w-0">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Gold Auto-Trader</h3>
-                            <p class="text-[10px] text-slate-400 truncate">Funded Account · 88% Profit Retention</p>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Gold Scalper</h3>
+                            <p class="text-[10px] text-slate-400 truncate">Opens &amp; closes XAUUSD trades on your MT5 account</p>
                         </div>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                        <input type="checkbox" id="aiGoldToggle" class="sr-only peer" onchange="toggleAIGold(this)" {% if ai_gold_active and can_auto_trade %}checked{% endif %}{% if not can_auto_trade %} disabled{% endif %}>
+                        <input type="checkbox" id="aiGoldToggle" class="sr-only peer" onchange="agToggle(this.checked)" {% if ai_gold_active and can_auto_trade %}checked{% endif %}{% if not can_auto_trade %} disabled{% endif %}>
                         <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500 peer-checked:shadow-[0_0_20px_rgba(245,158,11,0.5)]"></div>
                     </label>
                 </div>
                 {% if not can_auto_trade %}
-                <!-- Starter: manual trading only (store/membership.py) -->
                 <a href="{% url 'subscription_billing' %}" class="relative z-10 flex items-center gap-2.5 mb-3 px-3 py-2.5 rounded-xl text-[11px] border border-amber-500/30 bg-amber-500/10 text-amber-300">
                     <i class="fa-solid fa-lock"></i>
-                    <span class="flex-1">The AI Gold auto-trader is for <b>Pro &amp; VIP</b> members. Starter accounts trade manually below.</span>
+                    <span class="flex-1">The AI Gold scalper is for <b>Pro &amp; VIP</b> members (and the free trial).</span>
                     <span class="font-bold whitespace-nowrap">Upgrade <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
                 </a>
                 {% endif %}
 
-                <div class="bg-slate-950/80 rounded-xl p-3 border border-amber-800/40 space-y-3 mb-3 relative z-10">
-                    <div class="flex justify-between items-center">
-                        <div>
-                            <span class="text-[9px] uppercase font-bold text-slate-400 block">Funded Balance</span>
-                            <h4 id="fundedBalanceDisplay" class="text-lg sm:text-xl font-black text-emerald-400 font-mono">${{ funded_balance|default:"0.00" }}</h4>
-                            <div id="xauLivePriceHint" class="text-[9px] font-mono text-amber-400/80 mt-0.5 xau-pulse">
-                                <i class="fa-solid fa-satellite-dish text-[8px] mr-1"></i>
-                                <span id="xauLivePriceValue">Fetching…</span>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-[9px] uppercase font-bold text-slate-400 block">Status</span>
-                            <h4 id="aiGoldStatusBadge" class="text-xs font-bold {% if ai_gold_active %}text-emerald-400{% else %}text-amber-400{% endif %}">
-                                {% if ai_gold_active %}● Active{% else %}● Inactive{% endif %}
-                            </h4>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/60">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-gauge-high text-amber-400 text-[10px]"></i>
-                            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Daily Trades</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span id="dailyTradesDisplay" class="text-xs font-black text-white font-mono">0</span>
-                            <span class="text-[10px] text-slate-500 font-mono">/ 10</span>
-                        </div>
-                    </div>
-
-                    <div class="w-full bg-slate-950 h-1.5 rounded-full overflow-hidden border border-slate-800/60">
-                        <div id="dailyTradesBar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-500 transition-all duration-300" style="width: 0%;"></div>
-                    </div>
-
-                    <div id="dailyTradesHint" class="text-[9px] text-slate-500 font-mono text-center">
-                        10 trades remaining today
-                    </div>
+                <div class="ag-set relative z-10">
+                    <label>Account<select id="agBook" onchange="agSave()"><option value="main">Main MT5 account</option></select></label>
+                    <label>Risk / trade<select id="agRisk" onchange="agSave()"></select></label>
+                    <label>Max open<select id="agMax" onchange="agSave()"></select></label>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 text-[10px] mb-3 relative z-10">
-                    <div class="bg-slate-950/60 rounded-lg p-2.5 text-center border border-slate-800/40">
-                        <span class="text-slate-500 block text-[9px] uppercase">Initial Capital</span>
-                        <span class="font-bold text-white font-mono text-xs">${{ funded_account.initial_balance|default:"0.00" }}</span>
-                    </div>
-                    <div class="bg-slate-950/60 rounded-lg p-2.5 text-center border border-slate-800/40">
-                        <span class="text-slate-500 block text-[9px] uppercase">Subscription</span>
-                        <span class="font-bold text-amber-400 uppercase text-xs">{{ subscription_tier|default:"Free" }}</span>
-                    </div>
+                <div class="ag-acct relative z-10">
+                    <div><span>Equity</span><b id="agEquity">—</b></div>
+                    <div><span>Free margin</span><b id="agFree">—</b></div>
+                    <div><span>Status</span><b id="aiGoldStatusBadge" class="{% if ai_gold_active %}text-emerald-400{% else %}text-amber-400{% endif %}">{% if ai_gold_active %}● Active{% else %}● Off{% endif %}</b></div>
+                    <div><span>Today</span><b id="agToday">0</b></div>
                 </div>
+                <div id="xauLivePriceHint" class="text-[10px] font-mono text-amber-400/80 mb-2 relative z-10"><i class="fa-solid fa-satellite-dish text-[9px] mr-1"></i><span id="xauLivePriceValue">Fetching…</span></div>
 
-                <div id="aiGoldOpenTrade" class="hidden p-3 mb-3 relative z-10 text-[11px]">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Open AI trade</span>
-                        <span id="aiGoldOpenSide" class="font-bold text-[11px]">—</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-2 font-mono">
-                        <div><span class="block text-[9px] text-slate-500 uppercase">Entry</span><span id="aiGoldOpenEntry" class="text-white">—</span></div>
-                        <div><span class="block text-[9px] text-slate-500 uppercase">Stop</span><span id="aiGoldOpenSL" class="text-rose-400">—</span></div>
-                        <div><span class="block text-[9px] text-slate-500 uppercase">Target</span><span id="aiGoldOpenTP" class="text-emerald-400">—</span></div>
-                        <div class="text-right"><span class="block text-[9px] text-slate-500 uppercase">P/L now</span><span id="aiGoldOpenPL" class="font-bold">—</span></div>
-                    </div>
-                    <p id="aiGoldOpenNote" class="text-[10px] text-slate-500 mt-2 truncate"></p>
+                <div class="relative z-10 mb-2 flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Open AI positions <span id="agOpenN" class="text-amber-300">0</span></span>
+                    <a id="agTerminal" href="/terminal/" class="text-[10px] font-bold text-amber-300 hover:underline"><i class="fa-solid fa-mobile-screen"></i> Open in MT5 →</a>
                 </div>
+                <div id="agPositions" class="ag-pos relative z-10"><div class="ag-empty">No open AI trades</div></div>
 
-                <div id="aiGoldTradingLog" class="log-container bg-slate-950/70 rounded-xl p-3 border border-slate-800/60 space-y-1 font-mono text-[10px] mb-3 relative z-10">
-                    <div class="text-slate-500 text-center py-3 text-[11px]">Toggle the switch above to start</div>
+                <div id="aiGoldTradingLog" class="log-container bg-slate-950/70 rounded-xl p-3 border border-slate-800/60 space-y-1 font-mono text-[10px] my-3 relative z-10">
+                    <div class="text-slate-500 text-center py-3 text-[11px]">Switch AI Gold on to start scalping</div>
                 </div>
 
                 <div class="grid grid-cols-4 gap-2 text-center relative z-10">
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40">
-                        <span class="text-[8px] uppercase text-slate-500 block">Trades</span>
-                        <span id="aiGoldTradeCount" class="text-sm font-bold text-white font-mono">0</span>
-                    </div>
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40">
-                        <span class="text-[8px] uppercase text-slate-500 block">Wins</span>
-                        <span id="aiGoldWins" class="text-sm font-bold text-emerald-400 font-mono">0</span>
-                    </div>
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40">
-                        <span class="text-[8px] uppercase text-slate-500 block">Win %</span>
-                        <span id="aiGoldWinRate" class="text-sm font-bold text-emerald-400 font-mono">0%</span>
-                    </div>
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40">
-                        <span class="text-[8px] uppercase text-slate-500 block">P&L</span>
-                        <span id="aiGoldProfit" class="text-sm font-bold text-amber-400 font-mono">$0.00</span>
-                    </div>
+                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">Trades</span><span id="aiGoldTradeCount" class="text-sm font-bold text-white font-mono">0</span></div>
+                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">Wins</span><span id="aiGoldWins" class="text-sm font-bold text-emerald-400 font-mono">0</span></div>
+                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">Win %</span><span id="aiGoldWinRate" class="text-sm font-bold text-emerald-400 font-mono">0%</span></div>
+                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">P&amp;L</span><span id="aiGoldProfit" class="text-sm font-bold text-amber-400 font-mono">$0.00</span></div>
                 </div>
-                <a href="{% url 'funded' %}#ai-gold-record" class="relative z-10 mt-2 flex items-center justify-center gap-1.5 text-[10px] text-slate-400 hover:text-amber-300">
-                    <i class="fa-solid fa-book"></i> All AI Gold trades on your funded account <i class="fa-solid fa-arrow-right text-[8px]"></i>
-                </a>
+                <p class="relative z-10 mt-2 text-[9.5px] leading-relaxed text-slate-500">Scalps on the 15-minute chart with the 1-hour trend. Every trade has a stop loss and a quick take profit (up to 1.5× the risk), and closes the moment either is touched, or after 2 hours. Lot size = your risk % of equity at the stop. Several trades only on strong setups. Keeps running when this page is closed. Trading carries risk of loss.</p>
             </div>
 
             <!-- MANUAL TRADE (AMBER) -->
@@ -1652,297 +1612,6 @@
     }
 
     // ==========================================
-    // AI GOLD AUTO-TRADER
-    // ==========================================
-    async function toggleAIGold(checkbox) {
-        const badge = document.getElementById('aiGoldStatusBadge');
-        const log = document.getElementById('aiGoldTradingLog');
-
-        if (checkbox.checked) {
-            if (FUNDED_BALANCE <= 0) {
-                checkbox.checked = false;
-                log.innerHTML = '<div class="text-rose-400 text-center py-2 text-[11px]"><i class="fa-solid fa-circle-xmark"></i> Funded balance is $0.</div>';
-                return;
-            }
-            if (!IS_ACTIVE_SUBSCRIPTION) {
-                checkbox.checked = false;
-                log.innerHTML = '<div class="text-rose-400 text-center py-2 text-[11px]"><i class="fa-solid fa-lock"></i> Active subscription required.</div>';
-                return;
-            }
-            if (dailyTradesCount >= MAX_DAILY_TRADES) {
-                checkbox.checked = false;
-                log.innerHTML = `<div class="text-rose-400 text-center py-2 text-[11px]"><i class="fa-solid fa-ban"></i> Daily limit (${MAX_DAILY_TRADES}) reached. Resets tomorrow.</div>`;
-                return;
-            }
-
-            badge.textContent = '● Starting...';
-            badge.className = 'text-xs font-bold text-amber-400 animate-pulse';
-            log.innerHTML = '<div class="text-amber-400 text-center py-2 text-[11px]"><i class="fa-solid fa-spinner fa-spin"></i> Initializing AI Gold...</div>';
-
-            try {
-                const response = await fetch('{% url "execute_funded_ai_gold" %}', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
-                    body: JSON.stringify({ action: 'toggle' })
-                });
-                const data = await response.json();
-
-                if (data.success) {
-                    isAIGoldActive = true;
-                    badge.textContent = '● Active';
-                    badge.className = 'text-xs font-bold text-emerald-400';
-
-                    if (data.daily_trades_count !== undefined) {
-                        dailyTradesCount = data.daily_trades_count;
-                        updateDailyTradesUI();
-                    }
-
-                    log.innerHTML = '';
-                    if (data.trades && data.trades.length > 0) {
-                        data.trades.forEach((trade, index) => {
-                            const profitColor = trade.profit >= 0 ? 'text-emerald-400' : 'text-rose-400';
-                            log.innerHTML += `
-                                <div class="trade-log-entry flex justify-between items-center py-1 border-b border-slate-800/30 text-[10px]">
-                                    <span class="text-slate-400">#${index + 1}</span>
-                                    <span class="font-bold ${trade.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400'}">${trade.direction}</span>
-                                    <span class="font-mono text-slate-400">${trade.entry} → ${trade.exit}</span>
-                                    <span class="font-bold ${profitColor}">${trade.profit >= 0 ? '+' : ''}$${trade.profit.toFixed(2)}</span>
-                                    <span class="text-[9px] ${trade.status === 'WON' ? 'text-emerald-400' : 'text-rose-400'}">${trade.status}</span>
-                                </div>
-                            `;
-                            aiGoldTradeCount++;
-                            aiGoldTotalProfit += trade.profit;
-                            if (trade.profit > 0) aiGoldWins++;
-                            else aiGoldLosses++;
-                        });
-                        updateAIGoldStats();
-                        if (data.new_balance !== undefined) {
-                            document.getElementById('fundedBalanceDisplay').textContent = `$${data.new_balance.toFixed(2)}`;
-                        }
-                    }
-
-                    renderAIGoldCycle(data);
-
-                    if (data.remaining_trades_today === 0) {
-                        log.innerHTML += `<div class="text-amber-400 text-center py-2 text-[11px] font-bold mt-2 border-t border-amber-500/20">
-                            <i class="fa-solid fa-ban mr-1"></i> Daily limit reached — resets at midnight
-                        </div>`;
-                        checkbox.checked = false;
-                        checkbox.disabled = true;
-                        isAIGoldActive = false;
-                        badge.textContent = '● Daily Limit';
-                        badge.className = 'text-xs font-bold text-amber-400';
-                        return;
-                    }
-
-                    startAIGoldLoop();
-                } else {
-                    checkbox.checked = false;
-                    badge.textContent = '● Inactive';
-                    badge.className = 'text-xs font-bold text-amber-400';
-                    log.innerHTML = `<div class="text-rose-400 text-center py-2 text-[11px]"><i class="fa-solid fa-circle-xmark"></i> ${data.error || 'Failed'}</div>`;
-
-                    if (data.daily_trades_count !== undefined) {
-                        dailyTradesCount = data.daily_trades_count;
-                        updateDailyTradesUI();
-                    }
-                }
-            } catch (err) {
-                checkbox.checked = false;
-                badge.textContent = '● Inactive';
-                badge.className = 'text-xs font-bold text-amber-400';
-                log.innerHTML = `<div class="text-rose-400 text-center py-2 text-[11px]"><i class="fa-solid fa-wifi"></i> Network Error</div>`;
-            }
-        } else {
-            isAIGoldActive = false;
-            if (aiGoldInterval) { clearInterval(aiGoldInterval); aiGoldInterval = null; }
-            badge.textContent = '● Inactive';
-            badge.className = 'text-xs font-bold text-amber-400';
-            try {
-                await fetch('{% url "execute_funded_ai_gold" %}', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
-                    body: JSON.stringify({ action: 'toggle' })
-                });
-            } catch (err) {}
-            log.innerHTML = `<div class="text-slate-500 text-center py-4 text-[11px]">⏹ AI Gold stopped</div>`;
-        }
-    }
-
-    function startAIGoldLoop() {
-        if (aiGoldInterval) clearInterval(aiGoldInterval);
-        aiGoldInterval = setInterval(() => { if (isAIGoldActive) autoExecuteAIGold(); }, 60000);
-    }
-
-    async function autoExecuteAIGold() {
-        if (!isAIGoldActive) return;
-
-        if (dailyTradesCount >= MAX_DAILY_TRADES) {
-            isAIGoldActive = false;
-            if (aiGoldInterval) { clearInterval(aiGoldInterval); aiGoldInterval = null; }
-
-            const toggle = document.getElementById('aiGoldToggle');
-            if (toggle) { toggle.checked = false; toggle.disabled = true; }
-
-            const badge = document.getElementById('aiGoldStatusBadge');
-            if (badge) {
-                badge.textContent = '● Daily Limit';
-                badge.className = 'text-xs font-bold text-amber-400';
-            }
-
-            const log = document.getElementById('aiGoldTradingLog');
-            if (log) {
-                log.innerHTML += `<div class="text-amber-400 text-center py-2 text-[11px] font-bold mt-2 border-t border-amber-500/20">
-                    <i class="fa-solid fa-ban mr-1"></i> Daily limit (${MAX_DAILY_TRADES}) reached — resets at midnight
-                </div>`;
-            }
-            return;
-        }
-
-        try {
-            const response = await fetch('{% url "execute_funded_ai_gold" %}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
-                body: JSON.stringify({ action: 'auto_run' })
-            });
-
-            const data = await response.json();
-
-            if (data.daily_trades_count !== undefined) {
-                dailyTradesCount = data.daily_trades_count;
-                updateDailyTradesUI();
-            }
-
-            if (data.success && data.trades) {
-                const log = document.getElementById('aiGoldTradingLog');
-                const livePrice = data.summary?.live_price_used || aiGoldLivePrice;
-
-                if (livePrice && log) {
-                    log.innerHTML += `<div class="text-[9px] text-amber-400/60 text-center py-0.5 font-mono">
-                        ⟳ Live XAUUSD: $${parseFloat(livePrice).toFixed(2)}
-                    </div>`;
-                }
-
-                data.trades.forEach((trade) => {
-                    const profitColor = trade.profit >= 0 ? 'text-emerald-400' : 'text-rose-400';
-                    log.innerHTML += `
-                        <div class="trade-log-entry flex justify-between items-center py-1 border-b border-slate-800/30 text-[10px]">
-                            <span class="text-slate-400">${trade.direction === 'BUY' ? '<i class="fa-solid fa-arrow-trend-up" style="color:#16c784"></i>' : '<i class="fa-solid fa-arrow-trend-down" style="color:#ea3943"></i>'}</span>
-                            <span class="font-bold ${trade.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400'}">${trade.direction}</span>
-                            <span class="font-mono text-slate-400">${trade.entry} → ${trade.exit}</span>
-                            <span class="font-bold ${profitColor}">${trade.profit >= 0 ? '+' : ''}$${trade.profit.toFixed(2)}</span>
-                            <span class="text-[9px] ${trade.status === 'WON' ? 'text-emerald-400' : 'text-rose-400'}">${trade.status}</span>
-                        </div>
-                    `;
-                    aiGoldTradeCount++;
-                    aiGoldTotalProfit += trade.profit;
-                    if (trade.profit > 0) aiGoldWins++;
-                    else aiGoldLosses++;
-                });
-                updateAIGoldStats();
-
-                if (data.new_balance !== undefined) {
-                    document.getElementById('fundedBalanceDisplay').textContent = `$${data.new_balance.toFixed(2)}`;
-                }
-
-                renderAIGoldCycle(data);
-                while (log.children.length > 50) log.removeChild(log.firstChild);
-                log.scrollTop = log.scrollHeight;
-
-                if (data.auto_stopped || data.remaining_trades_today === 0) {
-                    isAIGoldActive = false;
-                    if (aiGoldInterval) { clearInterval(aiGoldInterval); aiGoldInterval = null; }
-
-                    const toggle = document.getElementById('aiGoldToggle');
-                    if (toggle) { toggle.checked = false; toggle.disabled = true; }
-
-                    const badge = document.getElementById('aiGoldStatusBadge');
-                    if (badge) {
-                        badge.textContent = '● Daily Limit';
-                        badge.className = 'text-xs font-bold text-amber-400';
-                    }
-
-                    log.innerHTML += `<div class="text-amber-400 text-center py-2 text-[11px] font-bold mt-2 border-t border-amber-500/20">
-                        <i class="fa-solid fa-ban mr-1"></i> Daily limit reached — resets at midnight
-                    </div>`;
-                    log.scrollTop = log.scrollHeight;
-                }
-            } else if (!data.success) {
-                if (data.error && data.error.includes('limit')) {
-                    isAIGoldActive = false;
-                    if (aiGoldInterval) { clearInterval(aiGoldInterval); aiGoldInterval = null; }
-
-                    const toggle = document.getElementById('aiGoldToggle');
-                    if (toggle) { toggle.checked = false; toggle.disabled = true; }
-
-                    const badge = document.getElementById('aiGoldStatusBadge');
-                    if (badge) {
-                        badge.textContent = '● Daily Limit';
-                        badge.className = 'text-xs font-bold text-amber-400';
-                    }
-                }
-            }
-        } catch (err) {
-            console.error('Auto-execute error:', err);
-        }
-    }
-
-    function updateAIGoldStats() {
-        document.getElementById('aiGoldTradeCount').textContent = aiGoldTradeCount;
-        document.getElementById('aiGoldWins').textContent = aiGoldWins;
-        const winRate = aiGoldTradeCount > 0 ? Math.round((aiGoldWins / aiGoldTradeCount) * 100) : 0;
-        document.getElementById('aiGoldWinRate').textContent = `${winRate}%`;
-        document.getElementById('aiGoldProfit').textContent = `${aiGoldTotalProfit < 0 ? '-' : ''}$${Math.abs(aiGoldTotalProfit).toFixed(2)}`;
-    }
-
-    function updateDailyTradesUI() {
-        const display = document.getElementById('dailyTradesDisplay');
-        const bar = document.getElementById('dailyTradesBar');
-        const hint = document.getElementById('dailyTradesHint');
-
-        if (!display || !bar || !hint) return;
-
-        display.textContent = dailyTradesCount;
-        const pct = Math.min(100, (dailyTradesCount / MAX_DAILY_TRADES) * 100);
-        bar.style.width = pct + '%';
-
-        if (dailyTradesCount >= MAX_DAILY_TRADES) {
-            bar.className = 'h-full bg-gradient-to-r from-rose-500 to-red-600 transition-all duration-300';
-            hint.className = 'text-[9px] text-rose-400 font-mono text-center font-bold uppercase tracking-wider';
-            hint.innerHTML = '<i class="fa-solid fa-ban text-[8px] mr-1"></i> Daily limit reached — resets at midnight';
-
-            const toggle = document.getElementById('aiGoldToggle');
-            if (toggle) {
-                toggle.checked = false;
-                toggle.disabled = true;
-                toggle.parentElement.classList.add('opacity-50', 'cursor-not-allowed');
-            }
-
-            const badge = document.getElementById('aiGoldStatusBadge');
-            if (badge) {
-                badge.textContent = '● Daily Limit';
-                badge.className = 'text-xs font-bold text-amber-400';
-            }
-        } else if (dailyTradesCount >= MAX_DAILY_TRADES - 2) {
-            bar.className = 'h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-300';
-            const remaining = MAX_DAILY_TRADES - dailyTradesCount;
-            hint.className = 'text-[9px] text-amber-400 font-mono text-center font-bold';
-            hint.textContent = `Only ${remaining} trade${remaining > 1 ? 's' : ''} left today`;
-
-            const toggle = document.getElementById('aiGoldToggle');
-            if (toggle) toggle.disabled = false;
-        } else {
-            bar.className = 'h-full bg-gradient-to-r from-emerald-500 to-amber-500 transition-all duration-300';
-            const remaining = MAX_DAILY_TRADES - dailyTradesCount;
-            hint.className = 'text-[9px] text-slate-500 font-mono text-center';
-            hint.textContent = `${remaining} trade${remaining > 1 ? 's' : ''} remaining today`;
-
-            const toggle = document.getElementById('aiGoldToggle');
-            if (toggle) toggle.disabled = false;
-        }
-    }
-
-    // ==========================================
     // TRADE ACCOUNT: site balance or the user's own Deriv DEMO account
     // ==========================================
     var tradeAccount = 'site', demoAccount = null, realAccount = null;     // var: read by updateBuyButtonLabel, which can run earlier
@@ -2500,179 +2169,85 @@
     }
 
     // ==========================================
-    // AI GOLD — real-price trades: open trade box, AI messages, results closed by the market
+    // AI GOLD SCALPER (api/ai-gold/): real MT5 positions, the engine closes them at S/L or T/P
     // ==========================================
-    let aiGoldHasOpen = false;
-    let aiGoldLastMsg = '';
-    function aiGoldAppend(html) {
+    let agTimer = null, agLastMsg = '', agBusy = false;
+    const agEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const agMoney = v => (v == null || isNaN(v)) ? '—' : `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
+    function agLog(html) {
         const log = document.getElementById('aiGoldTradingLog');
         if (!log) return;
+        if (/Switch AI Gold on/.test(log.textContent)) log.innerHTML = '';
         log.insertAdjacentHTML('beforeend', html);
-        while (log.children.length > 50) log.removeChild(log.firstChild);
+        while (log.children.length > 40) log.removeChild(log.firstChild);
         log.scrollTop = log.scrollHeight;
     }
-    function aiGoldTradeRow(trade, label) {
-        const profitColor = trade.profit >= 0 ? 'text-emerald-400' : 'text-rose-400';
-        const why = { SL: 'stop', TP: 'target', TIME: 'time' }[trade.reason] || '';
-        return `<div class="trade-log-entry flex justify-between items-center py-1 border-b border-slate-800/30 text-[10px]">
-            <span class="text-slate-400">${label || (trade.direction === 'BUY' ? '<i class="fa-solid fa-arrow-trend-up" style="color:#16c784"></i>' : '<i class="fa-solid fa-arrow-trend-down" style="color:#ea3943"></i>')}</span>
-            <span class="font-bold ${trade.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400'}">${trade.direction}</span>
-            <span class="font-mono text-slate-400">${trade.entry} → ${trade.exit}</span>
-            <span class="font-bold ${profitColor}">${trade.profit >= 0 ? '+' : ''}$${trade.profit.toFixed(2)}</span>
-            <span class="text-[9px] ${trade.status === 'WON' ? 'text-emerald-400' : 'text-rose-400'}">${trade.status}${why ? ' · ' + why : ''}</span>
-        </div>`;
+    async function agCall(body) {
+        if (agBusy && body.action === 'status') return null;
+        agBusy = true;
+        try {
+            const r = await fetch('{% url "api_ai_gold" %}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() }, body: JSON.stringify(body) });
+            const d = await r.json();
+            agRender(d);
+            return d;
+        } catch (e) { return null; } finally { agBusy = false; }
     }
-    function renderAIGoldCycle(data, opts = {}) {
-        const log = document.getElementById('aiGoldTradingLog');
-        // On page load: show the last real results instead of an empty log
-        if (opts.fromStatus && log && Array.isArray(data.recent) && data.recent.length && /Toggle the switch above/.test(log.textContent)) {
-            log.innerHTML = '<div class="text-[9px] text-slate-500 text-center py-1 uppercase tracking-wider">Recent AI Gold trades</div>' +
-                data.recent.slice().reverse().map(t => aiGoldTradeRow(t, '<i class="fa-regular fa-clock"></i>')).join('');
+    function agFill(sel, items, val) {
+        const el = document.getElementById(sel);
+        if (!el || el === document.activeElement) return;
+        el.innerHTML = items.map(([v, t]) => `<option value="${v}"${String(v) === String(val) ? ' selected' : ''}>${agEsc(t)}</option>`).join('');
+    }
+    function agRender(d) {
+        if (!d) return;
+        if (d.settings) {
+            agFill('agBook', (d.accounts || []).map(a => [a.value, `${a.label} · ${agMoney(a.balance)}`]), d.settings.book);
+            agFill('agRisk', (d.choices?.risk || []).map(r => [r, `${r}% of equity`]), d.settings.risk_pct);
+            agFill('agMax', (d.choices?.max_open || []).map(n => [n, n === 1 ? '1 trade' : `${n} trades`]), d.settings.max_open);
         }
-        // Trades the market closed between auto-runs (the auto-run / toggle handlers log their own)
-        if (opts.fromStatus && Array.isArray(data.trades) && data.trades.length) {
-            data.trades.forEach(trade => {
-                aiGoldAppend(aiGoldTradeRow(trade));
-                aiGoldTradeCount++;
-                aiGoldTotalProfit += trade.profit;
-                if (trade.profit > 0) aiGoldWins++; else aiGoldLosses++;
-                if (typeof showMarketToast === 'function') showMarketToast(`AI Gold ${trade.direction} closed at ${trade.exit} (${trade.reason}) · ${trade.profit >= 0 ? '+' : ''}$${trade.profit.toFixed(2)}`, trade.profit >= 0 ? 'success' : 'error');
-            });
-            updateAIGoldStats();
+        const tg = document.getElementById('aiGoldToggle'), badge = document.getElementById('aiGoldStatusBadge');
+        if (tg && 'active' in d) { tg.checked = !!d.active; if (d.can_auto_trade === false) tg.disabled = true; }
+        if (badge && 'active' in d) { badge.textContent = d.active ? '● Active' : '● Off'; badge.className = d.active ? 'text-emerald-400' : 'text-amber-400'; }
+        if (d.account) {
+            document.getElementById('agEquity').textContent = agMoney(d.account.equity);
+            document.getElementById('agFree').textContent = d.account.free_margin == null ? '—' : agMoney(d.account.free_margin);
         }
-        // Lifetime record on the funded account (from the database) — survives reloads
-        if (data.stats) {
-            aiGoldTradeCount = data.stats.trades;
-            aiGoldWins = data.stats.wins;
-            aiGoldLosses = data.stats.losses;
-            aiGoldTotalProfit = data.stats.pnl;
-            updateAIGoldStats();
+        if (d.today) document.getElementById('agToday').textContent = `${d.today.count}/${d.today.max}`;
+        const term = document.getElementById('agTerminal');
+        if (term) { term.style.display = d.terminal_url ? '' : 'none'; if (d.terminal_url) term.href = d.terminal_url; }
+        if (Array.isArray(d.positions)) {
+            document.getElementById('agOpenN').textContent = d.positions.length;
+            document.getElementById('agPositions').innerHTML = d.positions.length ? d.positions.map(p => `
+                <div class="ag-row"><span class="sd ${p.direction}">${p.direction} ${Number(p.lots).toFixed(2)}</span>
+                  <span class="lv">${Number(p.entry).toFixed(2)} → <b>${p.current != null ? Number(p.current).toFixed(2) : '—'}</b> · SL <b>${p.sl != null ? p.sl.toFixed(2) : '—'}</b> · TP <b>${p.tp != null ? p.tp.toFixed(2) : '—'}</b></span>
+                  <span class="pl" style="color:${p.pnl >= 0 ? '#16c784' : '#ea3943'}">${p.pnl >= 0 ? '+' : ''}${agMoney(p.pnl)}</span></div>`).join('')
+                : '<div class="ag-empty">No open AI trades</div>';
+        }
+        if (d.stats) {
+            document.getElementById('aiGoldTradeCount').textContent = d.stats.trades;
+            document.getElementById('aiGoldWins').textContent = d.stats.wins;
+            document.getElementById('aiGoldWinRate').textContent = `${d.stats.win_rate}%`;
             const pl = document.getElementById('aiGoldProfit');
-            if (pl) pl.className = 'text-sm font-bold font-mono ' + (data.stats.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
+            pl.textContent = agMoney(d.stats.pnl); pl.className = 'text-sm font-bold font-mono ' + (d.stats.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
         }
-        // What the AI decided this cycle (repeated messages are not re-logged)
-        if (data.message && !opts.fromStatus) {
-            if (data.message !== aiGoldLastMsg) {
-                aiGoldAppend(`<div class="text-[10px] ${data.opened ? 'text-amber-400 font-bold' : 'text-slate-500'} py-1">› ${escapeHtml(data.message)}</div>`);
-                aiGoldLastMsg = data.message;
-            }
-        }
-        if (data.balance !== undefined || data.new_balance !== undefined) {
-            const el = document.getElementById('fundedBalanceDisplay');
-            const b = data.new_balance !== undefined ? data.new_balance : data.balance;
-            if (el && typeof b === 'number') el.textContent = `$${b.toFixed(2)}`;
-        }
-        // Open trade box
-        if ('open_trade' in data) {
-            const t = data.open_trade, box = document.getElementById('aiGoldOpenTrade');
-            aiGoldHasOpen = !!t;
-            if (box) box.classList.toggle('hidden', !t);
-            if (t) {
-                const side = document.getElementById('aiGoldOpenSide');
-                side.textContent = `${t.direction} ${t.lot_size.toFixed(2)} lots`;
-                side.className = 'font-bold text-[11px] ' + (t.direction === 'BUY' ? 'text-emerald-400' : 'text-rose-400');
-                document.getElementById('aiGoldOpenEntry').textContent = t.entry.toFixed(2);
-                document.getElementById('aiGoldOpenSL').textContent = t.sl != null ? t.sl.toFixed(2) : '—';
-                document.getElementById('aiGoldOpenTP').textContent = t.tp != null ? t.tp.toFixed(2) : '—';
-                const pl = document.getElementById('aiGoldOpenPL');
-                pl.textContent = t.floating != null ? `${t.floating >= 0 ? '+' : ''}$${t.floating.toFixed(2)}` : '—';
-                pl.className = 'font-bold ' + (t.floating >= 0 ? 'text-emerald-400' : 'text-rose-400');
-                document.getElementById('aiGoldOpenNote').textContent = t.note || '';
-            }
+        const msg = d.error || d.message;
+        if (msg && msg !== agLastMsg) {
+            agLog(`<div class="py-0.5 ${d.error ? 'text-rose-400' : d.opened ? 'text-amber-400 font-bold' : 'text-slate-500'}">› ${agEsc(msg)}</div>`);
+            agLastMsg = msg;
+            if (d.opened && typeof showMarketToast === 'function') showMarketToast(msg, 'success');
         }
     }
-    // Light status poll: live P/L of the open trade and results closed by the market.
-    // (Separate from checkAIGoldStatus so it does not restart the 60 s auto-run timer.)
-    async function pollAIGoldOpen() {
-        try {
-            const r = await fetch('{% url "execute_funded_ai_gold" %}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
-                body: JSON.stringify({ action: 'status' })
-            });
-            const data = await r.json();
-            if (data.success) renderAIGoldCycle(data, { fromStatus: true });
-        } catch (e) {}
+    async function agToggle(on) {
+        const d = await agCall({ action: 'toggle', on });
+        if (!d || d.success === false) { const tg = document.getElementById('aiGoldToggle'); if (tg) tg.checked = false; }
+        agLoop();
     }
-
-    // ==========================================
-    // CHECK AI GOLD STATUS
-    // ==========================================
-    async function checkAIGoldStatus() {
-        try {
-            const response = await fetch('{% url "execute_funded_ai_gold" %}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() },
-                body: JSON.stringify({ action: 'status' })
-            });
-            const data = await response.json();
-
-            if (!data.success) return;
-            renderAIGoldCycle(data, { fromStatus: true });
-
-            if (data.daily_trades_count !== undefined) {
-                dailyTradesCount = data.daily_trades_count;
-                updateDailyTradesUI();
-            }
-
-            if (data.balance !== undefined) {
-                const el = document.getElementById('fundedBalanceDisplay');
-                if (el) el.textContent = `$${data.balance.toFixed(2)}`;
-            }
-
-            if (data.active !== undefined) {
-                const toggle = document.getElementById('aiGoldToggle');
-                const badge = document.getElementById('aiGoldStatusBadge');
-                const log = document.getElementById('aiGoldTradingLog');
-
-                if (data.can_auto_trade === false) {           // Starter: manual trading only
-                    if (toggle) { toggle.checked = false; toggle.disabled = true; }
-                    if (badge) { badge.textContent = '● Pro / VIP'; badge.className = 'text-xs font-bold text-amber-400'; }
-                    isAIGoldActive = false;
-                } else if (data.remaining_trades_today === 0) {
-                    if (toggle) {
-                        toggle.checked = false;
-                        toggle.disabled = true;
-                    }
-                    if (badge) {
-                        badge.textContent = '● Daily Limit';
-                        badge.className = 'text-xs font-bold text-amber-400';
-                    }
-                    if (log && (!log.innerHTML || log.innerHTML.includes('Toggle'))) {
-                        log.innerHTML = `
-                            <div class="text-amber-400 text-center py-3 text-[11px] font-bold">
-                                <i class="fa-solid fa-ban text-[10px] mr-1"></i>
-                                Daily limit reached (${data.daily_trades_count}/${data.max_daily_trades})
-                                <div class="text-[10px] text-slate-500 font-normal mt-1">Resets at midnight</div>
-                            </div>`;
-                    }
-                    isAIGoldActive = false;
-                } else if (data.active) {
-                    if (toggle) {
-                        toggle.checked = true;
-                        toggle.disabled = false;
-                    }
-                    if (badge) {
-                        badge.textContent = '● Active';
-                        badge.className = 'text-xs font-bold text-emerald-400';
-                    }
-                    isAIGoldActive = true;
-                    startAIGoldLoop();
-                } else {
-                    if (toggle) {
-                        toggle.checked = false;
-                        toggle.disabled = false;
-                    }
-                    if (badge) {
-                        badge.textContent = '● Inactive';
-                        badge.className = 'text-xs font-bold text-amber-400';
-                    }
-                    isAIGoldActive = false;
-                }
-            }
-        } catch (err) {
-            console.warn('Could not check AI Gold status:', err);
-        }
+    function agSave() {
+        agCall({ action: 'settings', book: document.getElementById('agBook').value,
+                 risk_pct: document.getElementById('agRisk').value, max_open: document.getElementById('agMax').value });
+    }
+    function agLoop() {
+        if (agTimer) clearInterval(agTimer);
+        agTimer = setInterval(() => { if (!document.hidden) agCall({ action: 'status' }); }, 5000);   // live P/L + new entries
     }
 
     // ==========================================
@@ -2682,7 +2257,7 @@
         initGrids();
         updateDigitDistributionList();
         updateSessionStats();
-        checkAIGoldStatus();
+        agCall({ action: 'status' }); agLoop();
 
         // ✅ Deriv tick stream for the initially selected Volatility index
         connectDerivTicks(selectedSymbol);
@@ -2699,8 +2274,6 @@
             if (!document.hidden) fetchAIGoldLivePrice();
         }, 3000);
 
-        // ✅ AI Gold open trade: live P/L and market-closed results every 10s
-        setInterval(() => { if (!document.hidden && (aiGoldHasOpen || isAIGoldActive)) pollAIGoldOpen(); }, 10000);
 
         // ✅ Monitor WS health
         setInterval(() => {

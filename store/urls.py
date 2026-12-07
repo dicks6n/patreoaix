@@ -200,6 +200,7 @@ urlpatterns = [
     path('funded/legacy/', views.funded_view, name='funded_legacy'),
     path('api/prop/accounts/', views.api_prop_accounts, name='api_prop_accounts'),
     path('funded/ai-gold/toggle/', views.execute_funded_ai_gold, name='execute_funded_ai_gold'),
+    path('api/ai-gold/', views.api_ai_gold, name='api_ai_gold'),
     path('api/verify-crypto-txid/', views.verify_crypto_txid, name='verify_crypto_txid'),
     path('api/candles/', views.api_candles, name='api_candles'),
     path('api/candles/', views.api_candles, name='api_candles'),

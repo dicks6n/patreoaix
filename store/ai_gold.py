@@ -275,3 +275,234 @@ def stats(user):
 def history(user, limit=50):
     _, _, FundedTrade, _ = _models()
     return list(FundedTrade.objects.filter(user=user, asset=SYMBOL).order_by('-created_at')[:limit])
+
+
+# ═══════════════════════════════════════════════════════════════
+# AI GOLD ON MT5: real positions on the trader's MT5 account (main, demo or real)
+# ═══════════════════════════════════════════════════════════════
+# The positions are ordinary MT5 positions (Trade rows, source='AI_GOLD'):
+#   • they show in the MT5 terminal and Live Trading like any other position, marked "AI Gold"
+#   • the order engine (run_background, every second) closes them the moment price touches the S/L or T/P
+#   • the background scanner (and the page, while it is open) runs tick() to look for new entries
+# Scalping: 15-minute chart with the 1-hour trend, target capped at SCALP_RR × the risk so trades close fast,
+# and anything still open after SCALP_MAX_HOLD is closed at the market.
+# Size: RISK % of equity at the stop loss (the trader picks 0.5–5 %), limited by free margin and by
+# MAX_TOTAL_RISK_X × RISK across all open AI Gold positions. Several positions can run when the entries are good.
+SOURCE = 'AI_GOLD'
+RISK_CHOICES = (Decimal('0.5'), Decimal('1'), Decimal('2'), Decimal('3'), Decimal('5'))
+MAX_OPEN_CHOICES = (1, 2, 3, 5)
+SCALP_RR = Decimal('1.5')              # take profit at most 1.5 × the risk: quick targets
+SCALP_MAX_HOLD = timedelta(hours=2)
+COOLDOWN = timedelta(minutes=2)        # between two new AI positions
+STACK_MIN_CONFIDENCE = 65              # a second / third position only on a strong setup
+MAX_TOTAL_RISK_X = 3                   # all open AI positions together risk at most 3 × the per-trade risk
+MAX_DAILY_MT5 = 30
+WAIT_STATES = ('EXTENDED', 'MISSED', 'INVALID')
+
+
+def book_of(user, toggle):
+    """(prop or None, label). Raises mt5.TradeError if the chosen account is gone."""
+    from .models import PropAccount
+    b = (toggle.book or 'main').strip()
+    if b in ('main', '') :
+        return None, 'MT5 trading account'
+    if b == 'funded':
+        return 'funded', 'Funded balance'
+    if b.isdigit():
+        p = PropAccount.objects.filter(user=user, login=int(b)).first()
+        if p is None or p.status != 'ACTIVE':
+            raise mt5.TradeError('The account picked for AI Gold is closed: pick another one')
+        name = p.nickname or p.get_kind_display()
+        return p, f"{name} #{p.login}"
+    return None, 'MT5 trading account'
+
+
+def accounts_for(user):
+    """Accounts AI Gold can trade, for the picker."""
+    from .models import FundedAccount, PropAccount
+    out = [{'value': 'main', 'label': 'Main MT5 account', 'balance': float(mt5.get_metrics(user)['balance'])}]
+    for p in PropAccount.objects.filter(user=user, status='ACTIVE').order_by('kind', 'created_at'):
+        kind = {'demo': 'Demo', 'real': 'Real', 'challenge': 'Challenge'}.get(p.kind, p.kind)
+        out.append({'value': str(p.login), 'label': f"{kind} · {p.nickname or p.login} (1:{p.leverage})", 'balance': float(p.balance)})
+    f = FundedAccount.objects.filter(user=user).first()
+    if f and f.balance > 0:
+        out.append({'value': 'funded', 'label': 'Funded balance (88% retention)', 'balance': float(f.balance)})
+    return out
+
+
+def _ai_positions(user, prop):
+    from .models import Trade
+    return list(Trade.objects.filter(user=user, status='OPEN', source=SOURCE, prop=prop).select_related('asset', 'prop'))
+
+
+def position_dict(t):
+    s = mt5.position_snapshot(t)
+    return {'id': t.id, 'ticket': mt5.ticket_for(t), 'direction': t.direction, 'lots': float(t.stake or 0),
+            'entry': float(t.entry_price or 0), 'current': float(s['current']), 'pnl': float(s['profit']),
+            'sl': float(t.stop_loss) if t.stop_loss else None, 'tp': float(t.take_profit) if t.take_profit else None,
+            'opened': t.date_opened.isoformat() if t.date_opened else None}
+
+
+def closed_dict(t):
+    pnl = float(t.pnl or 0)
+    return {'id': t.id, 'ticket': mt5.ticket_for(t), 'direction': t.direction, 'lots': float(t.stake or 0),
+            'entry': float(t.entry_price or 0), 'exit': float(t.exit_price or 0), 'profit': pnl,
+            'reason': t.close_reason or '', 'status': 'WON' if pnl > 0 else 'LOST',
+            'closed': t.date_closed.isoformat() if t.date_closed else None}
+
+
+def mt5_stats(user, prop):
+    from .models import Trade
+    from django.db.models import Count, Q, Sum
+    qs = Trade.objects.filter(user=user, source=SOURCE, prop=prop, parent__isnull=True).exclude(status='OPEN')
+    agg = qs.aggregate(n=Count('id'), w=Count('id', filter=Q(pnl__gt=0)), pnl=Sum('pnl'))
+    n, w = agg['n'] or 0, agg['w'] or 0
+    return {'trades': n, 'wins': w, 'losses': n - w, 'win_rate': round(w * 100 / n) if n else 0, 'pnl': float(agg['pnl'] or 0)}
+
+
+def _risk_of(t):
+    if not t.stop_loss:
+        return Decimal('0')
+    return abs(mt5.calc_profit(SYMBOL, t.direction, Decimal(str(t.stake)), Decimal(str(t.entry_price)), Decimal(str(t.stop_loss))))
+
+
+def size_lots(equity, free_margin, risk_pct, risk_per_lot, margin_per_lot, room):
+    """Lots so that the stop loss costs risk_pct % of equity, within free margin (80 %) and the total-risk room."""
+    spec = mt5.SPECS[SYMBOL]
+    step = Decimal(str(getattr(spec, 'volume_step', '0.01') or '0.01'))
+    vmin = Decimal(str(getattr(spec, 'volume_min', '0.01') or '0.01'))
+    vmax = Decimal(str(getattr(spec, 'volume_max', '100') or '100'))
+    if risk_per_lot <= 0:
+        return Decimal('0')
+    budget = min(Decimal(str(equity)) * Decimal(str(risk_pct)) / 100, room)
+    lots = budget / risk_per_lot
+    if margin_per_lot > 0:
+        lots = min(lots, Decimal(str(free_margin)) * Decimal('0.8') / margin_per_lot)
+    lots = (lots / step).to_integral_value(rounding=ROUND_DOWN) * step
+    lots = min(lots, vmax)
+    return lots if lots >= vmin else Decimal('0')
+
+
+def _close_stale(user, prop):
+    """Scalps that have not reached S/L or T/P after SCALP_MAX_HOLD close at the market."""
+    done = []
+    for t in _ai_positions(user, prop):
+        if t.date_opened and timezone.now() - t.date_opened >= SCALP_MAX_HOLD:
+            try:
+                mt5.close_position(user, t.id, reason='TIME')
+                done.append(t.id)
+            except mt5.TradeError as e:
+                logger.info(f'AI Gold time exit #{t.id}: {e}')
+    return done
+
+
+def _today_count(user, prop):
+    from .models import Trade
+    start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    return Trade.objects.filter(user=user, source=SOURCE, prop=prop, parent__isnull=True, date_opened__gte=start).count()
+
+
+def run_mt5_cycle(user, toggle):
+    """One look at the market for this trader. Returns {'message', 'opened' (position dict or None)}."""
+    from .models import Trade
+    try:
+        prop, label = book_of(user, toggle)
+    except mt5.TradeError as e:
+        return {'message': str(e), 'opened': None}
+    if prop == 'funded':
+        return {'message': '', 'opened': None}
+    if prop is None or prop.kind == 'real':                  # own money: KYC first, as for manual trades
+        from .views import user_has_approved_kyc
+        if not user_has_approved_kyc(user):
+            return {'message': 'Verify your identity (KYC) to let AI Gold trade real money, or pick a demo account.', 'opened': None}
+    _close_stale(user, prop)
+    open_now = _ai_positions(user, prop)
+    max_open = max(1, min(int(toggle.max_open or 1), max(MAX_OPEN_CHOICES)))
+    if len(open_now) >= max_open:
+        return {'message': f'{len(open_now)} AI Gold position(s) running: waiting for their take profit or stop loss.', 'opened': None}
+    if _today_count(user, prop) >= MAX_DAILY_MT5:
+        return {'message': f'Daily limit of {MAX_DAILY_MT5} AI Gold trades reached. It starts again tomorrow.', 'opened': None}
+    last = Trade.objects.filter(user=user, source=SOURCE, prop=prop).order_by('-date_opened').values_list('date_opened', flat=True).first()
+    if last and timezone.now() - last < COOLDOWN:
+        return {'message': 'Waiting a moment before the next entry.', 'opened': None}
+    try:
+        mt5.require_market_open(SYMBOL)
+    except mt5.TradeError as e:
+        return {'message': f'{e}. AI Gold waits for the market to open.', 'opened': None}
+    q = mt5.live_quote(SYMBOL)
+    if q is None:
+        return {'message': 'No live gold price right now. Waiting.', 'opened': None}
+
+    from . import chart_scanner
+    a = chart_scanner.analyse(SYMBOL, STYLE)
+    if not a.get('ok'):
+        return {'message': 'Gold chart not available right now. Waiting.', 'opened': None}
+    direction, plan = a.get('signal'), a.get('plan')
+    if direction not in ('BUY', 'SELL') or not plan:
+        return {'message': f"No clear scalp setup on the 15-minute chart (strength {a.get('confidence')}). Waiting.", 'opened': None}
+    if plan.get('stop_ok') is False:
+        return {'message': 'Setup found but the nearest swing is too far for a safe stop. Skipped.', 'opened': None}
+    coach = a.get('coach') or {}
+    if coach.get('side') and coach['side'] != direction:
+        return {'message': f'{direction} setup runs against the swing structure. Skipped.', 'opened': None}
+    if coach.get('side') == direction and coach.get('state') in WAIT_STATES:
+        return {'message': f"{direction} setup but price is {coach.get('state', '').lower()}: waiting for a better entry.", 'opened': None}
+    if any(t.direction != direction for t in open_now):
+        return {'message': f'{direction} signal while the open AI trades are the other way: no hedging, waiting.', 'opened': None}
+    if open_now and (a.get('confidence') or 0) < STACK_MIN_CONFIDENCE:
+        return {'message': f"Adding a position needs a strong setup (strength {a.get('confidence')}, needs {STACK_MIN_CONFIDENCE}). Waiting.", 'opened': None}
+
+    entry = q.ask if direction == 'BUY' else q.bid
+    sl = Decimal(str(plan['sl']))
+    sgn = 1 if direction == 'BUY' else -1
+    risk_px = (entry - sl) * sgn
+    if risk_px <= 0:
+        return {'message': 'Price moved past the stop level since the analysis. Waiting.', 'opened': None}
+    tp_plan = Decimal(str(plan['tp1']))
+    tp = entry + sgn * min(abs(tp_plan - entry), risk_px * SCALP_RR)
+    spec = mt5.SPECS[SYMBOL]
+    sl, tp = sl.quantize(spec.point), tp.quantize(spec.point)
+
+    m = mt5.get_metrics(user, prop)
+    risk_pct = Decimal(str(toggle.risk_pct or 2))
+    room = Decimal(str(m['equity'])) * risk_pct / 100 * MAX_TOTAL_RISK_X - sum((_risk_of(t) for t in open_now), Decimal('0'))
+    risk_per_lot = abs(mt5.calc_profit(SYMBOL, direction, 1, entry, sl))
+    margin_per_lot = mt5.calc_margin(SYMBOL, 1, entry, user=user, prop=prop)
+    lots = size_lots(m['equity'], m['free_margin'], risk_pct, risk_per_lot, margin_per_lot, room)
+    if lots <= 0:
+        return {'message': f"Balance too small for this stop at {risk_pct}% risk (stop ${risk_px:.2f} away). Waiting.", 'opened': None}
+    try:
+        t = mt5.open_position(user, SYMBOL, direction, lots, sl=sl, tp=tp, prop=prop)
+    except mt5.TradeError as e:
+        return {'message': f'Could not open: {e}', 'opened': None}
+    Trade.objects.filter(pk=t.pk).update(source=SOURCE)
+    t.source = SOURCE
+    risk = risk_per_lot * lots
+    return {'opened': position_dict(t),
+            'message': (f"Opened {direction} {lots} lots at {entry} · SL {sl} · TP {tp} on {label} "
+                        f"(risk ≈ ${risk:.2f}, {risk_pct}% · strength {a.get('confidence')}).")}
+
+
+def tick_all():
+    """Background: one cycle for every trader with AI Gold switched on (MT5 accounts)."""
+    from .models import ClientAIToggle
+    from .membership import can_auto_trade
+    n = 0
+    for tg in ClientAIToggle.objects.filter(is_active=True).exclude(book='funded').select_related('user'):
+        try:
+            if not can_auto_trade(tg.user):
+                ClientAIToggle.objects.filter(pk=tg.pk).update(is_active=False)
+                continue
+            if run_mt5_cycle(tg.user, tg).get('opened'):
+                n += 1
+        except Exception as e:
+            logger.warning(f'AI Gold tick for {tg.user_id} failed: {e}')
+    return n
+
+
+def safe_tick_all():
+    try:
+        return tick_all()
+    except Exception as e:
+        logger.warning(f'AI Gold tick failed: {e}')
+        return 0

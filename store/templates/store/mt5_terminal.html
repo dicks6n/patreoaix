@@ -309,6 +309,7 @@ main { padding: 0 !important; }
     .mt5-pos-row .dir { font-weight: 600; font-size: 13px; }
     .mt5-pos-row .dir.buy  { color: #0a84ff; }
     .mt5-pos-row .dir.sell { color: #ff453a; }
+    .mt5-ai-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: .03em; background: rgba(245,179,1,.16); color: #f5b301; vertical-align: 1px; }
     .mt5-pos-row .vol { font-size: 13px; color: var(--m-text); font-variant-numeric: tabular-nums; font-weight: 500; }
     .mt5-pos-row .pnl { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--m-text); }
     .mt5-pos-row .pnl.pos { color: #0a84ff; }
@@ -4613,7 +4614,7 @@ function mt5RenderPositionsFull(positions) {
             <div class="mt5-pos-row" data-pos-id="${p.id}" onclick="mt5OpenSheet(${p.id})">
                 <div class="left">
                     <div class="sym-line">${sym}<span class="dir ${dirCls}">${dirCls} ${Number(p.volume).toFixed(2)}</span></div>
-                    <div class="pr">${mt5Fmt(p.entry, sym)} → <span data-pos-live-val>${mt5Fmt(live.price, sym)}</span></div>
+                    <div class="pr">${mt5Fmt(p.entry, sym)} → <span data-pos-live-val>${mt5Fmt(live.price, sym)}</span>${p.comment ? ` <span class="mt5-ai-tag">${mt5Escape(p.comment)}</span>` : ''}</div>
                 </div>
                 <div class="pnl ${mt5Cls(live.profit)}">${mt5Signed(live.profit)}</div>
             </div>`;

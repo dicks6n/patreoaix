@@ -290,6 +290,10 @@ class Trade(models.Model):
         'PropAccount', null=True, blank=True, on_delete=models.CASCADE, related_name='trades',
         help_text="Set when the position belongs to a prop challenge / funded account (store/prop_firm.py)."
     )
+    source = models.CharField(
+        max_length=12, blank=True, default='', db_index=True,
+        help_text="Who opened it: '' = the trader, AI_GOLD = the AI Gold auto-trader (shown as the comment in MT5)."
+    )
 
     def __str__(self):
         return f"{self.user.username} | {self.direction} {self.asset.symbol if self.asset else 'N/A'} | {self.status}"
@@ -820,6 +824,12 @@ class ClientAIToggle(models.Model):
     last_trade_date = models.DateField(null=True, blank=True)
     daily_trades_count = models.IntegerField(default=0)
     last_reset_date = models.DateField(null=True, blank=True)
+    # AI Gold on MT5 (store/ai_gold.py): where it trades and how big
+    book = models.CharField(max_length=12, default='main',
+                            help_text="main = the MT5 trading account, funded = the funded balance, or a demo / real account login")
+    risk_pct = models.DecimalField(max_digits=4, decimal_places=2, default=Decimal('2.00'),
+                                   help_text="% of equity risked at the stop loss per trade")
+    max_open = models.PositiveSmallIntegerField(default=3, help_text="AI Gold positions open at the same time")
 
     def __str__(self):
         return f"{self.user.username} - Active: {self.is_active}"

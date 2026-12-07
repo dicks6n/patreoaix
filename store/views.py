@@ -3932,6 +3932,97 @@ def execute_funded_ai_gold(request):
         return JsonResponse({"success": False, "error": str(e)}, status=500)
 
 
+@login_required
+@require_POST
+def api_ai_gold(request):
+    """AI Gold card: status (+ one trading cycle while it is on), toggle on / off, settings (account, risk, max open)."""
+    from decimal import Decimal, InvalidOperation
+    from . import ai_gold as ag
+    from . import mt5_service as m
+    from .membership import can_auto_trade, AUTO_TRADING_MSG
+    try:
+        data = json.loads(request.body or '{}')
+    except ValueError:
+        data = {}
+    action = data.get('action', 'status')
+    toggle, _ = ClientAIToggle.objects.get_or_create(user=request.user)
+    can_auto = can_auto_trade(request.user)
+    error, message = '', ''
+
+    if action == 'settings':
+        b = str(data.get('book', toggle.book) or 'main')
+        valid = {a['value'] for a in ag.accounts_for(request.user)}
+        if b not in valid:
+            return JsonResponse({'success': False, 'error': 'Pick one of your accounts.'}, status=400)
+        try:
+            risk = Decimal(str(data.get('risk_pct', toggle.risk_pct)))
+        except (InvalidOperation, ValueError):
+            risk = toggle.risk_pct
+        risk = min(ag.RISK_CHOICES, key=lambda r: abs(r - risk))
+        mx = int(data.get('max_open', toggle.max_open) or 1)
+        mx = min(ag.MAX_OPEN_CHOICES, key=lambda x: abs(x - mx))
+        toggle.book, toggle.risk_pct, toggle.max_open = b, risk, mx
+        toggle.save(update_fields=['book', 'risk_pct', 'max_open'])
+        message = 'Settings saved.'
+    elif action == 'toggle':
+        on = bool(data.get('on'))
+        if on and not can_auto:
+            return JsonResponse({'success': False, 'members_only': True, 'error': AUTO_TRADING_MSG}, status=403)
+        toggle.is_active = on
+        toggle.save(update_fields=['is_active'])
+        message = 'AI Gold is ON: it scalps gold on the account below.' if on else 'AI Gold is OFF. Open positions keep their stop loss and take profit.'
+    if not can_auto and toggle.is_active:
+        toggle.is_active = False
+        toggle.save(update_fields=['is_active'])
+
+    try:
+        prop, label = ag.book_of(request.user, toggle)
+    except m.TradeError as e:
+        prop, label, error = None, 'MT5 trading account', str(e)
+    opened = None
+    if prop == 'funded':
+        funded, _ = FundedAccount.objects.get_or_create(user=request.user)
+        if toggle.is_active and action in ('status', 'toggle') and funded.balance > 0:
+            cyc = execute_funded_gold_trades(request.user, funded, toggle)
+            message = message or cyc.get('message', '')
+            opened = cyc.get('opened')
+        funded.refresh_from_db()
+        q = mt5_quote_xau()
+        open_t = FundedTrade.objects.filter(user=request.user, asset='XAUUSD', status='OPEN')
+        positions = [{'id': t.id, 'ticket': t.id, 'direction': t.direction, 'lots': float(t.lot_size), 'entry': float(t.entry_price),
+                      'current': ag.trade_dict(t, q).get('current'), 'pnl': ag.trade_dict(t, q).get('floating') or 0,
+                      'sl': float(t.stop_loss) if t.stop_loss else None, 'tp': float(t.take_profit) if t.take_profit else None} for t in open_t]
+        recent = [dict(ag.trade_dict(t), lots=float(t.lot_size), reason=t.close_reason) for t in
+                  FundedTrade.objects.filter(user=request.user, asset='XAUUSD').exclude(status='OPEN').order_by('-closed_at')[:10]]
+        st = ag.stats(request.user)
+        account = {'label': label, 'balance': float(funded.balance), 'equity': float(funded.balance), 'free_margin': None}
+        today = {'count': toggle.daily_trades_count if toggle.last_reset_date == timezone.now().date() else 0, 'max': ClientAIToggle.MAX_DAILY_TRADES}
+        terminal = None
+    else:
+        if toggle.is_active and action in ('status', 'toggle') and not error:
+            cyc = ag.run_mt5_cycle(request.user, toggle)
+            message = message or cyc.get('message', '')
+            opened = cyc.get('opened')
+        positions = [ag.position_dict(t) for t in ag._ai_positions(request.user, prop)]
+        from .models import Trade
+        recent = [ag.closed_dict(t) for t in Trade.objects.filter(user=request.user, source=ag.SOURCE, prop=prop, parent__isnull=True)
+                  .exclude(status='OPEN').order_by('-date_closed')[:10]]
+        st = ag.mt5_stats(request.user, prop)
+        mt = m.get_metrics(request.user, prop)
+        account = {'label': label, 'balance': float(mt['balance']), 'equity': float(mt['equity']), 'free_margin': float(mt['free_margin'])}
+        today = {'count': ag._today_count(request.user, prop), 'max': ag.MAX_DAILY_MT5}
+        terminal = '/terminal/' + (f'?book={prop.login}' if prop else '?book=')
+    return JsonResponse({
+        'success': not error, 'error': error, 'message': message, 'opened': opened,
+        'active': toggle.is_active, 'can_auto_trade': can_auto,
+        'settings': {'book': toggle.book, 'risk_pct': float(toggle.risk_pct), 'max_open': toggle.max_open},
+        'choices': {'risk': [float(r) for r in ag.RISK_CHOICES], 'max_open': list(ag.MAX_OPEN_CHOICES)},
+        'accounts': ag.accounts_for(request.user), 'account': account, 'positions': positions, 'recent': recent,
+        'stats': st, 'today': today, 'terminal_url': terminal,
+        'price': float(mt5_quote_xau().bid) if mt5_quote_xau() else None,
+    })
+
+
 def execute_funded_gold_trades(user, funded_account, ai_toggle=None):
     """
     One AI Gold cycle on REAL XAUUSD prices (see store/ai_gold.py):
