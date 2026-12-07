@@ -59,6 +59,8 @@ SCANNERS = [
     ('breakout',    'Breakout',    7,  'fa-arrow-up-right-dots'),
     ('correlation', 'Correlation', 7,  'fa-link'),
     ('model',       'AI model',    12, 'fa-brain'),
+    ('indicators',  'All indicators', 14, 'fa-sliders'),        # 66 indicator rules, weighted by history (store/research.py)
+    ('history',     'History edge',   10, 'fa-clock-rotate-left'),  # this candle's pattern in years of history
 ]
 WEIGHT = {k: w for k, _, w, _ in SCANNERS}
 GRADE_RANK = {'B': 1, 'A': 2, 'A+': 3}
@@ -354,6 +356,36 @@ def scan_model(base):
 ENTRY_WAIT_STATES = ('EXTENDED', 'WAIT_PULLBACK', 'IN_ZONE', 'MISSED', 'INVALID')
 
 
+def scan_indicators(read):
+    """Every indicator at once (store/indicators.py), weighted by what each earned on history (store/research.py)."""
+    if not read:
+        return _sv('indicators', 'All indicators', None, 'Not enough candles to read the indicators')
+    b = read.get('brain')
+    if read['learned']:
+        n_w = sum(1 for r in read['rows'] if r['weight'] > 0)
+        txt = (f"{read['buy']} buy / {read['sell']} sell of {read['total']} indicators · weighted by {b['years']} years "
+               f"of history ({n_w} rules with a proven edge)")
+        vote = read['score'] * 1.4
+    else:
+        txt = (f"{read['buy']} buy / {read['sell']} sell of {read['total']} indicators (equal weights: "
+               f"this market's history has not been studied yet)")
+        vote = read['score'] * 0.8
+    return _sv('indicators', 'All indicators', _clamp(vote), txt)
+
+
+def scan_history(read):
+    """Does the latest candle match a pattern that worked in years of history?"""
+    if not read or not read.get('brain'):
+        return _sv('history', 'History edge', None, 'No history study for this market yet')
+    p = read.get('pattern')
+    if not p:
+        return _sv('history', 'History edge', 0.0, f"Latest candle matches no proven pattern in {read['brain']['years']} years of history")
+    sign = 1 if p['side'] == 'BUY' else -1
+    return _sv('history', 'History edge', _clamp(sign * min(1.0, abs(p['z']) / 6)),
+               f"{p['text']}: next 3 candles {p['next3_atr']:+.2f} ATR on average, seen {p['n']:,} times "
+               f"(next candle up {p['next_up']}%)")
+
+
 def grade_setup(base, scanners):
     from .ai_learning import multipliers                 # learned daily from the closed signals
     learned = multipliers()
@@ -424,7 +456,14 @@ def evaluate(symbol, style, base, by_symbol, strength):
     higher = cs.analyse_tf(symbol, higher_tf)
     lower = cs.analyse_tf(symbol, lower_tf)
     candles = cs.candles_for(symbol, main_tf)['candles']
+    try:
+        from . import research
+        read = research.live_read(symbol, main_tf, candles)
+    except Exception as e:
+        logger.warning(f'indicator read failed for {symbol}: {e}')
+        read = None
     scanners = [
+        scan_indicators(read), scan_history(read),
         scan_patterns(main), scan_levels(main), scan_heatmap(symbol, strength), scan_divergence(main),
         scan_volume(main, candles), scan_mtf(lower, main, higher), scan_session(symbol), scan_volatility(main),
         scan_momentum(main), scan_reversal(main), scan_breakout(main),

@@ -226,6 +226,7 @@ urlpatterns = [
     path('api/ai-scan/', members_only(site_views.api_ai_scan), name='api_ai_scan'),
     path('api/ai-scan/<str:symbol>/', members_only(site_views.api_ai_scan_detail), name='api_ai_scan_detail'),
     path('api/signals/confluence/', members_only(site_views.api_signal_confluence), name='api_signal_confluence'),
+    path('api/indicators/<str:symbol>/', members_only(site_views.api_indicators), name='api_indicators'),
     path('api/signals/alerts/', members_only(site_views.api_signal_alerts), name='api_signal_alerts'),
     path('api/signals/history/', members_only(site_views.api_signal_history), name='api_signal_history'),
     # ═══════════════════════════════════════════════════════════

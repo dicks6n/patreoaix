@@ -60,6 +60,11 @@ class Command(BaseCommand):
             for s in new:
                 self.stdout.write(self.style.SUCCESS(f'   ➜ {s.grade} {s.direction} {s.symbol} {s.timeframe} @ {s.entry} '
                                                      f'SL {s.stop_loss} TP {s.take_profit} — notified {s.notified}'))
+        from store import history, research               # years of candles (hourly) + what the AI learned from them (weekly)
+        history.safe_update_all()
+        built = research.safe_weekly()
+        if built:
+            self.stdout.write(f"   🧠 history studied: {', '.join(built)}")
         from store import ai_gold                          # AI Gold scalper on MT5 accounts (toggle on, page open or not)
         n = ai_gold.safe_tick_all()
         if n:

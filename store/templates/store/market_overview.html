@@ -80,6 +80,28 @@
     .grade.g-Ap { background: var(--px-accent); color: #0b0e14; box-shadow: 0 0 0 3px var(--px-accent-soft); }
     .grade.g-A { background: var(--px-accent-soft); color: var(--px-accent); border: 1px solid var(--px-accent); }
     .grade.g-B { background: var(--px-panel-2); color: var(--px-dim); border: 1px solid var(--px-line); }
+    /* all indicators + history study */
+    .ind-box { margin-top: 10px; border: 1px solid var(--px-line-soft); border-radius: 11px; background: var(--px-panel-2); }
+    .ind-box summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--px-text); }
+    .ind-box summary::-webkit-details-marker { display: none; }
+    .ind-box summary i:first-child { color: var(--px-accent); }
+    .ind-box .ind-chev { margin-left: auto; font-size: 10px; color: var(--px-mute); transition: transform .2s; }
+    .ind-box[open] .ind-chev { transform: rotate(180deg); }
+    .ind-box #ind-body { padding: 0 12px 12px; }
+    .ind-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .ind-meta div { background: var(--px-panel); border: 1px solid var(--px-line-soft); border-radius: 9px; padding: 7px 9px; }
+    .ind-meta span { display: block; font-size: 10px; color: var(--px-mute); text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+    .ind-meta b { font-size: 13px; color: var(--px-text); font-family: 'JetBrains Mono', monospace; }
+    .ind-grp { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--px-mute); margin: 10px 0 4px; }
+    .ind-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 64px minmax(0, 1fr) 70px; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--px-line-soft); font-size: 11.5px; }
+    .ind-row .nm { color: var(--px-text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ind-row .vt { font-weight: 800; font-size: 10.5px; text-align: center; padding: 2px 0; border-radius: 6px; }
+    .ind-row .vt.up { background: var(--px-up-soft); color: var(--px-up); } .ind-row .vt.down { background: var(--px-down-soft); color: var(--px-down); } .ind-row .vt.flat { background: var(--px-panel); color: var(--px-mute); }
+    .ind-row .tx { color: var(--px-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ind-row .wt { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--px-dim); }
+    .ind-row.off { opacity: .45; }
+    .ind-note { font-size: 11px; color: var(--px-mute); line-height: 1.5; margin-top: 8px; }
+    @media (max-width: 560px) { .ind-row { grid-template-columns: minmax(0, 1fr) 56px 58px; } .ind-row .tx { display: none; } }
     .cf-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
     @media (min-width: 640px) { .cf-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
     .cf-chip { padding: 8px 10px; border-radius: 9px; background: var(--px-panel-2); border: 1px solid var(--px-line-soft); min-width: 0; cursor: default; position: relative; }
@@ -372,6 +394,10 @@
                         <div class="flex justify-between text-[10px] px-muted mb-3"><span>Sell</span><span id="cf-score" class="px-num">—</span><span>Buy</span></div>
                         <div class="cf-grid" id="cf-grid"><div class="px-skel h-14"></div><div class="px-skel h-14"></div><div class="px-skel h-14"></div><div class="px-skel h-14"></div></div>
                         <p class="text-[11px] px-muted mt-2.5" id="cf-note"></p>
+                        <details id="ind-box" class="ind-box">
+                            <summary><i class="fa-solid fa-sliders"></i> <span>All indicators &amp; what history taught the AI</span> <span id="ind-sum" class="px-muted"></span><i class="fa-solid fa-chevron-down ind-chev"></i></summary>
+                            <div id="ind-body" class="mt-2"><div class="px-skel h-14"></div></div>
+                        </details>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1416,7 +1442,59 @@
         return `<div class="${cls}" title="${escapeHtml(x.text)}"><div class="h"><i class="fa-solid ${m.icon} ic"></i><span class="truncate">${escapeHtml(m.label)}</span><span class="st">${st}</span></div><p>${escapeHtml(x.text)}</p></div>`;
     }
 
+    // ── all indicators + history study (api/indicators/<sym>/) ──
+    let indSym = null;
+    async function indLoad(sym) {
+        const box = $('ind-box');
+        if (!box || !sym) return;
+        indSym = sym;
+        if (!box.open) { $('ind-sum').textContent = ''; return; }
+        $('ind-body').innerHTML = '<div class="px-skel h-14"></div>';
+        let d;
+        try { d = await (await fetch(`/api/indicators/${encodeURIComponent(sym)}/?style=${style}`)).json(); } catch (e) { d = { success: false, error: 'Network error' }; }
+        if (indSym !== sym) return;
+        if (!d.success) { $('ind-body').innerHTML = `<p class="text-[12px] px-muted">${escapeHtml(d.error || 'Not available')}</p>`; return; }
+        const pct = v => v == null ? '—' : `${v > 0 ? '+' : ''}${Number(v).toFixed(2)}R`;
+        $('ind-sum').textContent = `· ${d.buy} buy / ${d.sell} sell of ${d.total}`;
+        const b = d.brain;
+        let html = '<div class="ind-meta">'
+            + `<div><span>Weighted score</span><b class="${d.score > 0.15 ? 'px-up' : d.score < -0.15 ? 'px-down' : ''}">${d.score > 0 ? '+' : ''}${(d.score * 100).toFixed(0)}</b></div>`
+            + (b ? `<div><span>History studied</span><b>${b.years} y · ${Number(b.candles).toLocaleString()}</b></div>`
+                 + `<div><span>Random entry</span><b>${pct(b.baseline && b.baseline.avg_r)}</b></div>`
+                 + (b.ensemble ? `<div><span>All rules, unseen years</span><b class="${b.ensemble.test.avg_r > 0 ? 'px-up' : 'px-down'}">${pct(b.ensemble.test.avg_r)} · ${b.ensemble.test.win}%</b></div>` : '')
+                 : '<div><span>History</span><b>not studied yet</b></div>')
+            + '</div>';
+        if (d.pattern) html += `<p class="ind-note" style="color:var(--px-text)"><i class="fa-solid fa-clock-rotate-left" style="color:var(--px-accent)"></i> <b>This candle:</b> ${escapeHtml(d.pattern.text)}: next 3 candles ${d.pattern.next3_atr > 0 ? '+' : ''}${d.pattern.next3_atr} ATR on average (${Number(d.pattern.n).toLocaleString()} times).</p>`;
+        const groups = {};
+        d.rows.forEach(r => (groups[r.group] = groups[r.group] || []).push(r));
+        Object.entries(groups).forEach(([g, rows]) => {
+            html += `<div class="ind-grp">${escapeHtml(g)}</div>`;
+            rows.sort((a, b) => (b.weight || 0) - (a.weight || 0)).forEach(r => {
+                const cls = r.vote > 0.15 ? 'up' : r.vote < -0.15 ? 'down' : 'flat';
+                const word = cls === 'up' ? 'BUY' : cls === 'down' ? 'SELL' : '—';
+                const wt = d.learned ? (r.weight > 0 ? `w ${r.weight.toFixed(2)}` : 'no edge') : '';
+                const tip = r.test && r.test.n ? `Unseen years: ${pct(r.test.avg_r)}, win ${r.test.win}% over ${r.test.n} trades` : '';
+                html += `<div class="ind-row${d.learned && !(r.weight > 0) ? ' off' : ''}" title="${escapeHtml(tip)}"><span class="nm">${escapeHtml(r.name)}</span><span class="vt ${cls}">${word}</span><span class="tx">${escapeHtml(r.text)}</span><span class="wt">${wt}</span></div>`;
+            });
+        });
+        if (b && b.news && Object.keys(b.news).length) {
+            html += '<div class="ind-grp">News candles in history</div>';
+            Object.entries(b.news).forEach(([k, n]) => {
+                html += `<div class="ind-row"><span class="nm">${escapeHtml(k)} (${n.n} releases)</span><span class="vt flat">${n.size_atr}×</span><span class="tx">first candle kept going after 3 candles ${n.cont3}% · after 12: ${n.cont12}%${n.beat_up != null ? ` · beat → up ${n.beat_up}%` : ''}${n.miss_up != null ? ` · miss → up ${n.miss_up}%` : ''}</span><span class="wt">up ${n.first_up}%</span></div>`;
+            });
+        }
+        if (d.patterns && d.patterns.length) {
+            html += '<div class="ind-grp">Candle patterns with an edge</div>';
+            d.patterns.forEach(p => { html += `<div class="ind-row"><span class="nm" title="${escapeHtml(p.text)}">${escapeHtml(p.text)}</span><span class="vt ${p.side === 'BUY' ? 'up' : 'down'}">${p.side}</span><span class="tx">next 3 candles ${p.next3_atr > 0 ? '+' : ''}${p.next3_atr} ATR · next candle up ${p.next_up}%</span><span class="wt">${Number(p.n).toLocaleString()}×</span></div>`; });
+        }
+        html += `<p class="ind-note">${d.learned ? 'Weights come from testing every rule on this market\'s history (spread included): only rules that made money in the older years AND in the newer years it never saw get a vote. Faded rules have no proven edge here.' : 'Every indicator votes equally until this market\'s history is studied (python manage.py history --backfill … then research …).'} Past results do not guarantee future ones.</p>`;
+        $('ind-body').innerHTML = html;
+    }
+    document.addEventListener('toggle', e => { if (e.target && e.target.id === 'ind-box' && e.target.open) indLoad(indSym); }, true);
+    window.pxIndLoad = indLoad;
+
     function renderBox(sym) {
+        if (sym !== indSym) indLoad(sym);
         const r = bySym[sym];
         if (!$('cf-box')) return;
         if (!r) {

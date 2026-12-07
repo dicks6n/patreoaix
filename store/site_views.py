@@ -291,6 +291,28 @@ def api_ai_scan_detail(request, symbol):
 # ═══════════════════════════════════════════════════════════════
 @login_required
 @require_GET
+def api_indicators(request, symbol):
+    """Every indicator on the latest closed candle + what the history study learned (Market Overview panel)."""
+    from . import chart_scanner as cs, research
+    symbol = (symbol or '').upper()
+    if symbol not in cs.SCAN_SYMBOLS:
+        return JsonResponse({'success': False, 'error': 'Unknown market'}, status=404)
+    style = request.GET.get('style') if request.GET.get('style') in cs.STYLES else 'intraday'
+    tf = cs.STYLES[style][1]
+    key = f'ind:read:{symbol}:{tf}'
+    read = cache.get(key)
+    if read is None:
+        read = research.live_read(symbol, tf, cs.candles_for(symbol, tf)['candles'])
+        cache.set(key, read, 60)
+    if not read:
+        return JsonResponse({'success': False, 'error': 'Not enough candles for this market right now.'})
+    b = research.brain(symbol, tf)
+    patterns = [dict(p, text=research.describe_pattern(p['key'])) for p in (b or {}).get('patterns', [])[:8]]
+    return JsonResponse({'success': True, 'symbol': symbol, 'tf': tf, **read, 'patterns': patterns})
+
+
+@login_required
+@require_GET
 def api_signal_confluence(request):
     from . import chart_scanner, signal_alerts, signal_engine
     style = request.GET.get('style', 'intraday')
