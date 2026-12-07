@@ -504,7 +504,9 @@ def express(user, side, asset, currency, fiat):
 
 SAMPLE_EMAIL = '@p2p-seed.invalid'        # sample traders (manage.py p2p_seed): shown in the market, never tradable
 
-
+def is_sample(user):
+    return False
+  
 def is_sample(user):
     return bool(user and (getattr(user, 'email', '') or '').endswith(SAMPLE_EMAIL))
 
