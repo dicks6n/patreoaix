@@ -81,6 +81,31 @@
     .px-flash.ok { background: var(--px-up-soft); color: var(--px-up); border: 1px solid var(--px-up); }
     .px-flash.err { background: var(--px-down-soft); color: var(--px-down); border: 1px solid var(--px-down); }
     .px-flash button { opacity: .7; } .px-flash button:hover { opacity: 1; }
+
+    /* Glass home: gold-tinted balance card, round action buttons, AI Gold row */
+    html:not(.light) .px-hero { background: linear-gradient(150deg, rgba(245,179,1,.19), rgba(255,255,255,.045) 62%); border-color: rgba(245,179,1,.28); }
+    .px-action.gold i { background: var(--px-accent); color: var(--px-accent-ink, #0b0e14); box-shadow: 0 8px 22px rgba(245,179,1,.35); }
+    .px-ai { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+    .px-ai-ic { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--px-accent-soft); border: 1px solid rgba(245,179,1,.4); color: var(--px-accent); }
+    @media (min-width: 1024px) { .px-ai { display: none; } }
+    .px-sw { width: 46px; height: 26px; border-radius: 999px; position: relative; flex-shrink: 0; background: rgba(255,255,255,.12); transition: background .2s; }
+    .px-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+    .px-sw.on { background: var(--px-accent); box-shadow: 0 0 16px rgba(245,179,1,.5); }
+    .px-sw.on::after { left: 23px; background: #0b0e14; }
+    @media (max-width: 639px) {
+        .px-hero { display: flex; flex-direction: column; border-radius: 26px !important; }
+        .px-hero .px-hero-acts { order: 2; margin-top: 18px; gap: 8px; }
+        .px-hero .px-hero-stats { order: 3; margin-top: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .px-hero .px-hero-stats .px-stat { padding: 9px 10px; border-radius: 14px; }
+        .px-hero .px-hero-stats .px-stat i, .px-hero .px-hero-stats .px-stat p.text-\[10px\] { display: none; }
+        .px-hero .px-hero-stats .px-stat span { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .px-hero .px-hero-stats .px-stat p.px-num { font-size: 14px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
+        .px-hero .px-action { background: transparent !important; border: 0 !important; padding: 0; font-size: 11.5px; }
+        .px-hero .px-action i { width: 50px; height: 50px; border-radius: 16px; font-size: 17px; background: rgba(255,255,255,.08); color: var(--px-text); border: 1px solid rgba(255,255,255,.12); }
+        html.light .px-hero .px-action i { background: var(--px-panel-2); border-color: var(--px-line); }
+        .px-hero .px-action.gold i { background: var(--px-accent); color: var(--px-accent-ink, #0b0e14); border: 0; }
+        .px-ai { border-radius: 22px !important; }
+    }
 </style>
 {% endblock %}
 
@@ -115,7 +140,7 @@
     <!-- ═══ ROW 1 · PORTFOLIO + ACCOUNT HEALTH ═══ -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
 
-        <section class="px-card lg:col-span-8 p-4 sm:p-5">
+        <section class="px-card px-hero lg:col-span-8 p-4 sm:p-5">
             <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
@@ -137,7 +162,7 @@
                 <span class="hidden sm:block shrink-0"><a href="{% url 'portfolio' %}" class="px-btn px-btn-ghost sm">Portfolio <i class="fa-solid fa-arrow-right text-[10px]"></i></a></span>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5">
+            <div class="px-hero-stats grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5">
                 <div class="px-stat">
                     <div class="flex items-center justify-between"><span class="text-[12px] px-dim">Exchange wallet</span><i class="fa-solid fa-wallet text-[11px] px-muted"></i></div>
                     <p class="px-num text-lg font-semibold px-strong mt-1" data-balance data-v="{{ exchange_balance|default:0|stringformat:'s' }}">${{ exchange_balance|floatformat:2 }}</p>
@@ -153,13 +178,22 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-4 gap-2.5 mt-3">
-                <a href="{% url 'funding_deposit' %}" class="px-action"><i class="fa-solid fa-arrow-down"></i>Deposit</a>
+            <div class="px-hero-acts grid grid-cols-4 gap-2.5 mt-3">
+                <a href="{% url 'funding_deposit' %}" class="px-action gold"><i class="fa-solid fa-arrow-down"></i>Deposit</a>
                 <button type="button" onclick="openModal('withdrawal-modal')" class="px-action"><i class="fa-solid fa-arrow-up"></i>Withdraw</button>
                 <a href="{% url 'transfer_between_accounts' %}" class="px-action"><i class="fa-solid fa-right-left"></i>Transfer</a>
                 <a href="{% url 'trade' %}" class="px-action"><i class="fa-solid fa-chart-line"></i>Trade</a>
             </div>
         </section>
+
+        <a href="{% url 'digits_trading' %}#agCard" class="px-card px-ai lg:hidden" aria-label="AI Gold scalper settings">
+            <span class="px-ai-ic"><i class="fa-solid fa-bolt"></i></span>
+            <span class="flex-1 min-w-0">
+                <span class="block text-[14px] font-bold px-strong">AI Gold scalper</span>
+                <span class="block text-[11.5px] px-dim truncate">{% if ai_gold.on %}{{ ai_gold.risk }}% risk · max {{ ai_gold.max_open }} · {{ ai_gold.label }}{% else %}Off · tap to set it up{% endif %}</span>
+            </span>
+            <span class="px-sw{% if ai_gold.on %} on{% endif %}" aria-hidden="true"></span>
+        </a>
 
         <section class="px-card lg:col-span-4 flex flex-col">
             <div class="px-card-h">

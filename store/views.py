@@ -650,7 +650,21 @@ def dashboard_view(request):
         'min_trade_amount': site_settings.min_trade_amount,
         'max_trade_amount': site_settings.max_trade_amount,
         'trading_enabled': site_settings.trading_enabled,
+        'ai_gold': _ai_gold_summary(request.user),
     })
+
+
+def _ai_gold_summary(user):
+    """Read-only AI Gold state for the dashboard row (no trading cycle runs here)."""
+    from . import ai_gold as ag
+    t = ClientAIToggle.objects.filter(user=user).first()
+    if t is None or not t.is_active:
+        return {'on': False}
+    try:
+        _, label = ag.book_of(user, t)
+    except Exception:
+        label = 'MT5 trading account'
+    return {'on': True, 'label': label, 'risk': f"{t.risk_pct.normalize():f}" if hasattr(t.risk_pct, 'normalize') else t.risk_pct, 'max_open': t.max_open}
 
 
 
