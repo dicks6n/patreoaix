@@ -1,0 +1,76 @@
+{% comment %}
+Glass look for the account pages (log in, sign up, codes, password reset), like the PATREOAIX glass mockup:
+gold / blue glow behind, a frosted card, gold logo mark, gold buttons. Dark mode only; light mode keeps auth_skin.
+Visual only. Include inside <head>, after auth_skin.html.
+{% endcomment %}
+<style>
+    body > main, body > footer { position: relative; z-index: 1; }
+    html:not(.light) body::before {
+        content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+        background:
+            radial-gradient(720px 620px at 6% -10%, rgba(245, 179, 1, .24), transparent 70%),
+            radial-gradient(640px 640px at 104% 108%, rgba(37, 99, 235, .18), transparent 70%);
+    }
+    /* header: glass bar, gold logo mark, PATREO white + AIX gold */
+    html:not(.light) body > header { background: rgba(7, 8, 12, .55) !important; border-bottom-color: rgba(255, 255, 255, .07) !important;
+        -webkit-backdrop-filter: blur(20px) saturate(150%); backdrop-filter: blur(20px) saturate(150%); }
+    body > header > a:first-child > div:first-child { border: 0 !important;
+        color: #0B0E14 !important; box-shadow: 0 8px 24px rgba(245, 179, 1, .4); }
+    body > header > a:first-child > div:first-child { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0E14' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E"), linear-gradient(145deg, #FFD24D, #F5B301) !important;
+        background-size: 55% 55%, cover !important; background-position: center !important; background-repeat: no-repeat !important; }
+    body > header > a:first-child > div:first-child i { display: none !important; }   /* the gold chart mark replaces the old brain icon */
+    body > header h1 .aix { color: var(--brand, #F5B301); }
+
+    /* the card */
+    html:not(.light) body > main .bg-\[\#0d1322\].rounded-2xl {
+        background: linear-gradient(180deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .035)) !important;
+        -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+        border: 1px solid rgba(255, 255, 255, .12) !important; border-radius: 28px !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 30px 80px rgba(0, 0, 0, .45) !important;
+    }
+    body > main .rounded-2xl > .text-center > div:first-child { border-radius: 16px !important; }
+    html:not(.light) body > main .bg-\[\#0d1322\]:not(.rounded-2xl) { background: transparent !important; }   /* "or sign in with" divider label */
+    html:not(.light) body > main .relative.my-6 .border-t { border-color: rgba(255, 255, 255, .10) !important; }
+
+    /* inputs, tabs, small buttons */
+    html:not(.light) body > main .bg-\[\#090d16\], html:not(.light) .px-in {
+        background: rgba(255, 255, 255, .05) !important; border-color: rgba(255, 255, 255, .10) !important;
+    }
+    body > main input:not([type=checkbox]):not([type=radio]), .px-in { border-radius: 14px !important; min-height: 46px; }
+    body > main input:focus, .px-in:focus { border-color: var(--brand, #F5B301) !important; box-shadow: 0 0 0 4px rgba(245, 179, 1, .12); }
+    body > main .flex.p-1.rounded-xl { border-radius: 14px !important; }
+    body > main .flex.p-1.rounded-xl > button { border-radius: 11px !important; }
+
+    /* main action: gold, with glow */
+    body > main button[type=submit] {
+        background: linear-gradient(180deg, #FFC93C, #F5B301) !important; color: #0B0E14 !important;
+        min-height: 48px; border-radius: 14px !important; font-size: 14px !important; font-weight: 800 !important;
+        box-shadow: 0 12px 30px rgba(245, 179, 1, .32) !important;
+    }
+    body > main button[type=submit] * { color: #0B0E14 !important; }
+    body > main a.rounded-xl.border { border-radius: 14px !important; }
+    html:not(.light) body > main a.rounded-xl.border { background: rgba(255, 255, 255, .04); border-color: rgba(255, 255, 255, .10) !important; }
+    html:not(.light) body > footer { background: transparent !important; border-top-color: rgba(255, 255, 255, .06) !important; }
+
+    /* wide screens (log in page): headline beside the card, like the mockup */
+    .px-auth-hero { display: none; }
+    @media (min-width: 1100px) {
+        body > main.px-auth-split { gap: 90px; }
+        .px-auth-hero { display: block; position: relative; z-index: 1; max-width: 520px; }
+        .px-auth-hero h2 { margin: 0; font-size: 52px; line-height: 1.05; font-weight: 800; letter-spacing: -1px; color: var(--px-text); }
+        .px-auth-hero h2 span { color: var(--brand, #F5B301); }
+        .px-auth-hero p { margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: var(--px-dim); }
+        .px-auth-hero ul { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; }
+        .px-auth-hero li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; font-size: 14px; font-weight: 600; color: var(--px-text);
+            background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .09); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+        html.light .px-auth-hero li { background: var(--px-panel); border-color: var(--px-line); }
+        .px-auth-hero li i { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            background: rgba(245, 179, 1, .14); color: var(--brand, #F5B301); font-size: 14px; }
+    }
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var h = document.querySelector('body > header h1');
+        if (h && h.textContent.trim() === 'PATREOAIX') h.innerHTML = 'PATREO<span class="aix">AIX</span>';
+    });
+</script>

@@ -470,7 +470,20 @@
         .mobile-tab-btn { border-radius: 14px !important; font-size: 10.5px !important; border: 1px solid transparent; }
         .mobile-tab-btn.bg-slate-800 { box-shadow: 0 0 18px rgba(245,179,1,.18); }
     }
-    @media (min-width: 1024px) { .acct-more { display: none; } }
+    @media (min-width: 1024px) { .acct-more { display: none; } #mini-pos { display: none !important; } }
+    .mini-pos { padding: 4px 14px 12px; }
+    .mp-h { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px 6px; font-size: 13px; font-weight: 700; color: var(--px-text); }
+    .mp-h b { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+    .mp-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid rgba(255,255,255,.06); cursor: pointer; }
+    html.light .mp-row { border-top-color: var(--px-line); }
+    .mp-side { width: 42px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+    .mp-side.BUY { background: rgba(34,197,94,.15); color: #4ade80; } .mp-side.SELL { background: rgba(239,68,68,.15); color: #f87171; }
+    .mp-main { flex: 1; min-width: 0; }
+    .mp-main b { font-size: 13px; color: var(--px-text); } .mp-main b span { font-weight: 500; color: var(--px-dim); font-family: 'JetBrains Mono', monospace; margin-left: 4px; }
+    .mp-main small { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--px-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mp-pl { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; }
+    .mp-x { width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0; color: var(--px-dim); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); font-size: 15px; line-height: 1; }
+    .mp-x:active { transform: scale(.9); }
 </style>
 
 
@@ -800,6 +813,11 @@
                         <span id="sell-price-display" class="text-[10px] sm:text-[11px] font-mono opacity-90">—</span>
                     </button>
                 </div>
+            </div>
+            <!-- phones: open positions right under BUY / SELL (tap = modify, × = close) -->
+            <div id="mini-pos" class="mini-pos" hidden>
+                <div class="mp-h"><span>Open positions</span><b id="mp-total" class="pnl-neutral">$0.00</b></div>
+                <div id="mp-list"></div>
             </div>
         </main>
 
@@ -4832,6 +4850,42 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 document.getElementById('order-volume').addEventListener('input', () => { setRiskSizing(false); updateOrderTicketPrices(); });
+// Phones: open positions list right under BUY / SELL, read from the positions table (stays in step with it)
+(function () {
+    const box = document.getElementById('mini-pos'), list = document.getElementById('mp-list'), tot = document.getElementById('mp-total');
+    if (!box) return;
+    let last = '';
+    function render() {
+        if (window.innerWidth >= 1024) return;
+        const rows = [...document.querySelectorAll('#positions-table-body tr.position-row')];
+        const items = rows.map(r => {
+            const pl = r.querySelector('.position-pnl'), cur = r.querySelector('.current-price');
+            return { id: r.dataset.tradeId, side: r.dataset.type, sym: r.dataset.symbol, vol: (+r.dataset.volume || 0).toFixed(2),
+                     entry: (+r.dataset.entry || 0).toFixed(typeof getDecimals === 'function' ? getDecimals(r.dataset.symbol) : 2),
+                     cur: cur ? cur.textContent.trim() : '', pl: pl ? pl.textContent.trim() : '', cls: pl ? (pl.classList.contains('pnl-positive') ? 'pnl-positive' : pl.classList.contains('pnl-negative') ? 'pnl-negative' : 'pnl-neutral') : 'pnl-neutral' };
+        });
+        const key = JSON.stringify(items);
+        if (key === last) return;
+        last = key;
+        box.hidden = !items.length;
+        const sum = items.reduce((a, i) => a + (parseFloat(i.pl.replace(/[^0-9.\-]/g, '')) || 0), 0);
+        tot.textContent = (sum >= 0 ? '+$' : '-$') + Math.abs(sum).toFixed(2);
+        tot.className = sum > 0 ? 'pnl-positive' : sum < 0 ? 'pnl-negative' : 'pnl-neutral';
+        list.innerHTML = items.map(i => `<div class="mp-row" data-id="${i.id}">
+            <span class="mp-side ${i.side === 'SELL' ? 'SELL' : 'BUY'}">${i.side === 'SELL' ? 'SELL' : 'BUY'}</span>
+            <div class="mp-main"><b>${escapeHtmlT(i.sym)}<span>${i.vol}</span></b><small>${escapeHtmlT(i.entry)} → ${escapeHtmlT(i.cur)}</small></div>
+            <span class="mp-pl ${i.cls}">${escapeHtmlT(i.pl)}</span>
+            <button type="button" class="mp-x" aria-label="Close position">&times;</button></div>`).join('');
+    }
+    list.addEventListener('click', e => {
+        const row = e.target.closest('.mp-row');
+        if (!row) return;
+        const tr = document.querySelector(`#positions-table-body tr.position-row[data-trade-id="${row.dataset.id}"]`);
+        if (e.target.closest('.mp-x')) { const b = tr && tr.querySelector('.btn-close-row:not(.btn-edit-row)'); if (b) b.click(); }
+        else if (typeof openPositionManager === 'function') openPositionManager(+row.dataset.id);
+    });
+    render(); setInterval(render, 700);
+})();
 // Trade-bar lot stepper mirrors the ticket's volume box (both ways)
 (function () {
     const main = document.getElementById('order-volume'), mini = document.getElementById('tb-vol'), sym = document.getElementById('tb-vol-sym');
