@@ -1234,8 +1234,8 @@
             <a href="{% url 'dashboard' %}" class="px-tab {% if u == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-house"></i><span class="sr">Home</span><span class="px-dot"></span></a>
             <a href="{% url 'trade' %}" class="px-tab {% if u == 'trade' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i><span class="sr">Trade</span><span class="px-dot"></span></a>
             <a href="{% url 'market_overview' %}" class="px-tab {% if u == 'market_overview' %}active{% endif %}"><i class="fa-solid fa-bolt"></i><span class="sr">Signals</span><span class="px-dot"></span></a>
-            <a href="{% url 'wallet' %}" class="px-tab {% if u == 'wallet' or u == 'wallet_send' or u|slice:':3' == 'p2p' %}active{% endif %}"><i class="fa-solid fa-wallet"></i><span class="sr">Wallet</span><span class="px-dot"></span></a>
-            <a href="{% url 'profile' %}" class="px-tab {% if u == 'profile' %}active{% endif %}"><i class="fa-regular fa-user"></i><span class="sr">Me</span><span class="px-dot"></span></a>
+            <a href="{% url 'wallet' %}" class="px-tab {% if u == 'wallet' or u == 'wallet_send' %}active{% endif %}"><i class="fa-solid fa-wallet"></i><span class="sr">Wallet</span><span class="px-dot"></span></a>
+            <a href="{% url 'p2p' %}" class="px-tab {% if u|slice:':3' == 'p2p' %}active{% endif %}"><i class="fa-solid fa-people-arrows"></i><span class="sr">P2P</span><span class="px-dot"></span></a>
         {% else %}
             <a href="/" class="px-tab"><i class="fa-solid fa-house"></i><span class="sr">Home</span><span class="px-dot"></span></a>
             <a href="{% url 'academy' %}" class="px-tab {% if u|slice:':7' == 'academy' and u != 'academy_practice' %}active{% endif %}"><i class="fa-solid fa-graduation-cap"></i><span class="sr">Academy</span><span class="px-dot"></span></a>
