@@ -702,6 +702,24 @@
         @media (max-width: 340px) { .px-dock { left: 8px; right: 8px; } .px-tab i { font-size: 18px; } .px-tab-main .px-tab-ic { width: 38px; height: 38px; } }
         @media (prefers-reduced-motion: reduce) { .px-dock, .px-dock-bubble, .px-tab i { transition: none; } }
 
+        /* Glass tab bar with labels (icon over word), like the PATREOAIX glass mockup */
+        :root { --px-dock-h: 58px; }
+        .px-dock { border-radius: 24px; padding: 4px; max-width: 460px; }
+        html:not(.light) .px-dock { background: rgba(20, 22, 28, .58); border-color: rgba(255, 255, 255, .11);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08); }
+        .px-dock-bubble { border-radius: 19px; }
+        .px-tab { flex-direction: column; gap: 4px; border-radius: 19px; color: #8b93a1; }
+        html.light .px-tab { color: var(--px-mute); }
+        .px-tab.active { color: var(--px-accent); }
+        .px-tab i { font-size: 19px; }
+        .px-tab .sr { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: .01em; }
+        .px-tab .px-dot { display: none; }
+        .px-tab-main .px-tab-ic { width: auto; height: auto; background: none !important; box-shadow: none; color: inherit; border-radius: 0; }
+        .px-tab-main .px-tab-ic i { font-size: 19px; }
+        .px-tab-main.active { color: var(--px-accent); }
+        @media (max-height: 480px) and (orientation: landscape) { :root { --px-dock-h: 46px; } .px-tab .sr { display: none; } }
+        @media (max-width: 340px) { .px-tab .sr { font-size: 9.5px; } .px-tab i { font-size: 17px; } }
+
         /* toast */
         .px-toast {
             position: fixed; right: 20px; bottom: 20px; z-index: 100000;
@@ -1214,10 +1232,10 @@
             <a href="{% url 'switch_space' 'trade' %}" class="px-tab" title="Switch to Trade"><i class="fa-solid fa-chart-line"></i><span class="sr">Switch to Trade</span><span class="px-dot"></span></a>
         {% elif user.is_authenticated %}
             <a href="{% url 'dashboard' %}" class="px-tab {% if u == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-house"></i><span class="sr">Home</span><span class="px-dot"></span></a>
-            <a href="{% url 'market_overview' %}" class="px-tab {% if u == 'market_overview' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i><span class="sr">Markets</span><span class="px-dot"></span></a>
-            <a href="{% url 'trade' %}" class="px-tab px-tab-main {% if u == 'trade' %}active{% endif %}" aria-label="Trade"><span class="px-tab-ic"><i class="fa-solid fa-arrow-right-arrow-left"></i></span><span class="sr">Trade</span></a>
-            <a href="{% url 'p2p' %}" class="px-tab {% if u|slice:':3' == 'p2p' %}active{% endif %}"><i class="fa-solid fa-people-arrows"></i><span class="sr">P2P</span><span class="px-dot"></span></a>
-            <a href="{% url 'wallet' %}" class="px-tab {% if u == 'wallet' or u == 'wallet_send' %}active{% endif %}"><i class="fa-solid fa-wallet"></i><span class="sr">Wallet</span><span class="px-dot"></span></a>
+            <a href="{% url 'trade' %}" class="px-tab {% if u == 'trade' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i><span class="sr">Trade</span><span class="px-dot"></span></a>
+            <a href="{% url 'market_overview' %}" class="px-tab {% if u == 'market_overview' %}active{% endif %}"><i class="fa-solid fa-bolt"></i><span class="sr">Signals</span><span class="px-dot"></span></a>
+            <a href="{% url 'wallet' %}" class="px-tab {% if u == 'wallet' or u == 'wallet_send' or u|slice:':3' == 'p2p' %}active{% endif %}"><i class="fa-solid fa-wallet"></i><span class="sr">Wallet</span><span class="px-dot"></span></a>
+            <a href="{% url 'profile' %}" class="px-tab {% if u == 'profile' %}active{% endif %}"><i class="fa-regular fa-user"></i><span class="sr">Me</span><span class="px-dot"></span></a>
         {% else %}
             <a href="/" class="px-tab"><i class="fa-solid fa-house"></i><span class="sr">Home</span><span class="px-dot"></span></a>
             <a href="{% url 'academy' %}" class="px-tab {% if u|slice:':7' == 'academy' and u != 'academy_practice' %}active{% endif %}"><i class="fa-solid fa-graduation-cap"></i><span class="sr">Academy</span><span class="px-dot"></span></a>
