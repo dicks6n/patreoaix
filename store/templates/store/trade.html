@@ -429,6 +429,11 @@
 
     /* lot stepper inside the trade bar (phones / tablets) */
     .tb-vol { display: none; }
+    /* MT5-style trade labels over the chart: small text, no boxes, never catch clicks */
+    #trade-labels { position: absolute; top: 0; left: 0; right: 70px; bottom: 26px; z-index: 4; pointer-events: none; overflow: hidden; }
+    #trade-labels span { position: absolute; top: 0; right: 4px; max-width: calc(100% - 16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+                         font: 600 10.5px/13px 'JetBrains Mono', monospace; text-shadow: 0 0 3px #0b0e14, 0 0 3px #0b0e14; }
+    html.light #trade-labels span { text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
     @media (max-width: 1023px) {
         .tb-vol { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 10px; }
         .tb-vol .k { font-size: 12px; font-weight: 600; color: var(--px-dim); }
@@ -4411,10 +4416,12 @@ function drawTradeLines() {
     tradeLines = []; lwActiveLines = {};
     const sym = currentSelectedSymbol, d = getDecimals(sym), f = v => Number(v).toFixed(d), LS = LightweightCharts.LineStyle;
     const narrow = window.innerWidth < 640;           // phones: short labels so the lines never cover the candles
+    // MT5 style: a thin line across the chart, a small text label at its left end, the price on the price axis.
+    // No title boxes on the chart itself, so trades never cover the candles.
     const add = o => {
-        const title = narrow && o.short ? o.short : o.title(o.price);
-        const line = ser.createPriceLine({ price: o.price, color: o.color, lineWidth: 1, lineStyle: o.style ?? LS.Dashed, axisLabelVisible: true, title });
-        const t = Object.assign({ series: ser, line }, o);
+        const onAxis = !['sl', 'tp', 'osl', 'otp', 'alert'].includes(o.kind);
+        const line = ser.createPriceLine({ price: o.price, color: o.color, lineWidth: 1, lineStyle: o.style ?? LS.Dashed, axisLabelVisible: onAxis, title: '' });
+        const t = Object.assign({ series: ser, line, label: narrow && o.short ? o.short : o.title(o.price) }, o);
         tradeLines.push(t);
         return t;
     };
@@ -4458,7 +4465,36 @@ function drawTradeLines() {
         kind: 'alert', price: a.price, color: '#a78bfa', style: LS.SparseDotted, draggable: true, title: () => '🔔 alert', hint: p => `Alert ${f(p)}`,
         onDrop: p => { const q = quoteOf(sym); a.price = p; a.dir = q && p >= q.bid ? 'above' : 'below'; saveAlerts(); renderAlerts(); },
     }));
+    renderTradeLabels();
 }
+// Small MT5-style text labels sitting just above each trade line, at its right end next to the price axis
+function renderTradeLabels() {
+    const pane = $t('chart-container-pane');
+    if (!pane) return;
+    let box = $t('trade-labels');
+    if (!box) { box = document.createElement('div'); box.id = 'trade-labels'; pane.appendChild(box); }
+    box.innerHTML = tradeLines.map((t, i) => `<span data-i="${i}" style="color:${t.color}">${escapeHtmlT(t.label)}</span>`).join('');
+    placeTradeLabels();
+}
+function placeTradeLabels() {
+    const box = $t('trade-labels'), ser = activeSeries();
+    if (!box || !ser || !tradeLines.length) return;
+    try { const w = lwChart.priceScale('right').width(); if (w) box.style.right = (w + 4) + 'px'; } catch (e) {}
+    const h = box.clientHeight, used = [];
+    box.querySelectorAll('span').forEach(el => {
+        const t = tradeLines[+el.dataset.i];
+        const c = t ? ser.priceToCoordinate(t.price) : null;
+        if (c == null || c < 4 || c > h - 4) { el.style.display = 'none'; return; }
+        // trades at nearly the same price: labels step up above the line, or below it near the top, never overlap
+        const free = y => y >= 0 && y <= h - 13 && !used.some(u => Math.abs(u - y) < 13);
+        let y = null;
+        for (let k = 0; k < 12 && y == null; k++) { if (free(c - 15 - 13 * k)) y = c - 15 - 13 * k; else if (free(c + 2 + 13 * k)) y = c + 2 + 13 * k; }
+        if (y == null) { el.style.display = 'none'; return; }
+        used.push(y);
+        el.style.display = ''; el.style.transform = `translateY(${y}px)`;
+    });
+}
+setInterval(() => { if (tradeLines.length && !document.hidden) placeTradeLabels(); }, 120);
 function setupChartInteractions() {
     const pane = $t('chart-container-pane');
     if (!pane || pane.dataset.ix) return;
@@ -4508,7 +4544,10 @@ function setupChartInteractions() {
         if (p0 == null) return;
         const t = dragging.t, p = roundPx(currentSelectedSymbol, p0);
         t.price = p;
-        t.line.applyOptions({ price: p, title: t.title(p) });
+        t.line.applyOptions({ price: p });
+        t.label = t.title(p);
+        const lab = document.querySelector(`#trade-labels span[data-i="${tradeLines.indexOf(t)}"]`);
+        if (lab) lab.textContent = t.label;
         if (t.onDrag) t.onDrag(p);
         hint.textContent = t.hint ? t.hint(p) : '';
         hint.classList.remove('hidden');
