@@ -13,7 +13,7 @@ from functools import wraps
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -106,6 +106,10 @@ def mt5_terminal_view(request):
     # Phone-only page. Staff can preview on a computer with ?preview=1.
     # launched from the home-screen app (manifest start_url / cookie set by the installed app) → allowed on tablets too
     installed_app = request.GET.get('source') == 'pwa' or request.COOKIES.get('px_pwa') == '1'
+    # Home-screen apps installed earlier still launch at /terminal/?source=pwa (phones keep the start address they
+    # were installed with). The app opens on the dashboard; the terminal is one tap away (or the Terminal shortcut).
+    if request.GET.get('source') == 'pwa' and request.GET.get('open') != 'terminal':
+        return redirect('/?source=pwa')
     # Computers get the web terminal too (a phone-width column, like Exness / Deriv web terminals); the old
     # 'open it on your phone' page stays reachable with ?phone=1.
     if request.GET.get('phone') == '1' and not is_mobile_phone(request) and not installed_app:

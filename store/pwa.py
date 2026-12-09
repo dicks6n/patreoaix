@@ -41,7 +41,7 @@ def manifest(request):
         'name': 'PATREOAIX Trader',
         'short_name': 'PATREOAIX',
         'description': 'Trade forex, gold and crypto with AI signals: MT5-style terminal.',
-        'start_url': '/terminal/?source=pwa',
+        'start_url': '/?source=pwa',
         'scope': '/',
         'display': 'standalone',
         'display_override': ['standalone', 'minimal-ui'],
@@ -52,7 +52,7 @@ def manifest(request):
         'icons': icons,
         'shortcuts': [
             {'name': 'P2P: buy & sell crypto', 'short_name': 'P2P', 'url': '/p2p/?source=pwa', 'icons': [icons[0]]},
-            {'name': 'Terminal', 'url': '/terminal/?source=pwa', 'icons': [icons[0]]},
+            {'name': 'Terminal', 'url': '/terminal/?source=pwa&open=terminal', 'icons': [icons[0]]},
             {'name': 'Dashboard', 'url': '/?source=pwa', 'icons': [icons[0]]},
             {'name': 'Market overview', 'url': '/market-overview/?source=pwa', 'icons': [icons[0]]},
             {'name': 'Price alerts', 'url': '/price-alerts/?source=pwa', 'icons': [icons[0]]},
