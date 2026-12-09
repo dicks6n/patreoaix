@@ -2,6 +2,16 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
+    <script>
+    /* Home-screen app: every fresh launch starts on the dashboard, whatever address the phone saved when the app
+       was added (iPhones often keep the page you were on, e.g. /terminal/). Inside the app the terminal opens normally. */
+    (function () { try {
+        var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+        if (!app || sessionStorage.getItem('px_launched')) return;
+        sessionStorage.setItem('px_launched', '1');
+        if (location.pathname.indexOf('/terminal') === 0 && !/[?&]open=terminal/.test(location.search)) location.replace('/?source=pwa');
+    } catch (e) {} })();
+    </script>
     {% include 'partials/ws_guard.html' %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">

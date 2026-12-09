@@ -154,8 +154,8 @@ OFFLINE_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <img src="__ICON__" alt="">
 <h1>You're offline</h1>
 <p>Prices and orders need a connection. Your open positions keep running on the server, and stops and targets still apply.</p>
-<button onclick="location.href='/terminal/'">Try again</button>
-</div><script>addEventListener('online',()=>location.href='/terminal/')</script></body></html>"""
+<button onclick="location.href='/'">Try again</button>
+</div><script>addEventListener('online',()=>location.href='/')</script></body></html>"""
 
 
 @require_GET
