@@ -9,7 +9,13 @@
         var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
         if (!app || sessionStorage.getItem('px_launched')) return;
         sessionStorage.setItem('px_launched', '1');
-        if (location.pathname.indexOf('/terminal') === 0 && !/[?&]open=terminal/.test(location.search)) location.replace('/?source=pwa');
+        var to = (location.pathname.indexOf('/terminal') === 0 && !/[?&]open=terminal/.test(location.search)) ? '/?source=pwa' : null;
+        {% if user.is_authenticated and request.px_launch_lock %}
+        /* and, like a banking app, ask for the PIN / Face ID on every fresh launch */
+        location.replace('{% url "app_lock" %}?next=' + encodeURIComponent(to || (location.pathname + location.search)));
+        return;
+        {% endif %}
+        if (to) location.replace(to);
     } catch (e) {} })();
     </script>
     {% include 'partials/ws_guard.html' %}

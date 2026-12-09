@@ -76,8 +76,13 @@ class AppLockMiddleware:
         user = getattr(request, 'user', None)
         if not user or not user.is_authenticated or request.path.startswith(EXEMPT_PREFIXES):
             return self.get_response(request)
-        mins = lock_minutes(user)
+        lk = _lock_of(user)
+        mins = lk.minutes if lk else DEFAULT_MINUTES
         request.px_lock_minutes = mins
+        # home-screen app: every fresh launch asks for the PIN / Face ID (like a banking app) when the account has
+        # one, except right after signing in
+        request.px_launch_lock = bool((lk and lk.pin_hash) or user.passkeys.exists()) and \
+            time.time() - request.session.get('pxl_login_at', 0) > 120
         nav = _is_navigation(request)
         s = request.session
         if not s.get('pxl_locked'):
@@ -102,6 +107,7 @@ def on_login(sender, request, user, **kwargs):
     """A fresh sign-in starts unlocked."""
     if request is not None and hasattr(request, 'session'):
         _unlock(request)
+        request.session['pxl_login_at'] = int(time.time())
 
 
 def _next(request, value):
