@@ -79,6 +79,41 @@
     .grade { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 20px; padding: 0 6px; border-radius: 6px; font-size: 10px; font-weight: 800; letter-spacing: .02em; }
     .grade.g-Ap { background: var(--px-accent); color: #0b0e14; box-shadow: 0 0 0 3px var(--px-accent-soft); }
     .grade.g-A { background: var(--px-accent-soft); color: var(--px-accent); border: 1px solid var(--px-accent); }
+    /* Top signal hero (glass) */
+    .sh { position: relative; overflow: hidden; padding: 18px; border-radius: 26px !important; }
+    html:not(.light) .sh { background: linear-gradient(160deg, rgba(245,179,1,.18), rgba(255,255,255,.04) 65%); border-color: rgba(245,179,1,.35); }
+    html.light .sh { background: linear-gradient(160deg, rgba(201,148,0,.10), var(--px-panel) 65%); border-color: rgba(201,148,0,.35); }
+    .sh-top { display: flex; align-items: center; gap: 10px; }
+    .sh-ic { width: 42px; height: 42px; border-radius: 13px; background: rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+    html.light .sh-ic { background: var(--px-panel-2); }
+    .sh-sym { font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: var(--px-text); }
+    .sh-tag { font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+    .sh-tag.BUY { background: var(--px-up); color: #04140d; } .sh-tag.SELL { background: var(--px-down); color: #fff; }
+    .sh-mid { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+    .sh-ring { width: 78px; height: 78px; flex-shrink: 0; }
+    .sh-votes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+    .sh-vote { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--px-dim); }
+    .sh-vote b { width: 34px; font-weight: 700; } .sh-vote i { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; font-style: normal; }
+    html.light .sh-vote i { background: var(--px-line); }
+    .sh-vote i span { display: block; height: 100%; border-radius: 3px; } .sh-vote em { width: 52px; text-align: right; font-style: normal; font-family: 'JetBrains Mono', monospace; }
+    .sh-lv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .sh-lv div { padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.2); min-width: 0; }
+    html.light .sh-lv div { background: var(--px-panel-2); }
+    .sh-lv div.s { background: var(--px-down-soft); } .sh-lv div.t { background: var(--px-up-soft); }
+    .sh-lv small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: var(--px-mute); }
+    .sh-lv div.s small { color: var(--px-down); } .sh-lv div.t small { color: var(--px-up); }
+    .sh-lv b { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--px-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .sh-go { width: 100%; height: 46px; margin-top: 14px; border-radius: 14px; background: var(--px-accent); color: var(--px-accent-ink, #0b0e14); font-weight: 800; font-size: 14px; box-shadow: 0 10px 26px rgba(245,179,1,.3); display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .sh-go:active { transform: scale(.98); }
+    .sh .grade { height: 26px; min-width: 34px; font-size: 12px; border-radius: 999px; }
+    @media (min-width: 1024px) {
+        .sh-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: center; }
+        .sh-mid { margin-top: 0; }
+    }
+    @media (max-width: 1023px) {
+        html:not(.light) #ai-list .row { margin: 8px 10px; border-radius: 18px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.045); }
+        html:not(.light) #ai-list .row.sel { border-color: rgba(245,179,1,.45); }
+    }
     .grade.g-B { background: var(--px-panel-2); color: var(--px-dim); border: 1px solid var(--px-line); }
     /* all indicators + history study */
     .ind-box { margin-top: 10px; border: 1px solid var(--px-line-soft); border-radius: 11px; background: var(--px-panel-2); }
@@ -235,6 +270,9 @@
             <button id="ai-scan" type="button" class="px-btn px-btn-primary"><i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i><span>Scan markets</span></button>
         </div>
     </div>
+
+    <!-- Top signal (filled by the scan) -->
+    <section class="px-card sh hidden" id="sig-hero" aria-live="polite"></section>
 
     <!-- Summary -->
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
@@ -530,8 +568,8 @@
             if (!d.success) throw 0;
             results = d.results.filter(r => r.ok);
             failed = d.results.filter(r => !r.ok);
-            renderStats(); renderList(); renderRadar(); checkWatch();
             $('st-time').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            renderStats(); renderList(); renderRadar(); checkWatch();
             window.dispatchEvent(new CustomEvent('px:ai-scan', { detail: { style } }));
             const linked = deepLink && results.find(r => r.symbol === deepLink);
             deepLink = null;
@@ -562,6 +600,46 @@
         $('st-sell').textContent = sells.length;
         const best = ranked().find(r => r.signal !== 'WAIT');
         $('st-best').innerHTML = best ? `<span class="${best.signal === 'BUY' ? 'px-up' : 'px-down'}">${best.signal}</span> ${best.symbol} <span class="px-muted px-num text-[13px]">${best.confidence}</span>` : '<span class="px-muted">None</span>';
+        renderHero(best);
+    }
+
+    // Top signal card: the strongest BUY / SELL of the last scan
+    function renderHero(best) {
+        const el = $('sig-hero');
+        if (!best) { el.classList.add('hidden'); return; }
+        const p = best.plan || best.watch || {};
+        const buy = best.signal === 'BUY', c = Math.max(0, Math.min(100, Math.round(best.confidence)));
+        const circ = 2 * Math.PI * 32, dash = (c / 100) * circ;
+        const votes = (best.timeframes || []).map(t => {
+            const agrees = buy ? t.score > 0 : t.score < 0, w = Math.min(100, Math.abs(t.score));
+            const col = agrees ? 'var(--px-accent)' : 'var(--px-mute)';
+            const word = Math.abs(t.score) < 15 ? 'flat' : agrees ? 'agrees' : 'against';
+            return `<div class="sh-vote"><b>${t.tf.toUpperCase()}</b><i><span style="width:${w}%;background:${col}"></span></i><em>${word}</em></div>`;
+        }).join('');
+        const lv = (cls, k, v) => `<div class="${cls}"><small>${k}</small><b>${v != null ? PX.fmt(best.symbol, v) : '—'}</b></div>`;
+        const reason = escapeHtml((best.reasons[0] || {}).text || '');
+        el.innerHTML = `<div class="sh-wrap"><div>
+                <div class="sh-top">
+                    <span class="sh-ic k-${best.kind}">${abbr(best.symbol)}</span>
+                    <div class="flex-1 min-w-0"><div class="sh-sym">${best.symbol}</div><div class="text-[11.5px] px-dim truncate">Top signal · ${escapeHtml(best.name || '')} · ${$('st-time').textContent}</div></div>
+                    <span data-grade="${best.symbol}"></span><span class="sh-tag ${best.signal}">${best.signal}</span>
+                </div>
+                ${reason ? `<p class="text-[12px] px-dim mt-3 leading-relaxed">${reason}</p>` : ''}
+                <div class="sh-lv">${lv('', 'ENTRY', p.entry)}${lv('s', 'STOP', p.sl)}${lv('t', 'TARGET', p.tp1)}</div>
+            </div><div>
+                <div class="sh-mid">
+                    <svg class="sh-ring" viewBox="0 0 78 78" aria-label="Strength ${c} of 100"><circle cx="39" cy="39" r="32" fill="none" stroke="rgba(128,128,128,.2)" stroke-width="7"/><circle cx="39" cy="39" r="32" fill="none" stroke="var(--px-accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 39 39)"/><text x="39" y="44" text-anchor="middle" font-family="JetBrains Mono" font-size="17" font-weight="700" fill="currentColor">${c}</text></svg>
+                    <div class="sh-votes">${votes}${p.rr ? `<div class="text-[11px] px-muted">Reward : risk <span class="px-num px-strong">${p.rr}</span></div>` : ''}</div>
+                </div>
+                <button type="button" class="sh-go" id="sh-go"><i class="fa-solid fa-bolt text-[12px]"></i>Trade this signal</button>
+            </div></div>`;
+        el.classList.remove('hidden');
+        const g = (window.pxGrades || {})[best.symbol];
+        if (g) el.querySelector('[data-grade]').innerHTML = `<span class="grade ${g === 'A+' ? 'g-Ap' : 'g-' + g}">${g}</span>`;
+        $('sh-go').addEventListener('click', () => {
+            select(best.symbol);
+            if (window.innerWidth >= 1024) $('ai-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
     }
 
     function meterColor(r) { return r.signal === 'BUY' ? 'var(--px-up)' : r.signal === 'SELL' ? 'var(--px-down)' : 'var(--px-mute)'; }
@@ -1423,7 +1501,7 @@
     }
 
     function decorate() {
-        document.querySelectorAll('#ai-list [data-grade]').forEach(el => { el.innerHTML = gradeBadge(window.pxGrades[el.dataset.grade]); });
+        document.querySelectorAll('#ai-list [data-grade], #sig-hero [data-grade]').forEach(el => { el.innerHTML = gradeBadge(window.pxGrades[el.dataset.grade]); });
     }
 
     function chip(x, dirSign, agree) {
