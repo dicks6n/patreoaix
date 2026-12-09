@@ -557,7 +557,7 @@
     #pm-modal .custom-modal-box { overflow: visible; }
 </style>
 <script>
-    window.__INITIAL_PRICES__   = {{ initial_prices_json|safe|default:"{}" }};
+    window.__INITIAL_PRICES__   = {{ initial_prices_json|js:"{}" }};
     window.__INITIAL_BALANCE__  = {{ trading_balance|default:0 }};
     window.__INITIAL_EQUITY__   = {{ total_balance|default:0 }};
     window.__ACTIVE_SYMBOL__    = "{{ active_symbol|default:'XAUUSD' }}";

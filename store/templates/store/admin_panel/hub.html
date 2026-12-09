@@ -179,9 +179,9 @@
                         <td><a href="?tab=users&q={{ k.user.username|urlencode }}" class="font-semibold px-strong hover:underline">{{ k.user.username }}</a><p class="text-[11px] px-muted px-num">{{ k.submitted_at|date:"M d, H:i" }}</p></td>
                         <td><span class="pill mute">{{ k.document_type }}</span>{% if k.document_number or k.id_number %}<p class="text-[11px] px-num px-dim mt-1">{{ k.document_number|default:k.id_number }}</p>{% endif %}</td>
                         <td class="text-[11px] space-x-2 whitespace-nowrap">
-                            {% if k.document_image %}<a href="{{ k.document_image.url }}" target="_blank" rel="noopener" class="hover:underline" style="color:var(--px-accent)"><i class="fa-regular fa-image"></i> ID</a>{% endif %}
-                            {% if k.selfie_image %}<a href="{{ k.selfie_image.url }}" target="_blank" rel="noopener" class="hover:underline" style="color:var(--px-accent)"><i class="fa-regular fa-face-smile"></i> Selfie</a>{% endif %}
-                            {% if k.document_file %}<a href="{{ k.document_file.url }}" target="_blank" rel="noopener" class="hover:underline" style="color:var(--px-accent)"><i class="fa-regular fa-file"></i> File</a>{% endif %}
+                            {% if k.document_image %}<a href="{% url 'kyc_file' 'profile' k.pk 'document_image' %}" target="_blank" rel="noopener" class="hover:underline" style="color:var(--px-accent)"><i class="fa-regular fa-image"></i> ID</a>{% endif %}
+                            {% if k.selfie_image %}<a href="{% url 'kyc_file' 'profile' k.pk 'selfie_image' %}" target="_blank" rel="noopener" class="hover:underline" style="color:var(--px-accent)"><i class="fa-regular fa-face-smile"></i> Selfie</a>{% endif %}
+                            {% if k.document_file %}<a href="{% url 'kyc_file' 'profile' k.pk 'document_file' %}" target="_blank" rel="noopener" class="hover:underline" style="color:var(--px-accent)"><i class="fa-regular fa-file"></i> File</a>{% endif %}
                             {% if not k.document_image and not k.selfie_image and not k.document_file %}<span class="px-muted">No files</span>{% endif %}
                         </td>
                         <td class="text-right"><form method="POST" class="inline-flex gap-1.5 hub-act" data-kind="KYC" data-who="{{ k.user.username }}" data-amt="">{% csrf_token %}

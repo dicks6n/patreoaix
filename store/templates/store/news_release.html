@@ -74,7 +74,7 @@
 {% if path_json != '[]' %}
 <script>
 (function () {
-    var data = {{ path_json|safe }}, svg = document.getElementById('nr-chart'); if (!svg) return;
+    var data = {{ path_json|js }}, svg = document.getElementById('nr-chart'); if (!svg) return;
     var cs = getComputedStyle(document.documentElement), col = ['#f5b94a', '#4aa8ff', '#b07cff', '#ff8a4a'];
     var W = svg.clientWidth || 600, H = 220, pad = 28, all = [0];
     data.forEach(function (d) { all = all.concat(d.p); });

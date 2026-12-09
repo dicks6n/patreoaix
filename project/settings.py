@@ -177,6 +177,14 @@ SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = not DEBUG          # cookies only over https on the live site
 SECURE_SSL_REDIRECT = (not DEBUG) and os.getenv('SECURE_SSL_REDIRECT', 'True') == 'True'   # http:// → https://
 CSRF_COOKIE_SECURE = not DEBUG
+# Strict HTTPS: browsers refuse plain http:// for a year once they have seen the site (live site only)
+SECURE_HSTS_SECONDS = 0 if DEBUG else int(os.getenv('SECURE_HSTS_SECONDS', '31536000'))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SESSION_COOKIE_HTTPONLY = True             # page scripts can never read the sign-in cookie
+SESSION_COOKIE_SAMESITE = 'Lax'            # other websites can't send forms with your sign-in
+CSRF_COOKIE_SAMESITE = 'Lax'
+X_FRAME_OPTIONS = 'DENY'                  # no site (not even ours) may show these pages in a frame
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'   # Google / Apple sign-in windows still work
 
 # PythonAnywhere (and plain WSGI hosts) have no websockets: pages poll the REST endpoints instead
 WEBSOCKETS_ENABLED = os.getenv('WEBSOCKETS_ENABLED', 'False' if ON_PYTHONANYWHERE else 'True') == 'True'
@@ -214,8 +222,11 @@ WSGI_APPLICATION = 'project.wsgi.application'  #
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',  #
+    'store.security.SecurityHeadersMiddleware',    # browser hardening headers (store/security.py)
     'django.contrib.sessions.middleware.SessionMiddleware',  #
     'django.middleware.common.CommonMiddleware',  #
+    'store.security.OriginGuardMiddleware',        # refuse POSTs that pages on other websites send (store/security.py)
+    'store.security.LoginThrottleMiddleware',      # stop password / code guessing (store/security.py)
     'django.middleware.csrf.CsrfViewMiddleware',  #
     'django.contrib.auth.middleware.AuthenticationMiddleware',  #
     'allauth.account.middleware.AccountMiddleware',  #
@@ -234,6 +245,7 @@ TEMPLATES = [
         'DIRS': [],  #
         'APP_DIRS': True,  #
         'OPTIONS': {
+            'builtins': ['store.templatetags.pxsafe'],    # {{ data|js }}: JSON inside <script>, escaped
             'context_processors': [
                 'store.seo.context',   # search engines: verification codes, share image, logo
                 'django.template.context_processors.request',  #
@@ -321,6 +333,10 @@ STATICFILES_DIRS = [
 
 MEDIA_URL = '/media/'  #
 MEDIA_ROOT = BASE_DIR / 'media'  #
+# ID documents, selfies and payment proofs: NOT under /media/ (never served publicly); views check who asks
+PRIVATE_MEDIA_ROOT = Path(os.getenv('PRIVATE_MEDIA_ROOT', str(BASE_DIR / 'private_media')))
+FILE_UPLOAD_PERMISSIONS = 0o640
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o750
 
 # =============================================
 # EMAIL BACKEND (FOR FORGOT PASSWORD)

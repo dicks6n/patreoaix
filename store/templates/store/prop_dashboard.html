@@ -229,7 +229,7 @@
 {% block extra_js %}
 <script>
 (function () {
-    var PRICES = {{ prices_json|safe }}, BULK = {{ bulk_json|safe }}, MAX = {{ max_per_order }};
+    var PRICES = {{ prices_json|js }}, BULK = {{ bulk_json|js }}, MAX = {{ max_per_order }};
     var type = document.getElementById('pfType').value, size = 25000, qty = 1;
     function disc(q) { var d = 0; Object.keys(BULK).forEach(function (n) { if (q >= +n) d = Math.max(d, BULK[n]); }); return d; }
     function fmt(v) { return '$' + Number(v).toLocaleString(undefined, { maximumFractionDigits: 2, minimumFractionDigits: v % 1 ? 2 : 0 }); }

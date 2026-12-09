@@ -5,7 +5,7 @@ from . import site_views
 from . import mt5_messages
 from . import pwa
 from .membership import members_only, auto_trading_only   # signals: Pro / VIP only · Starter trades manually
-from . import p2p_views, wallet_views, applock
+from . import p2p_views, wallet_views, applock, security
 from . import public_pages, practice_views
 from store.views import cryptomus_verify , landing_page_view , connect_ctrader
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -371,6 +371,7 @@ urlpatterns = [
     path('admin/revenue/', views.admin_revenue, name='admin_revenue'),
     path('admin/hub/counts/', views.api_admin_hub_counts, name='api_admin_hub_counts'),
     path('admin/kyc/', views.admin_kyc_queue_view, name='admin_kyc_queue'),
+    path('admin/kyc/file/<str:model>/<int:pk>/<str:field>/', security.kyc_file, name='kyc_file'),
     path('admin/risk/', views.admin_risk_dashboard_view, name='admin_risk_dashboard'),
     path('admin/gateways/', views.admin_gateway_logs_view, name='admin_gateway_logs'),
    # path('admin-payments/', views.admin_payment_dashboard, name='admin_payment_dashboard'),

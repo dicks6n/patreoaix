@@ -259,7 +259,7 @@
     });
     function anim_running() { return result && shown < result.after.length; }
     window.addEventListener('resize', draw);
-    board({{ stats_json|safe }});
+    board({{ stats_json|js }});
     next();
 })();
 </script>

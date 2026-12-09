@@ -37,7 +37,7 @@
                     <td class="py-4 px-3 text-indigo-300 font-bold">{{ kyc.document_number }}</td>
                     <td class="py-4 px-3 text-slate-400">{{ kyc.submitted_at|date:"Y-m-d H:i" }}</td>
                     <td class="py-4 px-3 text-center">
-                        <a href="{{ kyc.document_image.url }}" target="_blank" class="text-indigo-400 hover:underline font-bold text-[11px]">View Files</a>
+                        <a href="{% url 'kyc_file' 'profile' kyc.pk 'document_image' %}" target="_blank" class="text-indigo-400 hover:underline font-bold text-[11px]">View Files</a>
                     </td>
                     <td class="py-4 px-3 text-right font-sans">                    
                         <form method="post" action="{% url 'update_kyc_status' kyc.id %}" class="inline-flex gap-2">

@@ -14,6 +14,8 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
 
+from .security import private_storage   # ID documents / payment proofs: never public
+
 from .fields import EncryptedTokenField
 
 
@@ -428,7 +430,7 @@ class KYCVerification(models.Model):
     STATUS_CHOICES = [('pending', 'Pending'), ('verified', 'Verified'), ('rejected', 'Rejected')]
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='kyc_verifications')
     document_type = models.CharField(max_length=100, default='National ID')
-    document_file = models.FileField(upload_to='kyc_documents/', blank=True, null=True)
+    document_file = models.FileField(upload_to='kyc_documents/', storage=private_storage, blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     submitted_at = models.DateTimeField(auto_now_add=True)
 
@@ -448,9 +450,9 @@ class KYCProfile(models.Model):
     document_type = models.CharField(max_length=50, default='National ID')
     id_number = models.CharField(max_length=50, blank=True, null=True)
     document_number = models.CharField(max_length=100, blank=True, null=True)
-    document_file = models.FileField(upload_to='kyc_documents/', blank=True, null=True)
-    document_image = models.ImageField(upload_to='kyc_documents/', blank=True, null=True)
-    selfie_image = models.ImageField(upload_to='kyc_selfies/', blank=True, null=True)
+    document_file = models.FileField(upload_to='kyc_documents/', storage=private_storage, blank=True, null=True)
+    document_image = models.ImageField(upload_to='kyc_documents/', storage=private_storage, blank=True, null=True)
+    selfie_image = models.ImageField(upload_to='kyc_selfies/', storage=private_storage, blank=True, null=True)
     submitted_at = models.DateTimeField(auto_now_add=True)
     # automatic verification (store/kyc_auto.py) and the reviewer's note
     provider = models.CharField(max_length=20, blank=True, default='')          # '' = manual upload, 'didit'
@@ -2102,7 +2104,7 @@ class P2PMessage(models.Model):
     order = models.ForeignKey(P2POrder, on_delete=models.CASCADE, related_name='messages')
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)   # None = system
     text = models.TextField(blank=True)
-    image = models.FileField(upload_to='p2p_proofs/', blank=True)
+    image = models.FileField(upload_to='p2p_proofs/', storage=private_storage, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

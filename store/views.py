@@ -1130,6 +1130,15 @@ def mpesa_callback(request):
                 return JsonResponse({"ResultCode": 1, "ResultDesc": "Record not found"}, status=404)
 
             payment_req = payment_pay.payment_request
+            if payment_req and payment_req.status == 'APPROVED':
+                return JsonResponse({"ResultCode": 0, "ResultDesc": "Already processed"})   # replays credit nothing
+            if result_code == 0:
+                # M-Pesa callbacks are not signed: anyone who knows a CheckoutRequestID could post "success".
+                # Only Safaricom's own answer to an STK query counts.
+                from .security import mpesa_confirmed
+                if not mpesa_confirmed(checkout_request_id):
+                    logger.warning(f'M-Pesa callback for {checkout_request_id} NOT confirmed by Safaricom: ignored')
+                    return JsonResponse({"ResultCode": 1, "ResultDesc": "Not confirmed"}, status=400)
             payment_pay.result_code = result_code
             payment_pay.result_desc = result_desc
 
@@ -1189,7 +1198,8 @@ def mpesa_callback(request):
 
         return JsonResponse({"ResultCode": 0, "ResultDesc": "Success"})
     except Exception as e:
-        return JsonResponse({"ResultCode": 1, "ResultDesc": str(e)}, status=500)
+        logger.exception(f'M-Pesa callback failed: {e}')
+        return JsonResponse({"ResultCode": 1, "ResultDesc": "Error"}, status=500)
 
 
 @login_required
@@ -1311,6 +1321,13 @@ def request_deposit(request):
 
 @csrf_exempt
 def binance_webhook(request):
+    # Closed: the site never creates Binance Pay orders and this notice was not signature-checked, so anyone
+    # could post "PAID" and credit any account. Re-open only with Binance Pay signature verification.
+    logger.warning('Binance webhook called (closed) from %s', request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR'))
+    return JsonResponse({'error': 'not available'}, status=410)
+
+
+def _binance_webhook_unsigned_disabled(request):
     if request.method != 'POST':
         return HttpResponse("Method Not Allowed", status=405)
 
@@ -1440,6 +1457,19 @@ def request_withdrawal(request):
     # ── 3. Balance check (accounting for pending withdrawals) ──
     from django.db.models import Sum
 
+    # one withdrawal request at a time per user: two sent at the same moment could each pass the balance check
+    from django.core.cache import cache as _cache
+    _wlock = f'wd-lock:{request.user.pk}'
+    if not _cache.add(_wlock, 1, 15):
+        messages.error(request, 'A withdrawal request is already being processed. Please wait a few seconds.')
+        return redirect('funding_deposit')
+    try:
+        return _request_withdrawal_locked(request, amount, method, destination)
+    finally:
+        _cache.delete(_wlock)
+
+
+def _request_withdrawal_locked(request, amount, method, destination):
     exchange_acc = get_object_or_404(
         Account, user=request.user, account_type='EXCHANGE'
     )
@@ -4274,10 +4304,10 @@ def handle_incoming_webhook(request, source_name='Generic'):
     if request.method != 'POST':
         return HttpResponse("Method Not Allowed", status=405)
 
-    client_token = request.headers.get('X-Webhook-Secret')
-    expected_token = getattr(settings, 'WEBHOOK_SECRET_KEY', 'default-secret-token')
-    
-    if client_token != expected_token:
+    client_token = request.headers.get('X-Webhook-Secret') or ''
+    expected_token = getattr(settings, 'WEBHOOK_SECRET_KEY', '') or os.getenv('WEBHOOK_SECRET_KEY', '')
+
+    if not expected_token or not hmac.compare_digest(client_token.encode(), expected_token.encode()):
         return JsonResponse({"status": "error", "message": "Unauthorized webhook token"}, status=403)
 
     headers_dict = {k: v for k, v in request.headers.items()}
@@ -5297,6 +5327,8 @@ def paystack_webhook(request):
 @require_POST
 def nowpayments_ipn_webhook(request):
     received_sig = request.headers.get('x-nowpayments-sig')
+    if not getattr(settings, 'NOWPAYMENTS_IPN_SECRET', ''):
+        return JsonResponse({"error": "IPN not configured"}, status=503)     # empty key = anyone could sign
     if not received_sig:
         return JsonResponse({"error": "No signature provided"}, status=400)
     
