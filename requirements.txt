@@ -118,3 +118,5 @@ yfinance==1.2.0
 zipp==3.23.1
 zope.interface==8.0.1
 pywebpush==2.5.0
+cbor2==6.3.0
+webauthn==2.5.2

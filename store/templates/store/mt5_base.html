@@ -43,5 +43,6 @@
             window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); });
         }
     </script>
+{% include "partials/app_lock_js.html" %}
 </body>
 </html>

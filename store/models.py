@@ -2307,3 +2307,34 @@ class BotEvent(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+class AppLock(models.Model):
+    """Screen lock for a signed-in account: after `minutes` away the site asks for this PIN,
+    Face ID / fingerprint (a passkey) or the password before it shows anything again."""
+    MINUTE_CHOICES = (1, 2, 5, 10, 15, 30)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='app_lock')
+    pin_hash = models.CharField(max_length=128, blank=True, default='')
+    pin_len = models.PositiveSmallIntegerField(default=0)
+    minutes = models.PositiveSmallIntegerField(default=5)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'Lock for {self.user}'
+
+
+class Passkey(models.Model):
+    """A Face ID / fingerprint key registered on one device (WebAuthn credential)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='passkeys')
+    credential_id = models.CharField(max_length=512, unique=True)   # base64url
+    public_key = models.BinaryField()
+    sign_count = models.PositiveIntegerField(default=0)
+    name = models.CharField(max_length=80, blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.name or "Passkey"} ({self.user})'

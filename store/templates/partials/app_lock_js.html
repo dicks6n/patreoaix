@@ -1,0 +1,32 @@
+{% if user.is_authenticated %}<script>
+/* Screen lock: after {{ request.px_lock_minutes|default:5 }} min with no taps / keys the site asks for the PIN, Face ID or password (store/applock.py). */
+(function () {
+    const MS = {{ request.px_lock_minutes|default:5 }} * 60000, KEY = 'px_act';
+    const get = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    const set = t => { try { localStorage.setItem(KEY, String(t)); } catch (e) {} };
+    let lastPing = Date.now(), here = Date.now();
+    set(Math.max(get(), here));
+    function lock() { location.href = '{% url "app_lock" %}?next=' + encodeURIComponent(location.pathname + location.search + location.hash); }
+    function act() {
+        const now = Date.now();
+        if (now - Math.max(get(), here) > MS) { lock(); return; }      // came back too late: lock before anything else
+        here = now; set(now);
+        if (now - lastPing > 60000) {
+            lastPing = now;
+            fetch('{% url "app_lock_ping" %}', { method: 'POST', credentials: 'same-origin',
+                headers: { 'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '', 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.json()).then(d => { if (d && d.locked) lock(); }).catch(() => {});
+        }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(e => addEventListener(e, act, { passive: true, capture: true }));
+    let lastScroll = 0;
+    addEventListener('scroll', () => { const n = Date.now(); if (n - lastScroll > 5000) { lastScroll = n; act(); } }, { passive: true });
+    function check() { if (Date.now() - Math.max(get(), here) > MS) lock(); }
+    setInterval(check, 15000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    addEventListener('pageshow', check);
+    /* any API call answered "locked" (HTTP 423) sends the page to the lock screen */
+    const f = window.fetch;
+    window.fetch = function () { return f.apply(this, arguments).then(r => { if (r.status === 423) lock(); return r; }); };
+})();
+</script>{% endif %}

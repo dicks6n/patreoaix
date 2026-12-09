@@ -1,0 +1,181 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07080c">
+<title>Unlock · PATREOAIX</title>
+<link rel="icon" href="{% static 'store/favicon.ico' %}">
+<style>
+:root { --gold:#f5c542; --gold2:#e0a91b; --bg:#07080c; --tx:#eef1f6; --mut:#8b93a5; --line:rgba(255,255,255,.09); --down:#ff5d6c; --up:#22d39a; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; min-height:100%; background:var(--bg); color:var(--tx); font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+body::before { content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background: radial-gradient(60% 40% at 15% 0%, rgba(245,197,66,.16), transparent 70%), radial-gradient(50% 40% at 100% 100%, rgba(80,110,255,.12), transparent 70%); }
+main { position:relative; z-index:1; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+.card { width:100%; max-width:380px; text-align:center; padding:28px 22px 22px; border-radius:28px;
+  background:rgba(18,21,30,.55); border:1px solid var(--line); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 30px 80px rgba(0,0,0,.45); }
+.logo { width:58px; height:58px; margin:0 auto 14px; border-radius:18px; background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:grid; place-items:center; box-shadow:0 10px 30px rgba(245,197,66,.3); }
+.logo svg { width:30px; height:30px; }
+h1 { margin:0; font-size:20px; font-weight:700; letter-spacing:-.01em; }
+.sub { margin:6px 0 0; color:var(--mut); font-size:13.5px; }
+.dots { display:flex; justify-content:center; gap:14px; margin:24px 0 6px; height:16px; }
+.dots i { width:14px; height:14px; border-radius:50%; border:1.5px solid rgba(255,255,255,.35); transition:.15s; }
+.dots i.on { background:var(--gold); border-color:var(--gold); box-shadow:0 0 12px rgba(245,197,66,.5); }
+.dots.shake { animation:sh .4s; } .dots.shake i { border-color:var(--down); }
+@keyframes sh { 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+.msg { min-height:20px; margin:8px 0 4px; font-size:13px; color:var(--down); }
+.msg.ok { color:var(--up); }
+.pad { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:10px auto 4px; max-width:290px; }
+.pad button { height:68px; border-radius:50%; aspect-ratio:1; justify-self:center; width:68px; font-size:26px; font-weight:500; color:var(--tx);
+  background:rgba(255,255,255,.06); border:1px solid var(--line); cursor:pointer; transition:.12s; font-family:inherit; }
+.pad button:active { background:rgba(245,197,66,.25); transform:scale(.95); }
+.pad button.k-ghost { background:none; border:none; font-size:14px; color:var(--mut); }
+.pad button svg { width:28px; height:28px; }
+.pad .sp { visibility:hidden; }
+.btn { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:50px; margin-top:12px; border-radius:16px; border:0; cursor:pointer;
+  font:600 15px Inter,system-ui,sans-serif; color:#1a1405; background:linear-gradient(135deg,var(--gold),var(--gold2)); box-shadow:0 10px 26px rgba(245,197,66,.22); }
+.btn.ghost { background:rgba(255,255,255,.06); color:var(--tx); border:1px solid var(--line); box-shadow:none; }
+.btn svg { width:22px; height:22px; }
+.btn:disabled { opacity:.6; }
+input.pw { width:100%; min-height:50px; margin-top:18px; padding:0 16px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.05);
+  color:var(--tx); font-size:16px; outline:none; }
+input.pw:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,197,66,.18); }
+.links { display:flex; justify-content:space-between; gap:12px; margin-top:16px; font-size:13.5px; }
+.links button, .links a { background:none; border:0; padding:6px 2px; color:var(--mut); cursor:pointer; font:inherit; text-decoration:none; }
+.links button:hover, .links a:hover { color:var(--gold); }
+.hint { margin-top:14px; font-size:12.5px; color:var(--mut); }
+.hint a { color:var(--gold); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1405" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1>{% if display_name %}Welcome back, {{ display_name }}{% else %}Welcome back{% endif %}</h1>
+    <p class="sub" id="sub">{% if has_pin %}Enter your PIN to continue{% elif has_password %}Enter your password to continue{% else %}Unlock to continue{% endif %}</p>
+
+    {% if has_pin %}
+    <section id="pinBox">
+      <div class="dots" id="dots">{% for i in "123456"|make_list %}{% if forloop.counter <= pin_len %}<i></i>{% endif %}{% endfor %}</div>
+      <div class="msg" id="msg" role="alert"></div>
+      <div class="pad" id="pad">
+        <button type="button">1</button><button type="button">2</button><button type="button">3</button>
+        <button type="button">4</button><button type="button">5</button><button type="button">6</button>
+        <button type="button">7</button><button type="button">8</button><button type="button">9</button>
+        <button type="button" class="k-ghost" id="kFace" data-k="face" aria-label="Use Face ID or fingerprint" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1 3.6 1 5 0"/></svg></button>
+        <button type="button" class="sp" id="kSp" aria-hidden="true" tabindex="-1">·</button>
+        <button type="button">0</button>
+        <button type="button" class="k-ghost" data-k="del" aria-label="Delete">Delete</button>
+      </div>
+    </section>
+    {% endif %}
+
+    {% if has_password %}
+    <form id="pwBox" {% if has_pin %}hidden{% endif %} autocomplete="on">
+      <input type="email" name="username" autocomplete="username" value="{{ user.email }}" hidden>
+      <input class="pw" type="password" id="pw" autocomplete="current-password" placeholder="Password" aria-label="Password">
+      {% if not has_pin %}<div class="msg" id="msg" role="alert"></div>{% else %}<div class="msg" id="msg2" role="alert"></div>{% endif %}
+      <button class="btn" id="pwBtn">Unlock</button>
+    </form>
+    {% endif %}
+
+    {% if has_passkey %}
+    <button class="btn {% if has_pin or has_password %}ghost{% endif %}" type="button" id="faceBtn" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1 3.6 1 5 0"/></svg>
+      Use Face ID / fingerprint</button>
+    {% endif %}
+
+    {% if not has_pin and not has_password and not has_passkey %}
+    <p class="hint">For your safety, sign in again to continue.</p>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn">Sign in again</button></form>
+    {% endif %}
+
+    <div class="links">
+      {% if has_pin and has_password %}<button type="button" id="swap">Use password</button>{% else %}<span></span>{% endif %}
+      <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button>Not you? Sign out</button></form>
+    </div>
+    {% if not has_pin %}<p class="hint">Faster next time: <a href="{% url 'profile' %}#security">set a PIN or Face ID</a> after you unlock.</p>{% endif %}
+  </div>
+</main>
+<script src="{% static 'store/js/pxlock.js' %}"></script>
+<script>
+(function () {
+  const NEXT = '{{ next|escapejs }}';
+  const PIN_LEN = {{ pin_len|default:0 }};
+  const msgEl = () => document.getElementById(document.getElementById('pwBox') && !document.getElementById('pwBox').hidden && document.getElementById('msg2') ? 'msg2' : 'msg');
+  const say = (t, ok) => { const m = msgEl(); if (m) { m.textContent = t || ''; m.className = 'msg' + (ok ? ' ok' : ''); } };
+  function done(d) {
+    if (d.ok) { say('Unlocked', true); location.replace(d.next || '/'); return true; }
+    if (d.logout || d.redirect) { say(d.error || ''); setTimeout(() => location.replace(d.redirect || '/'), 1200); return false; }
+    say(d.error || 'That did not work. Try again.');
+    return false;
+  }
+
+  // PIN keypad
+  const pad = document.getElementById('pad'), dots = document.getElementById('dots');
+  let pin = '', busy = false;
+  function paint() { [...(dots ? dots.children : [])].forEach((d, i) => d.classList.toggle('on', i < pin.length)); }
+  async function submitPin() {
+    busy = true;
+    const d = await PXLock.post('{% url "app_unlock" %}', { method: 'pin', value: pin, next: NEXT }).catch(() => ({ error: 'Connection problem. Try again.' }));
+    if (!done(d)) { dots.classList.add('shake'); if (navigator.vibrate) navigator.vibrate(120); setTimeout(() => { dots.classList.remove('shake'); pin = ''; paint(); busy = false; }, 420); }
+  }
+  function key(k) {
+    if (busy) return;
+    if (k === 'del') { pin = pin.slice(0, -1); paint(); return; }
+    if (k === 'face') { face(); return; }
+    if (!/^\d$/.test(k) || pin.length >= PIN_LEN) return;
+    pin += k; say(''); paint();
+    if (pin.length === PIN_LEN) setTimeout(submitPin, 120);
+  }
+  if (pad) {
+    pad.addEventListener('click', e => { const b = e.target.closest('button'); if (b) key(b.dataset.k || b.textContent.trim()); });
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('pwBox') && !document.getElementById('pwBox').hidden) return;
+      if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('del');
+    });
+  }
+
+  // password
+  const pwBox = document.getElementById('pwBox');
+  if (pwBox) pwBox.addEventListener('submit', async e => {
+    e.preventDefault();
+    const b = document.getElementById('pwBtn'); b.disabled = true;
+    const d = await PXLock.post('{% url "app_unlock" %}', { method: 'password', value: document.getElementById('pw').value, next: NEXT }).catch(() => ({ error: 'Connection problem. Try again.' }));
+    if (!done(d)) { b.disabled = false; document.getElementById('pw').select(); }
+  });
+  const swap = document.getElementById('swap');
+  if (swap) swap.addEventListener('click', () => {
+    const toPw = pwBox.hidden;
+    pwBox.hidden = !toPw; document.getElementById('pinBox').hidden = toPw;
+    swap.textContent = toPw ? 'Use PIN' : 'Use password';
+    document.getElementById('sub').textContent = toPw ? 'Enter your password to continue' : 'Enter your PIN to continue';
+    if (toPw) document.getElementById('pw').focus();
+  });
+
+  // Face ID / fingerprint
+  const faceBtn = document.getElementById('faceBtn'), kFace = document.getElementById('kFace');
+  async function face() {
+    try { done(await PXLock.unlock(NEXT)); }
+    catch (e) { say(e && e.name === 'NotAllowedError' ? 'Face ID was cancelled. Use your PIN or password.' : 'Face ID is not available here. Use your PIN or password.'); }
+  }
+  {% if has_passkey %}
+  PXLock.supported().then(ok => {
+    if (!ok) return;
+    if (faceBtn) faceBtn.hidden = false;
+    if (kFace) { kFace.hidden = false; document.getElementById('kSp').hidden = true; }
+    if (faceBtn) faceBtn.addEventListener('click', face);
+    face();            // ask right away, like a banking app (the PIN pad stays as the fallback)
+  });
+  {% endif %}
+  {% if not has_pin and has_password %}document.getElementById('pw').focus();{% endif %}
+})();
+</script>
+</body>
+</html>

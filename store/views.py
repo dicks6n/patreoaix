@@ -913,6 +913,8 @@ def profile(request):
         'sms_ready': bool(user_profile.phone_number),
     }
     context['checklist_pct'] = round(context['checklist_done'] * 100 / len(checklist))
+    from . import applock
+    context["app_lock"] = applock.lock_state(request.user)
     return render(request, 'store/profile.html', context)
 
 

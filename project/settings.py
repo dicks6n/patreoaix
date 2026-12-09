@@ -219,6 +219,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',  #
     'django.contrib.auth.middleware.AuthenticationMiddleware',  #
     'allauth.account.middleware.AccountMiddleware',  #
+    'store.applock.AppLockMiddleware',             # screen lock: PIN / Face ID / password after minutes away (store/applock.py)
     'store.rewards.DailyVisitMiddleware',          # rewards: first visit of the day (points + streak)
     'store.seo.CanonicalMiddleware',               # search engines: one canonical address per page (store/seo.py)
     'django.contrib.messages.middleware.MessageMiddleware',  #

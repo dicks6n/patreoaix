@@ -5,7 +5,7 @@ from . import site_views
 from . import mt5_messages
 from . import pwa
 from .membership import members_only, auto_trading_only   # signals: Pro / VIP only · Starter trades manually
-from . import p2p_views, wallet_views
+from . import p2p_views, wallet_views, applock
 from . import public_pages, practice_views
 from store.views import cryptomus_verify , landing_page_view , connect_ctrader
 from rest_framework_simplejwt.views import TokenObtainPairView
@@ -388,6 +388,14 @@ urlpatterns = [
     path('accounts/signup/', views.signup_view, name='account_signup'),
     path('signup/', views.signup_view, name='signup'),
     path('logout/', views.logout_view, name='logout'),
+    path('lock/', applock.lock_screen, name='app_lock'),
+    path('lock/unlock/', applock.unlock, name='app_unlock'),
+    path('lock/ping/', applock.ping, name='app_lock_ping'),
+    path('lock/settings/', applock.lock_settings, name='app_lock_settings'),
+    path('lock/passkey/register/options/', applock.passkey_register_options, name='passkey_register_options'),
+    path('lock/passkey/register/verify/', applock.passkey_register_verify, name='passkey_register_verify'),
+    path('lock/passkey/auth/options/', applock.passkey_auth_options, name='passkey_auth_options'),
+    path('lock/passkey/auth/verify/', applock.passkey_auth_verify, name='passkey_auth_verify'),
     path('api/ai-scrutiny/<str:symbol>/', views.api_ai_scrutiny, name='api_ai_scrutiny'),
     path('api/news-risk/', views.api_news_risk, name='api_news_risk'),   # if not added yet
     path('api/ai-chat/', views.ai_chat_api, name='ai_chat_api'),

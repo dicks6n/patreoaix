@@ -1,4 +1,5 @@
 {% extends 'base_dashboard.html' %}
+{% load static %}
 
 {% block message_toasts %}{% endblock %}
 {% block title %}My profile · PATREOAIX{% endblock %}
@@ -241,6 +242,24 @@
             </div>
         </div>
         <div class="pf-col">
+            <style>#pfLock [hidden]{display:none !important}</style>
+            <div class="pf-card" id="pfLock">
+                <div class="pf-h"><div><h2><i class="fa-solid fa-lock"></i> Screen lock</h2><p>After a few minutes away we ask for your PIN, Face ID or password before showing your account.</p></div></div>
+                <div class="pf-row"><span class="ic"><i class="fa-solid fa-table-cells"></i></span><div class="tx"><b>PIN</b><small id="lkPinTx"></small></div>
+                    <button class="pf-btn ghost sm" type="button" id="lkPinBtn"></button><button class="pf-btn ghost sm" type="button" id="lkPinDel" hidden>Remove</button></div>
+                <form id="lkPinForm" class="pf-form" hidden autocomplete="off" style="margin:6px 0 10px">
+                    <div class="pf-f full" id="lkCurWrap"><label for="lkCur">Current PIN or password</label><input class="pf-in" type="password" id="lkCur" autocomplete="off"></div>
+                    <div class="pf-f"><label for="lkNew">New PIN (4–6 digits)</label><input class="pf-in" type="password" id="lkNew" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>
+                    <div class="pf-f"><label for="lkNew2">Repeat PIN</label><input class="pf-in" type="password" id="lkNew2" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"></div>
+                    <div class="pf-f full" style="display:flex;justify-content:flex-end;gap:8px"><button class="pf-btn ghost sm" type="button" id="lkCancel">Cancel</button><button class="pf-btn sm" id="lkSave">Save PIN</button></div>
+                </form>
+                <div class="pf-row"><span class="ic"><i class="fa-solid fa-face-smile"></i></span><div class="tx"><b>Face ID / fingerprint</b><small id="lkFaceTx"></small></div>
+                    <button class="pf-btn ghost sm" type="button" id="lkFaceBtn" hidden>Turn on</button></div>
+                <div id="lkKeys"></div>
+                <div class="pf-row"><span class="ic"><i class="fa-regular fa-clock"></i></span><div class="tx"><b>Lock after</b><small>Time away before we ask</small></div>
+                    <select class="pf-in" id="lkMin" style="width:auto;min-height:36px;padding:0 10px"></select></div>
+                <div id="lkMsg" class="pf-sub" style="margin-top:8px"></div>
+            </div>
             <div class="pf-card">
                 <div class="pf-h"><h2><i class="fa-solid fa-shield-halved"></i> Account security</h2></div>
                 <div class="pf-row"><span class="ic"><i class="fa-solid fa-id-card"></i></span><div class="tx"><b>Identity (KYC)</b><small>{{ kyc_status|title|cut:"_" }}</small></div><a class="pf-btn ghost sm" href="{% url 'kyc_status' %}">Open</a></div>
@@ -310,6 +329,8 @@
     </form>
 </div>
 
+{{ app_lock|json_script:"lkState" }}
+<script src="{% static 'store/js/pxlock.js' %}"></script>
 <script>
 (function () {
     // tabs (with #hash, so links like /profile/#security open the right tab)
@@ -364,6 +385,49 @@
         } catch (err) { msg.textContent = 'Connection problem. Try again.'; }
         btn.disabled = false;
     });
+
+    // screen lock (PIN · Face ID · minutes) — store/applock.py
+    (function () {
+        let st = JSON.parse(document.getElementById('lkState').textContent);
+        const $ = id => document.getElementById(id), msg = (t, ok) => { $('lkMsg').textContent = t || ''; $('lkMsg').style.color = ok ? 'var(--px-up)' : 'var(--px-down)'; };
+        const save = body => PXLock.post('{% url "app_lock_settings" %}', body).then(d => { if (d.state) { st = d.state; paint(); } msg(d.message || d.error, d.ok); return d; })
+                                                                          .catch(() => msg('Connection problem. Try again.'));
+        function paint() {
+            $('lkPinTx').textContent = st.has_pin ? 'On' : 'Off · set one to unlock quickly';
+            $('lkPinBtn').textContent = st.has_pin ? 'Change' : 'Set PIN';
+            $('lkPinDel').hidden = !st.has_pin;
+            $('lkCurWrap').hidden = !st.has_pin;
+            $('lkFaceTx').textContent = st.passkeys.length ? `On for ${st.passkeys.length} device${st.passkeys.length > 1 ? 's' : ''}` : 'Off';
+            $('lkKeys').innerHTML = st.passkeys.map(k => `<div class="pf-row" style="padding-left:44px"><div class="tx"><b>${esc(k.name)}</b><small>Added ${esc(k.added)}${k.used ? ' · last used ' + esc(k.used) : ''}</small></div><button class="pf-btn ghost sm" type="button" data-del="${k.id}">Remove</button></div>`).join('');
+            $('lkMin').innerHTML = st.choices.map(m => `<option value="${m}" ${m === st.minutes ? 'selected' : ''}>${m} min</option>`).join('');
+        }
+        paint();
+        $('lkPinBtn').onclick = () => { $('lkPinForm').hidden = false; (st.has_pin ? $('lkCur') : $('lkNew')).focus(); };
+        $('lkCancel').onclick = () => { $('lkPinForm').hidden = true; $('lkPinForm').reset(); msg(''); };
+        $('lkPinForm').onsubmit = async e => {
+            e.preventDefault();
+            const a = $('lkNew').value, b = $('lkNew2').value;
+            if (!/^\d{4,6}$/.test(a)) return msg('The PIN must be 4 to 6 digits.');
+            if (a !== b) return msg('The two PINs are different.');
+            const d = await save({ action: 'set_pin', pin: a, current: $('lkCur').value });
+            if (d && d.ok) { $('lkPinForm').hidden = true; $('lkPinForm').reset(); }
+        };
+        $('lkPinDel').onclick = () => {
+            const cur = prompt('To remove your PIN, type your current PIN or password:');
+            if (cur) save({ action: 'remove_pin', current: cur });
+        };
+        $('lkMin').onchange = e => save({ action: 'minutes', minutes: +e.target.value });
+        $('lkKeys').onclick = e => { const b = e.target.closest('[data-del]'); if (b && confirm('Remove Face ID / fingerprint for this device?')) save({ action: 'remove_passkey', id: +b.dataset.del }); };
+        PXLock.supported().then(ok => {
+            if (!ok) { if (!st.passkeys.length) $('lkFaceTx').textContent = 'Not available on this device or browser'; return; }
+            $('lkFaceBtn').hidden = false;
+            $('lkFaceBtn').onclick = async () => {
+                const ua = navigator.userAgent, name = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android phone' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows PC' : 'This device';
+                try { const d = await PXLock.register(name); if (d.state) { st = d.state; paint(); } msg(d.message || d.error, d.ok); }
+                catch (err) { msg(err && err.name === 'InvalidStateError' ? 'Face ID is already on for this device.' : 'Face ID was not turned on (cancelled or not allowed).'); }
+            };
+        });
+    })();
 
     // sessions
     async function sessions() {
