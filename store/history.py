@@ -284,32 +284,88 @@ def _parse_row(cells):
     return t, o, h, l, c, v
 
 
+def _import_stream(fh, symbol, tf, log, tz_offset_hours):
+    rows, bad, n = [], 0, 0
+    sample = fh.read(4096)
+    fh.seek(0)
+    delim = ';' if sample.count(';') > sample.count(',') else ('\t' if '\t' in sample else ',')
+    for cells in csv.reader(fh, delimiter=delim):
+        if not cells:
+            continue
+        try:
+            t, o, h, l, c, v = _parse_row(cells)
+        except (ValueError, IndexError):
+            bad += 1                                   # header lines, blanks
+            continue
+        if h <= 0 or l <= 0:
+            continue
+        rows.append((t - int(tz_offset_hours * 3600), o, h, l, c, v))
+        n += 1
+        if len(rows) >= 500000:
+            merge(symbol, tf, rows)
+            if log:
+                log(f'  {n} rows …')
+            rows = []
+    if rows:
+        merge(symbol, tf, rows)
+    return n, bad
+
+
+def _candle_files(path):
+    """CSV files, .zip downloads (the CSV inside is read) and folders of them (HistData: one zip per year/month).
+    HistData's .txt files are gap reports, not candles, so they are skipped."""
+    import glob
+    if os.path.isdir(path):
+        found = []
+        for ext in ('csv', 'zip'):
+            found += glob.glob(os.path.join(path, '**', f'*.{ext}'), recursive=True)
+        # a folder that holds both the zip and its unzipped CSV: read the CSV once
+        csv_names = {os.path.basename(f).lower() for f in found if f.lower().endswith('.csv')}
+        out = []
+        for f in sorted(found):
+            if f.lower().endswith('.zip'):
+                import zipfile
+                try:
+                    inner = [m for m in zipfile.ZipFile(f).namelist() if m.lower().endswith('.csv')]
+                except zipfile.BadZipFile:
+                    continue
+                if inner and all(os.path.basename(m).lower() in csv_names for m in inner):
+                    continue
+            out.append(f)
+        return out
+    return sorted(glob.glob(path)) or [path]
+
+
 def import_csv(path, symbol, tf, log=print, tz_offset_hours=0):
-    """Import a CSV of candles (see _parse_row). tz_offset_hours: the file's time zone (e.g. -5 for HistData EST)."""
-    rows, bad = [], 0
-    with open(path, newline='', encoding='utf-8', errors='ignore') as fh:
-        sample = fh.read(4096)
-        fh.seek(0)
-        delim = ';' if sample.count(';') > sample.count(',') else ('\t' if '\t' in sample else ',')
-        for cells in csv.reader(fh, delimiter=delim):
-            if not cells:
-                continue
-            try:
-                t, o, h, l, c, v = _parse_row(cells)
-            except (ValueError, IndexError):
-                bad += 1                                   # header lines, blanks
-                continue
-            if h <= 0 or l <= 0:
-                continue
-            rows.append((t - int(tz_offset_hours * 3600), o, h, l, c, v))
-            if len(rows) >= 500000:
-                merge(symbol, tf, rows)
-                if log:
-                    log(f'  {len(rows)} rows …')
-                rows = []
-    total = merge(symbol, tf, rows) if rows else (len(load(symbol, tf)['t']) if load(symbol, tf) else 0)
+    """Import candles from a CSV, a .zip holding CSVs, a folder of them, or a pattern like 'data/*.zip'.
+    tz_offset_hours: the files' time zone (HistData: -5, Eastern time without daylight saving)."""
+    import io
+    import zipfile
+    total_rows = total_bad = 0
+    files = _candle_files(path)
+    if not files or not os.path.exists(files[0]):
+        raise FileNotFoundError(f'nothing to import at {path}')
+    for f in files:
+        if f.lower().endswith('.zip'):
+            with zipfile.ZipFile(f) as z:
+                for m in z.namelist():
+                    if m.lower().endswith('.csv'):
+                        with z.open(m) as raw:
+                            fh = io.TextIOWrapper(io.BytesIO(raw.read()), encoding='utf-8', errors='ignore', newline='')
+                            n, bad = _import_stream(fh, symbol, tf, None, tz_offset_hours)
+                        total_rows += n; total_bad += bad
+                        if log:
+                            log(f'  {os.path.basename(f)} → {os.path.basename(m)}: {n} candles')
+        else:
+            with open(f, newline='', encoding='utf-8', errors='ignore') as fh:
+                n, bad = _import_stream(fh, symbol, tf, log if len(files) == 1 else None, tz_offset_hours)
+            total_rows += n; total_bad += bad
+            if log:
+                log(f'  {os.path.basename(f)}: {n} candles')
+    d = load(symbol, tf)
+    total = len(d['t']) if d else 0
     if log:
-        log(f'{symbol} {tf}: {total} candles stored ({bad} lines skipped)')
+        log(f'{symbol} {tf}: {total} candles stored ({total_rows} read from {len(files)} file(s), {total_bad} lines skipped)')
     return total
 
 

@@ -3,6 +3,8 @@ python manage.py history --show
 python manage.py history --backfill XAUUSD,EURUSD --tf 15m,1h,1d --years 10        (Deriv)
 python manage.py history --update                                                (new candles for every stored series)
 python manage.py history --import FILE.csv --symbol XAUUSD --tf 1m [--tz -5] [--resample 5m,15m,1h,4h,1d]
+python manage.py history --import FOLDER_OR_ZIPS --symbol XAUUSD --tf 1m --tz -5 --resample 5m,15m,30m,1h,4h,1d
+    (a folder of HistData downloads: every .zip / .csv inside, any year)
 python manage.py history --resample XAUUSD --from 1m --to 5m,15m,1h
 """
 from django.core.management.base import BaseCommand
@@ -19,7 +21,7 @@ class Command(BaseCommand):
         p.add_argument('--tf', default='15m,1h,1d')
         p.add_argument('--years', type=float, default=5)
         p.add_argument('--update', action='store_true')
-        p.add_argument('--import', dest='imp', help='CSV file')
+        p.add_argument('--import', dest='imp', help='CSV file, .zip, folder, or pattern like "data/*.zip"')
         p.add_argument('--symbol')
         p.add_argument('--tz', type=float, default=0, help="the CSV's time zone in hours (HistData: -5)")
         p.add_argument('--resample', help='after import: build these timeframes; or a symbol with --from/--to')
