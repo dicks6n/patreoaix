@@ -14,6 +14,62 @@
     .px-chip { font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: var(--px-panel-2); color: var(--px-dim); border: 1px solid var(--px-line); }
     .px-chip.on { background: var(--px-accent); color: var(--px-accent-ink); border-color: var(--px-accent); }
     /* USDT deposit */
+    /* ── Deposit: method picker ── */
+    .dp-wrap { display: flex; flex-direction: column; gap: 14px; }
+    .dp-hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 20px 22px; border-radius: 18px; border: 1px solid var(--px-line);
+               background: radial-gradient(520px 220px at 0% 0%, var(--px-accent-soft), transparent 70%), radial-gradient(420px 220px at 100% 100%, rgba(56,189,248,.10), transparent 70%), var(--px-panel); }
+    .dp-kicker { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--px-mute); }
+    .dp-bal { font: 800 34px/1.1 'JetBrains Mono', monospace; color: var(--px-text); margin-top: 4px; }
+    .dp-sub { font-size: 12.5px; color: var(--px-dim); margin-top: 6px; line-height: 1.55; }
+    .dp-bonus { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--px-accent-soft); border: 1px solid color-mix(in srgb, var(--px-accent) 45%, transparent); }
+    .dp-bonus i { font-size: 20px; color: var(--px-accent); } .dp-bonus b { display: block; font-size: 13.5px; color: var(--px-text); } .dp-bonus span { font-size: 11.5px; color: var(--px-dim); }
+    .dp-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .dp-m { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: var(--px-panel); border: 1.5px solid var(--px-line); text-align: left; cursor: pointer; transition: border-color .15s, transform .15s, background .15s; position: relative; }
+    .dp-m:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--px-accent) 50%, var(--px-line)); }
+    .dp-m.on { border-color: var(--px-accent); background: color-mix(in srgb, var(--px-accent) 8%, var(--px-panel)); box-shadow: 0 0 0 1px var(--px-accent) inset; }
+    .dp-ic { width: 44px; height: 44px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
+    .dp-mt { min-width: 0; } .dp-mt b { display: block; font-size: 14px; color: var(--px-text); } .dp-mt small { display: block; font-size: 11px; color: var(--px-mute); margin-top: 1px; }
+    .dp-tag { margin-left: auto; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; padding: 3px 7px; border-radius: 6px; background: var(--px-panel-2); color: var(--px-dim); border: 1px solid var(--px-line); white-space: nowrap; }
+    .dp-panel { display: none; padding: 20px 22px; border-radius: 18px; background: var(--px-panel); border: 1px solid var(--px-line); }
+    .dp-panel.on { display: block; animation: dpIn .25s ease; }
+    @keyframes dpIn { from { opacity: 0; transform: translateY(6px); } }
+    .dp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .dp-head h3 { font-size: 16px; font-weight: 800; color: var(--px-text); display: flex; align-items: center; gap: 9px; }
+    .dp-head h3 i { color: var(--px-accent); }
+    .dp-brands { display: flex; gap: 8px; font-size: 26px; color: var(--px-dim); }
+    .dp-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--px-mute); margin-bottom: 6px; }
+    .dp-amount { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 16px; border-radius: 14px; background: var(--px-panel-2); border: 1.5px solid var(--px-line); }
+    .dp-amount:focus-within { border-color: var(--px-accent); }
+    .dp-amount span { font: 800 24px 'JetBrains Mono', monospace; color: var(--px-mute); }
+    .dp-amount input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font: 800 28px 'JetBrains Mono', monospace; color: var(--px-text); }
+    .dp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .dp-chips button { height: 32px; padding: 0 13px; border-radius: 999px; font-size: 12.5px; font-weight: 700; background: var(--px-panel-2); color: var(--px-dim); border: 1px solid var(--px-line); }
+    .dp-chips button.on, .dp-chips button:hover { color: var(--px-text); border-color: var(--px-accent); }
+    .dp-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 16px 0; }
+    .dp-sum div { padding: 10px 12px; border-radius: 12px; background: var(--px-panel-2); border: 1px solid var(--px-line); }
+    .dp-sum span { display: block; font-size: 10.5px; color: var(--px-mute); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .dp-sum b { font: 800 16px 'JetBrains Mono', monospace; color: var(--px-text); }
+    .dp-up { color: var(--px-up) !important; }
+    .dp-go { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; border-radius: 14px; font-size: 15px; font-weight: 800; background: var(--px-accent); color: var(--px-accent-ink, #0b0e14); border: 0; cursor: pointer; transition: filter .15s; }
+    .dp-go:hover { filter: brightness(1.06); }
+    .dp-fine { display: block; font-size: 11.5px; color: var(--px-mute); line-height: 1.55; margin-top: 10px; }
+    .dp-soon { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: var(--px-panel-2); border: 1px dashed var(--px-line); }
+    .dp-soon i { font-size: 20px; color: #38bdf8; } .dp-soon b { display: block; color: var(--px-text); font-size: 13.5px; } .dp-soon span { font-size: 12px; color: var(--px-dim); }
+    .dp-crypto { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 22px; align-items: start; }
+    .dp-qr-col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    @media (max-width: 700px) { .dp-crypto { grid-template-columns: 1fr; } }
+    .dp-p2p { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .dp-p2p span { font-size: 12px; font-weight: 600; color: var(--px-dim); padding: 7px 11px; border-radius: 999px; background: var(--px-panel-2); border: 1px solid var(--px-line); }
+    .dp-p2p i { color: var(--px-accent); margin-right: 5px; }
+    @media (max-width: 560px) {
+        .dp-methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .dp-m { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px; }
+        .dp-tag { position: absolute; top: 10px; right: 10px; margin: 0; }
+        .dp-hero, .dp-panel { padding: 16px; }
+        .dp-bal { font-size: 28px; }
+    }
+    .dp-trust { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 11.5px; color: var(--px-mute); padding: 6px 0; }
+    .dp-trust i { color: var(--px-accent); margin-right: 5px; }
     .px-qr { width: 216px; padding: 12px; background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px var(--px-line), 0 10px 30px rgba(0,0,0,.25); position: relative; }
     .px-qr svg { display: block; width: 100%; height: auto; }
     .px-qr::after { content: ''; position: absolute; inset: -4px; border-radius: 20px; border: 2px solid var(--px-accent); opacity: 0; animation: pxQrPulse 2.8s ease-out infinite; pointer-events: none; }
@@ -260,88 +316,154 @@
     <!-- TAB 1: DEPOSIT -->
     <!-- ========================================== -->
     <div id="content-deposit" class="tab-content space-y-3">
-        <div class="funding-card p-5 sm:p-6">
-            <div class="mb-5 pb-4 border-b border-slate-800/60">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-circle-dollar-to-slot text-emerald-400 text-sm"></i>
-                    Deposit Funds
-                </h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Add funds to your Exchange account</p>
+        <div class="dp-wrap">
+            <!-- hero: balance + bonus -->
+            <section class="dp-hero">
+                <div>
+                    <span class="dp-kicker">Wallet balance</span>
+                    <div class="dp-bal">${{ exchange_balance|floatformat:2 }}</div>
+                    <p class="dp-sub">Deposits land in your wallet. Move them to trading, pay plans, or trade P2P.</p>
+                </div>
+                {% if bonus_on and not has_deposit %}
+                <div class="dp-bonus"><i class="fa-solid fa-gift"></i><div><b>+{{ bonus_pct }}% on your first deposit</b><span>Up to ${{ bonus_cap }} extra, any method below</span></div></div>
+                {% endif %}
+            </section>
+
+            <!-- method picker -->
+            <div class="dp-methods" role="tablist" aria-label="Deposit method">
+                <button type="button" class="dp-m on" data-m="card" role="tab">
+                    <span class="dp-ic" style="--c:#38bdf8"><i class="fa-solid fa-credit-card"></i></span>
+                    <span class="dp-mt"><b>Card</b><small>Visa · Mastercard</small></span>
+                    <span class="dp-tag">{% if card_deposits %}Instant{% else %}Soon{% endif %}</span>
+                </button>
+                <button type="button" class="dp-m" data-m="crypto" role="tab">
+                    <span class="dp-ic" style="--c:#26A17B"><i class="fa-brands fa-bitcoin"></i></span>
+                    <span class="dp-mt"><b>Crypto</b><small>USDT · TRC20</small></span>
+                    <span class="dp-tag">~5 min</span>
+                </button>
+                {% if mpesa_enabled %}
+                <button type="button" class="dp-m" data-m="mpesa" role="tab">
+                    <span class="dp-ic" style="--c:#22c55e"><i class="fa-solid fa-mobile-screen"></i></span>
+                    <span class="dp-mt"><b>M-Pesa</b><small>STK push</small></span>
+                    <span class="dp-tag">Instant</span>
+                </button>
+                {% endif %}
+                <button type="button" class="dp-m" data-m="p2p" role="tab">
+                    <span class="dp-ic" style="--c:#f5b301"><i class="fa-solid fa-people-arrows"></i></span>
+                    <span class="dp-mt"><b>P2P</b><small>M-Pesa, MoMo, bank</small></span>
+                    <span class="dp-tag">Escrow</span>
+                </button>
             </div>
 
-            {% if mpesa_enabled %}
-            <button type="button" onclick="openMpesaModal()" class="payment-method w-full text-left flex items-center justify-between gap-4 mb-4">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-mobile-screen text-emerald-400 text-xl"></i>
+            <!-- CARD -->
+            <section class="dp-panel on" data-p="card">
+                <div class="dp-head"><h3><i class="fa-solid fa-credit-card"></i> Pay by card</h3>
+                    <span class="dp-brands"><i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i><i class="fa-brands fa-cc-apple-pay"></i></span></div>
+                {% if card_deposits %}
+                <form method="POST" action="{% url 'paystack_deposit' %}" id="dpCardForm">
+                    {% csrf_token %}
+                    <label class="dp-label" for="cardAmt">Amount (USD)</label>
+                    <div class="dp-amount"><span>$</span><input type="number" name="amount" id="cardAmt" min="{{ card_min }}" max="{{ card_max }}" step="1" required value="50" inputmode="decimal"></div>
+                    <div class="dp-chips">
+                        <button type="button" data-a="10">$10</button><button type="button" data-a="25">$25</button><button type="button" data-a="50" class="on">$50</button>
+                        <button type="button" data-a="100">$100</button><button type="button" data-a="250">$250</button><button type="button" data-a="500">$500</button>
+                    </div>
+                    <div class="dp-sum">
+                        <div><span>You pay</span><b id="dpPay">{% if card_currency == 'USD' %}$50.00{% else %}{{ card_currency }} —{% endif %}</b></div>
+                        <div><span>Wallet receives</span><b id="dpGet">$50.00</b></div>
+                        {% if bonus_on and not has_deposit %}<div><span>First-deposit bonus</span><b id="dpBonus" class="dp-up">+$50.00</b></div>{% endif %}
+                    </div>
+                    <button type="submit" class="dp-go"><i class="fa-solid fa-lock"></i> <span id="dpGoTxt">Deposit $50 securely</span></button>
+                    <p class="dp-fine"><i class="fa-solid fa-shield-halved"></i> You enter your card on Paystack's secure page (PCI-DSS). PATREOAIX never sees your card number. Limits ${{ card_min|floatformat:0 }}–${{ card_max|floatformat:0 }} per deposit{% if card_currency != 'USD' %} · charged in {{ card_currency }} at {{ card_rate }} per $1{% endif %}.</p>
+                </form>
+                {% else %}
+                <div class="dp-soon"><i class="fa-solid fa-screwdriver-wrench"></i><div><b>Card deposits are being switched on</b><span>Use crypto or P2P meanwhile, both credit your wallet the same way.</span></div></div>
+                {% endif %}
+            </section>
+
+            <!-- CRYPTO -->
+            <section class="dp-panel" data-p="crypto">
+                <div class="dp-head"><h3><i class="fa-brands fa-bitcoin"></i> Deposit USDT</h3><span class="px-badge">TRC20 · TRON</span></div>
+                <div class="dp-crypto">
+                    <div class="dp-qr-col">
+                        <div class="px-qr">{% include 'partials/usdt_qr.html' %}</div>
+                        <span class="dp-fine" style="text-align:center">Scan with Binance or any TRON wallet</span>
                     </div>
                     <div class="min-w-0">
-                        <p class="text-sm font-bold text-white">M-Pesa</p>
-                        <p class="text-[10px] text-slate-400 mt-0.5">Instant · 10 - 1,900 USD</p>
-                    </div>
-                </div>
-                <i class="fa-solid fa-arrow-right text-[10px] text-emerald-400"></i>
-            </button>
-            {% endif %}
-
-            {% if card_deposits %}
-            <!-- Card deposit (Paystack checkout: store/paystack.py) -->
-            <form method="POST" action="{% url 'paystack_deposit' %}" class="px-card-dep mb-5">
-                {% csrf_token %}
-                <div class="flex items-center gap-3 mb-3">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3)"><i class="fa-solid fa-credit-card text-lg" style="color:#38bdf8"></i></div>
-                    <div class="min-w-0">
-                        <p class="text-sm font-bold text-white">Debit / credit card</p>
-                        <p class="text-[10px] text-slate-400 mt-0.5">Visa · Mastercard · instant · ${{ card_min|floatformat:0 }} – ${{ card_max|floatformat:0 }}</p>
-                    </div>
-                    <span class="ml-auto flex gap-1.5 text-xl text-slate-300"><i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i></span>
-                </div>
-                <div class="flex gap-2">
-                    <div class="relative flex-1">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-bold">$</span>
-                        <input type="number" name="amount" min="{{ card_min }}" max="{{ card_max }}" step="1" required placeholder="50" id="cardAmt"
-                               class="w-full h-11 pl-7 pr-3 rounded-xl bg-slate-900 border border-slate-800 text-white font-mono text-sm focus:outline-none">
-                    </div>
-                    <button type="submit" class="px-primary whitespace-nowrap" style="height:44px"><i class="fa-solid fa-lock"></i> Pay by card</button>
-                </div>
-                <p class="text-[10px] text-slate-500 mt-2" id="cardHint">{% if card_currency != 'USD' %}Charged in {{ card_currency }} at {{ card_rate }} {{ card_currency }} per $1. {% endif %}You pay on Paystack's secure page; your card number never reaches PATREOAIX.</p>
-            </form>
-            <script>(function(){var a=document.getElementById('cardAmt'),h=document.getElementById('cardHint');if(!a||'{{ card_currency }}'==='USD')return;var base=h.textContent;a.addEventListener('input',function(){var v=parseFloat(a.value);h.textContent=(v>0?'≈ '+Math.round(v*{{ card_rate|default:130 }}).toLocaleString()+' {{ card_currency }} · ':'')+base;});})();</script>
-            {% endif %}
-
-            <!-- USDT (TRC20) deposit -->
-            <div class="px-usdt grid grid-cols-1 md:grid-cols-[auto,1fr] gap-6 items-start">
-                <div class="flex flex-col items-center gap-3">
-                    <div class="px-qr">{% include 'partials/usdt_qr.html' %}</div>
-                    <span class="text-[10px] text-slate-500">Scan with Binance or any TRON wallet</span>
-                </div>
-                <div class="min-w-0 space-y-4">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-base font-bold text-white">Deposit USDT</span>
-                        <span class="px-badge">TRC20 · TRON</span>
-                        <span class="px-badge px-badge-dim">Binance wallet</span>
-                    </div>
-                    <div>
-                        <p class="text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-1.5">Deposit address</p>
+                        <label class="dp-label">Deposit address</label>
                         <div class="px-addr">
                             <code id="px-usdt-address">TTjvfn3jT5BYtV76jC8zgT6CUaWfukSRYA</code>
                             <button type="button" id="px-usdt-copy" class="px-copy" aria-label="Copy address"><i class="fa-solid fa-copy"></i><span>Copy</span></button>
                         </div>
+                        <ol class="px-steps" style="margin-top:14px">
+                            <li><b>1</b><span>Send <strong>USDT</strong> on the <strong>TRC20 (TRON)</strong> network to this address. Minimum $5.</span></li>
+                            <li><b>2</b><span>Copy the transaction hash (TxID) from your wallet.</span></li>
+                            <li><b>3</b><span>Confirm below: we check it on the blockchain and credit your wallet.</span></li>
+                        </ol>
+                        <div class="px-warn" style="margin-top:12px"><i class="fa-solid fa-triangle-exclamation"></i><span>Only USDT on TRC20. Other coins or networks sent here are lost.</span></div>
+                        <button type="button" onclick="openCryptoModal()" class="dp-go" style="margin-top:14px"><i class="fa-solid fa-check"></i> I've sent USDT, confirm deposit</button>
                     </div>
-                    <ol class="px-steps">
-                        <li><b>1</b><span>Send <strong>USDT</strong> on the <strong>TRC20 (TRON)</strong> network to the address above. Minimum $5.</span></li>
-                        <li><b>2</b><span>Copy the transaction hash (TxID) from your wallet once it's sent.</span></li>
-                        <li><b>3</b><span>Paste it below — we check it on the blockchain and credit your Exchange balance.</span></li>
-                    </ol>
-                    <div class="px-warn"><i class="fa-solid fa-triangle-exclamation"></i>
-                        <span>Only USDT on TRC20. Other coins, other networks or NFTs sent here are lost and can't be recovered.</span></div>
-                    <button type="button" onclick="openCryptoModal()" class="px-primary w-full sm:w-auto">
-                        <i class="fa-solid fa-check"></i> I've sent USDT — confirm deposit
-                    </button>
                 </div>
+            </section>
+
+            {% if mpesa_enabled %}
+            <!-- M-PESA -->
+            <section class="dp-panel" data-p="mpesa">
+                <div class="dp-head"><h3><i class="fa-solid fa-mobile-screen"></i> M-Pesa</h3></div>
+                <p class="dp-sub">You get a prompt on your phone: enter your M-Pesa PIN and the deposit lands instantly.</p>
+                <button type="button" onclick="openMpesaModal()" class="dp-go"><i class="fa-solid fa-mobile-screen"></i> Deposit with M-Pesa</button>
+            </section>
+            {% endif %}
+
+            <!-- P2P -->
+            <section class="dp-panel" data-p="p2p">
+                <div class="dp-head"><h3><i class="fa-solid fa-people-arrows"></i> Buy USDT on P2P</h3></div>
+                <p class="dp-sub">Pay a verified trader with M-Pesa, MoMo or bank transfer; the USDT is held in escrow and released to your wallet when they confirm your payment.</p>
+                <div class="dp-p2p">
+                    <span><i class="fa-solid fa-shield-halved"></i> Escrow protected</span><span><i class="fa-solid fa-bolt"></i> Usually 5–15 min</span><span><i class="fa-solid fa-coins"></i> Local currency</span>
+                </div>
+                <a href="{% url 'p2p' %}" class="dp-go"><i class="fa-solid fa-people-arrows"></i> Open P2P market</a>
+            </section>
+
+            <div class="dp-trust">
+                <span><i class="fa-solid fa-lock"></i> Encrypted payments</span>
+                <span><i class="fa-solid fa-bolt"></i> Card deposits credit instantly</span>
+                <span><i class="fa-solid fa-headset"></i> Help: {{ support_email|default:"patreoaix@gmail.com" }}</span>
             </div>
         </div>
     </div>
+
+    <script>
+    (function () {
+        const methods = document.querySelectorAll('.dp-m'), panels = document.querySelectorAll('.dp-panel');
+        function pick(m) {
+            methods.forEach(b => b.classList.toggle('on', b.dataset.m === m));
+            panels.forEach(p => p.classList.toggle('on', p.dataset.p === m));
+            try { localStorage.setItem('pxDepMethod', m); } catch (e) {}
+        }
+        methods.forEach(b => b.addEventListener('click', () => pick(b.dataset.m)));
+        let saved = null; try { saved = localStorage.getItem('pxDepMethod'); } catch (e) {}
+        const want = new URLSearchParams(location.search).get('method') || saved;
+        if (want && document.querySelector(`.dp-m[data-m="${want}"]`)) pick(want);
+
+        const amt = document.getElementById('cardAmt');
+        if (!amt) return;
+        const CUR = '{{ card_currency|default:"USD" }}', RATE = parseFloat('{{ card_rate|default:"130" }}') || 130;
+        const BONUS = {% if bonus_on and not has_deposit %}{ pct: parseFloat('{{ bonus_pct }}') || 0, cap: parseFloat('{{ bonus_cap }}') || 0 }{% else %}null{% endif %};
+        const money = v => '$' + v.toFixed(2);
+        function sync() {
+            const v = Math.max(0, parseFloat(amt.value) || 0);
+            document.getElementById('dpPay').textContent = CUR === 'USD' ? money(v) : `${CUR} ${Math.round(v * RATE).toLocaleString()}`;
+            document.getElementById('dpGet').textContent = money(v);
+            const b = document.getElementById('dpBonus');
+            if (b && BONUS) b.textContent = '+' + money(Math.min(v * BONUS.pct / 100, BONUS.cap));
+            document.getElementById('dpGoTxt').textContent = `Deposit $${v ? v.toLocaleString() : '0'} securely`;
+            document.querySelectorAll('.dp-chips button').forEach(c => c.classList.toggle('on', parseFloat(c.dataset.a) === v));
+        }
+        document.querySelectorAll('.dp-chips button').forEach(c => c.addEventListener('click', () => { amt.value = c.dataset.a; sync(); }));
+        amt.addEventListener('input', sync); sync();
+    })();
+    </script>
 
     <!-- ========================================== -->
     <!-- TAB 2: WITHDRAWAL -->
