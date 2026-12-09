@@ -405,6 +405,64 @@
     main .mobile-tab-btn.bg-slate-800 { background: var(--px-accent-soft) !important; border-color: var(--px-accent) !important; color: var(--px-accent) !important; }
 </style>
 
+<style>
+    /* ═══ Glass trade screen (dark mode) — look only, no behaviour change ═══ */
+    html:not(.light) main .trade-card {
+        background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.035)) !important;
+        -webkit-backdrop-filter: var(--px-gl-blur, blur(18px)); backdrop-filter: var(--px-gl-blur, blur(18px));
+        border: 1px solid rgba(255,255,255,.10) !important; border-radius: 20px !important;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 44px rgba(0,0,0,.30) !important;
+    }
+    html:not(.light) main .trade-card .bg-slate-950, html:not(.light) main .trade-card .bg-slate-950\/60,
+    html:not(.light) main .trade-card .bg-slate-900, html:not(.light) main .trade-card .bg-slate-900\/80 { background-color: rgba(255,255,255,.045) !important; }
+    html:not(.light) main .trade-card input, html:not(.light) main .trade-card select, html:not(.light) .tk-in, html:not(.light) .tk-step,
+    html:not(.light) .tk-seg, html:not(.light) .tk-chip, html:not(.light) .acct-m { background-color: rgba(255,255,255,.05) !important; border-color: rgba(255,255,255,.10) !important; }
+    html:not(.light) #chart-container-pane { background: rgba(0,0,0,.18) !important; }
+    .acct-m { border-radius: 14px; }
+
+    /* SELL on the left, BUY on the right (like MT5) */
+    #trade-bar #sell-btn { order: -1; }
+    #trade-bar .execution-btn { border-radius: 16px !important; }
+    #buy-btn { background: linear-gradient(180deg, #34d399, #16a34a) !important; box-shadow: 0 10px 24px rgba(22,163,74,.30) !important; }
+    #sell-btn { background: linear-gradient(180deg, #f87171, #dc2626) !important; box-shadow: 0 10px 24px rgba(220,38,38,.30) !important; }
+    #buy-btn:hover, #sell-btn:hover { filter: brightness(1.07); }
+
+    /* lot stepper inside the trade bar (phones / tablets) */
+    .tb-vol { display: none; }
+    @media (max-width: 1023px) {
+        .tb-vol { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 10px; }
+        .tb-vol .k { font-size: 12px; font-weight: 600; color: var(--px-dim); }
+        .tb-vol .k b { display: block; font-size: 10px; font-weight: 600; color: var(--px-mute); font-family: 'JetBrains Mono', monospace; }
+        .tb-vol .st { display: flex; align-items: center; gap: 8px; }
+        .tb-vol button { width: 36px; height: 36px; border-radius: 12px; font-size: 18px; font-weight: 600; line-height: 1; color: var(--px-text);
+                         background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+        html.light .tb-vol button { background: var(--px-panel-2); border-color: var(--px-line); }
+        .tb-vol button:active { transform: scale(.92); }
+        .tb-vol input { width: 74px; height: 36px; text-align: center; border-radius: 12px; font: 700 16px 'JetBrains Mono', monospace; color: var(--px-text);
+                        background: transparent; border: 1px solid transparent; outline: none; }
+        .tb-vol input:focus { border-color: var(--px-accent); }
+        /* a blur on the chart card would trap the fixed trade bar inside it, so that card stays un-blurred on phones */
+        html:not(.light) main #panel-chart.trade-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16,18,25,.88) !important; }
+        #trade-bar { padding: 12px !important; border-radius: 24px !important; }
+        html:not(.light) #trade-bar { background: rgba(18,20,28,.62) !important; border-color: rgba(255,255,255,.11) !important;
+                                      -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); }
+        #trade-bar .execution-btn { padding-top: 12px !important; padding-bottom: 12px !important; font-size: 14px !important; }
+        #panel-chart:not(.hidden) ~ #panel-ticket, #workspace-grid { padding-bottom: 140px; }
+
+        /* simpler top: the brand is already in the app header; the 3 key numbers first, margin details on tap */
+        .tr-brand { display: none !important; }
+        #acct-metrics .acct-m.more { display: none; }
+        #acct-metrics.open .acct-m.more { display: block; }
+        .acct-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; font-size: 11px; font-weight: 600; color: var(--px-mute); }
+
+        /* Watch / Chart / Ticket / Positions as a glass segmented switch */
+        .mob-tabs { border-radius: 18px !important; padding: 5px !important; }
+        .mobile-tab-btn { border-radius: 14px !important; font-size: 10.5px !important; border: 1px solid transparent; }
+        .mobile-tab-btn.bg-slate-800 { box-shadow: 0 0 18px rgba(245,179,1,.18); }
+    }
+    @media (min-width: 1024px) { .acct-more { display: none; } }
+</style>
+
 
 <style>
     /* ── pro trading additions ── */
@@ -490,7 +548,7 @@
     <div class="trade-card p-4 sm:p-5">
         <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <span class="text-base sm:text-lg font-extrabold tracking-wider text-amber-400 whitespace-nowrap">
+                <span class="tr-brand text-base sm:text-lg font-extrabold tracking-wider text-amber-400 whitespace-nowrap">
                     PATREO<span class="text-white">AIX</span>
                 </span>
                 <div id="ws-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-400 text-[10px] font-bold border border-emerald-700/60 flex items-center gap-1.5 shrink-0">
@@ -537,14 +595,15 @@
             <div class="acct-m"><span class="k">Equity</span>
                 <span id="header-equity" class="v text-emerald-400">${{ total_balance|floatformat:2|default:"0.00" }}</span></div>
             <div class="acct-m"><span class="k">Floating P/L</span><span id="hdr-float" class="v">$0.00</span></div>
-            <div class="acct-m"><span class="k">Margin</span><span id="hdr-margin" class="v">—</span></div>
-            <div class="acct-m"><span class="k">Free margin</span><span id="hdr-free" class="v">—</span></div>
-            <div class="acct-m"><span class="k">Margin level</span><span id="hdr-level" class="v">—</span></div>
+            <div class="acct-m more"><span class="k">Margin</span><span id="hdr-margin" class="v">—</span></div>
+            <div class="acct-m more"><span class="k">Free margin</span><span id="hdr-free" class="v">—</span></div>
+            <div class="acct-m more"><span class="k">Margin level</span><span id="hdr-level" class="v">—</span></div>
         </div>
+        <button type="button" class="acct-more" id="acct-more" aria-expanded="false" onclick="var m=document.getElementById('acct-metrics'),o=m.classList.toggle('open');this.setAttribute('aria-expanded',o);this.querySelector('span').textContent=o?'Less':'Margin details';this.querySelector('i').style.transform=o?'rotate(180deg)':''"><span>Margin details</span><i class="fa-solid fa-chevron-down text-[9px]" style="transition:transform .2s"></i></button>
     </div>
 
     <!-- ✅ MOBILE TAB NAVIGATION — 4 tabs now (Trade removed, Buy/Sell always visible under chart) -->
-    <div class="lg:hidden trade-card p-1.5">
+    <div class="lg:hidden trade-card mob-tabs p-1.5">
         <div class="grid grid-cols-4 gap-1">
             <button onclick="switchMobileTab('watchlist')" id="tab-btn-watchlist" class="mobile-tab-btn px-1 py-2.5 rounded-xl text-[9px] font-bold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
                 <i class="fa-solid fa-list text-sm"></i>
@@ -704,6 +763,14 @@
 
             <!-- ✅ ALWAYS-VISIBLE BUY/SELL BAR (desktop: under the chart · phones: floats above the bottom nav) -->
             <div id="trade-bar" class="shrink-0 border-t border-slate-800/60 bg-slate-950/60 p-3">
+                <div class="tb-vol">
+                    <span class="k">Volume (lots)<b id="tb-vol-sym"></b></span>
+                    <span class="st">
+                        <button type="button" onclick="stepVolume(-1)" aria-label="Fewer lots">&minus;</button>
+                        <input type="text" inputmode="decimal" id="tb-vol" value="0.01" aria-label="Volume in lots">
+                        <button type="button" onclick="stepVolume(1)" aria-label="More lots">+</button>
+                    </span>
+                </div>
                 <div class="grid grid-cols-2 gap-3">
                     <button id="buy-btn" onclick="placeOrder('BUY')"
                             class="execution-btn btn-touch bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold py-4 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-emerald-600/30 flex flex-col items-center justify-center gap-0.5">
@@ -4719,6 +4786,21 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 document.getElementById('order-volume').addEventListener('input', () => { setRiskSizing(false); updateOrderTicketPrices(); });
+// Trade-bar lot stepper mirrors the ticket's volume box (both ways)
+(function () {
+    const main = document.getElementById('order-volume'), mini = document.getElementById('tb-vol'), sym = document.getElementById('tb-vol-sym');
+    if (!main || !mini) return;
+    mini.addEventListener('input', () => {
+        const v = parseFloat(mini.value.replace(',', '.'));
+        if (v > 0) { main.value = v.toFixed(2); main.dispatchEvent(new Event('input')); }
+    });
+    mini.addEventListener('blur', () => { mini.value = main.value; });
+    setInterval(() => {
+        if (document.activeElement !== mini && mini.value !== main.value) mini.value = main.value;
+        const s = document.getElementById('order-symbol');
+        if (sym && s && sym.textContent !== s.value) sym.textContent = s.value;
+    }, 250);
+})();
 
 document.getElementById('order-symbol').addEventListener('change', function() {
     const symbol = this.value;
