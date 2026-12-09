@@ -447,7 +447,12 @@
         html:not(.light) #trade-bar { background: rgba(18,20,28,.62) !important; border-color: rgba(255,255,255,.11) !important;
                                       -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%); }
         #trade-bar .execution-btn { padding-top: 12px !important; padding-bottom: 12px !important; font-size: 14px !important; }
-        #panel-chart:not(.hidden) ~ #panel-ticket, #workspace-grid { padding-bottom: 140px; }
+        /* the trade bar sits right under the chart (never on top of it); chart + bar fit on one screen */
+        #trade-bar { position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; max-width: none !important; margin: 0 !important;
+                     border-radius: 0 0 20px 20px !important; border-width: 1px 0 0 0 !important; box-shadow: none !important; }
+        #panel-chart { height: auto !important; }
+        #panel-chart:not(.chart-full) #chart-container-pane { flex: none; height: max(300px, calc(100dvh - 430px)); }
+        #panel-chart:not(.hidden) ~ #panel-ticket, #workspace-grid { padding-bottom: 0 !important; }
 
         /* simpler top: the brand is already in the app header; the 3 key numbers first, margin details on tap */
         .tr-brand { display: none !important; }
@@ -4405,8 +4410,10 @@ function drawTradeLines() {
     tradeLines.forEach(t => { try { t.series.removePriceLine(t.line); } catch (e) {} });
     tradeLines = []; lwActiveLines = {};
     const sym = currentSelectedSymbol, d = getDecimals(sym), f = v => Number(v).toFixed(d), LS = LightweightCharts.LineStyle;
+    const narrow = window.innerWidth < 640;           // phones: short labels so the lines never cover the candles
     const add = o => {
-        const line = ser.createPriceLine({ price: o.price, color: o.color, lineWidth: o.width || 1, lineStyle: o.style ?? LS.Dashed, axisLabelVisible: true, title: o.title(o.price) });
+        const title = narrow && o.short ? o.short : o.title(o.price);
+        const line = ser.createPriceLine({ price: o.price, color: o.color, lineWidth: 1, lineStyle: o.style ?? LS.Dashed, axisLabelVisible: true, title });
         const t = Object.assign({ series: ser, line }, o);
         tradeLines.push(t);
         return t;
@@ -4414,10 +4421,10 @@ function drawTradeLines() {
     document.querySelectorAll('#positions-table-body tr.position-row').forEach(row => {
         if (row.dataset.symbol !== sym) return;
         const id = row.dataset.tradeId, side = row.dataset.type, vol = +row.dataset.volume, entry = +row.dataset.entry, tk = row.dataset.ticket || '#' + id;
-        const e = add({ kind: 'entry', price: entry, color: side === 'BUY' ? '#10b981' : '#ef4444', width: 2, style: LS.Solid, title: () => `${tk} ${side.toLowerCase()} ${vol.toFixed(2)}` });
+        const e = add({ kind: 'entry', price: entry, color: side === 'BUY' ? '#10b981' : '#ef4444', width: 1, style: LS.Solid, title: () => `${tk} ${side.toLowerCase()} ${vol.toFixed(2)}`, short: `${side} ${vol.toFixed(2)}` });
         lwActiveLines[id] = e.line;
         const lvl = (field, price, color) => add({
-            kind: field, price, color, width: 1, draggable: true,
+            kind: field, price, color, width: 1, draggable: true, short: field.toUpperCase(),
             title: p => `${field.toUpperCase()} ${tk} ${fmtMoney(rowMoneyAt(row, p))}`,
             hint: p => `${field.toUpperCase()} ${f(p)} · ${fmtMoney(rowMoneyAt(row, p))}`,
             onDrop: async p => { if (!(await modifyPosition(id, { [field]: p }))) drawTradeLines(); },
