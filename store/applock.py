@@ -8,9 +8,13 @@ tries in a row sign the session out.
 How "away" is measured
   * Server: every page navigation stamps session['pxl_seen']. A navigation that
     arrives more than `minutes` after the last stamp locks the session.
-  * Browser: base_dashboard.html watches taps / keys / scrolls, pings /lock/ping/
-    (at most once a minute) while the person is active, and opens /lock/ when the
-    tab sat idle too long or comes back from the background after too long.
+  * Any request (page or data call) arriving more than `minutes` after the last
+    stamp locks too, so a page an iPhone wakes up without reloading locks itself
+    on its first data call.
+  * Browser (partials/app_lock_js.html): watches taps / keys, pings /lock/ping/
+    (at most once a minute) while the person is active, notices the app being
+    suspended (a jump in the clock) and covers the page while it is in the
+    background, then opens /lock/ when it was away too long.
   While locked, pages redirect to /lock/ and API calls get HTTP 423.
 """
 import json
@@ -80,7 +84,9 @@ class AppLockMiddleware:
             seen = s.get('pxl_seen')
             if seen is None:
                 _stamp(request)                       # first request of this sign-in
-            elif nav and time.time() - seen > mins * 60:
+            elif time.time() - seen > mins * 60:
+                # away too long: lock on ANY request, not only page loads. A phone home-screen app (iPhone) wakes
+                # the old page up without reloading it; its first data call then gets 423 and shows the lock.
                 s['pxl_locked'] = True
             elif nav:
                 _stamp(request)
@@ -165,6 +171,9 @@ def ping(request):
     """The open page says the person is still here (called at most once a minute)."""
     if not request.user.is_authenticated:
         return JsonResponse({'ok': False}, status=401)
+    seen = request.session.get('pxl_seen')
+    if seen and time.time() - seen > lock_minutes(request.user) * 60:
+        request.session['pxl_locked'] = True              # the tap that woke the app up came after the lock time
     if request.session.get('pxl_locked'):
         return JsonResponse({'ok': False, 'locked': True})
     _stamp(request)

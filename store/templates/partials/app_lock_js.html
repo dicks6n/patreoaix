@@ -1,32 +1,59 @@
-{% if user.is_authenticated %}<script>
-/* Screen lock: after {{ request.px_lock_minutes|default:5 }} min with no taps / keys the site asks for the PIN, Face ID or password (store/applock.py). */
+{% if user.is_authenticated %}<div id="px-cover" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:2147483646;background:#07080c;align-items:center;justify-content:center">
+  <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#f5c542,#e0a91b);display:grid;place-items:center"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1a1405" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+</div>
+<script>
+/* Screen lock: after {{ request.px_lock_minutes|default:5 }} min away the site asks for the PIN, Face ID or password (store/applock.py).
+   iPhone home-screen apps are frozen in the background and woken up without a reload, often without a
+   'visible' event, so a 1-second clock also catches the wake-up (a jump in time) and locks at once. */
 (function () {
     const MS = {{ request.px_lock_minutes|default:5 }} * 60000, KEY = 'px_act';
+    const LOCK = '{% url "app_lock" %}', PING = '{% url "app_lock_ping" %}';
+    const cover = document.getElementById('px-cover');
     const get = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
     const set = t => { try { localStorage.setItem(KEY, String(t)); } catch (e) {} };
-    let lastPing = Date.now(), here = Date.now();
+    let here = Date.now(), lastPing = Date.now(), tick = Date.now(), locking = false;
     set(Math.max(get(), here));
-    function lock() { location.href = '{% url "app_lock" %}?next=' + encodeURIComponent(location.pathname + location.search + location.hash); }
-    function act() {
+    const away = () => Date.now() - Math.max(get(), here) > MS;
+    function lock() {
+        if (locking) return; locking = true;
+        cover.style.display = 'flex';
+        location.replace(LOCK + '?next=' + encodeURIComponent(location.pathname + location.search + location.hash));
+    }
+    function ping(force) {
         const now = Date.now();
-        if (now - Math.max(get(), here) > MS) { lock(); return; }      // came back too late: lock before anything else
-        here = now; set(now);
-        if (now - lastPing > 60000) {
-            lastPing = now;
-            fetch('{% url "app_lock_ping" %}', { method: 'POST', credentials: 'same-origin',
-                headers: { 'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '', 'X-Requested-With': 'XMLHttpRequest' } })
-                .then(r => r.json()).then(d => { if (d && d.locked) lock(); }).catch(() => {});
-        }
+        if (!force && now - lastPing < 60000) return;
+        lastPing = now;
+        fetch(PING, { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+            headers: { 'X-CSRFToken': (document.cookie.match(/csrftoken=([^;]+)/) || [])[1] || '', 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => r.json()).then(d => { if (d && d.locked) lock(); else cover.style.display = 'none'; }).catch(() => { cover.style.display = 'none'; });
+    }
+    function check(woke) {
+        if (away()) { lock(); return; }
+        if (woke) ping(true);        // ask the server too: it holds the time of the last activity on every device
+        else cover.style.display = 'none';
+    }
+    function act() {
+        if (away()) { lock(); return; }               // came back too late: lock before anything else
+        here = Date.now(); set(here); ping(false);
     }
     ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(e => addEventListener(e, act, { passive: true, capture: true }));
-    let lastScroll = 0;
-    addEventListener('scroll', () => { const n = Date.now(); if (n - lastScroll > 5000) { lastScroll = n; act(); } }, { passive: true });
-    function check() { if (Date.now() - Math.max(get(), here) > MS) lock(); }
-    setInterval(check, 15000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
-    addEventListener('pageshow', check);
+    setInterval(() => {
+        const now = Date.now(), gap = now - tick; tick = now;
+        if (gap > 4000) check(true);                   // the phone froze this page and just woke it up
+        else if (away()) lock();
+        else if (cover.style.display !== 'none' && document.visibilityState === 'visible' && gap < 4000 && !locking && Date.now() - lastPing > 3000) cover.style.display = 'none';
+    }, 1000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') cover.style.display = 'flex';    // app switcher shows no balances
+        else check(true);
+    });
+    addEventListener('pagehide', () => { cover.style.display = 'flex'; });
+    addEventListener('pageshow', e => check(!!e.persisted));
+    addEventListener('focus', () => check(false));
     /* any API call answered "locked" (HTTP 423) sends the page to the lock screen */
     const f = window.fetch;
     window.fetch = function () { return f.apply(this, arguments).then(r => { if (r.status === 423) lock(); return r; }); };
+    const xo = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function () { this.addEventListener('load', () => { if (this.status === 423) lock(); }); return xo.apply(this, arguments); };
 })();
 </script>{% endif %}
