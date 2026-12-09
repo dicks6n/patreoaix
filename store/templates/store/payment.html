@@ -284,6 +284,31 @@
             </button>
             {% endif %}
 
+            {% if card_deposits %}
+            <!-- Card deposit (Paystack checkout: store/paystack.py) -->
+            <form method="POST" action="{% url 'paystack_deposit' %}" class="px-card-dep mb-5">
+                {% csrf_token %}
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0" style="background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3)"><i class="fa-solid fa-credit-card text-lg" style="color:#38bdf8"></i></div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-white">Debit / credit card</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Visa · Mastercard · instant · ${{ card_min|floatformat:0 }} – ${{ card_max|floatformat:0 }}</p>
+                    </div>
+                    <span class="ml-auto flex gap-1.5 text-xl text-slate-300"><i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i></span>
+                </div>
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-bold">$</span>
+                        <input type="number" name="amount" min="{{ card_min }}" max="{{ card_max }}" step="1" required placeholder="50" id="cardAmt"
+                               class="w-full h-11 pl-7 pr-3 rounded-xl bg-slate-900 border border-slate-800 text-white font-mono text-sm focus:outline-none">
+                    </div>
+                    <button type="submit" class="px-primary whitespace-nowrap" style="height:44px"><i class="fa-solid fa-lock"></i> Pay by card</button>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-2" id="cardHint">{% if card_currency != 'USD' %}Charged in {{ card_currency }} at {{ card_rate }} {{ card_currency }} per $1. {% endif %}You pay on Paystack's secure page; your card number never reaches PATREOAIX.</p>
+            </form>
+            <script>(function(){var a=document.getElementById('cardAmt'),h=document.getElementById('cardHint');if(!a||'{{ card_currency }}'==='USD')return;var base=h.textContent;a.addEventListener('input',function(){var v=parseFloat(a.value);h.textContent=(v>0?'≈ '+Math.round(v*{{ card_rate|default:130 }}).toLocaleString()+' {{ card_currency }} · ':'')+base;});})();</script>
+            {% endif %}
+
             <!-- USDT (TRC20) deposit -->
             <div class="px-usdt grid grid-cols-1 md:grid-cols-[auto,1fr] gap-6 items-start">
                 <div class="flex flex-col items-center gap-3">

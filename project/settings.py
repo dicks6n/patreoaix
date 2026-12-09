@@ -133,6 +133,15 @@ SMS_RATE_LIMIT_PER_HOUR = 10
 NOWPAYMENTS_API_KEY = os.getenv('NOWPAYMENTS_API_KEY', '')
 NOWPAYMENTS_IPN_SECRET = os.getenv('NOWPAYMENTS_IPN_SECRET', '')
 NOWPAYMENTS_SANDBOX = os.getenv('NOWPAYMENTS_SANDBOX', 'False') == 'True'   # live by default; True only for testing
+# Card payments (store/paystack.py): keys from dashboard.paystack.com → Settings → API Keys & Webhooks
+PAYSTACK_SECRET_KEY = os.getenv('PAYSTACK_SECRET_KEY', '')
+PAYSTACK_PUBLIC_KEY = os.getenv('PAYSTACK_PUBLIC_KEY', '')
+PAYSTACK_CURRENCY = os.getenv('PAYSTACK_CURRENCY', 'KES')
+PAYSTACK_USD_RATE = os.getenv('PAYSTACK_USD_RATE', '130')
+PAYSTACK_DEPOSITS = os.getenv('PAYSTACK_DEPOSITS', 'True')
+PAYSTACK_MIN_DEPOSIT = os.getenv('PAYSTACK_MIN_DEPOSIT', '10')
+PAYSTACK_MAX_DEPOSIT = os.getenv('PAYSTACK_MAX_DEPOSIT', '2000')
+PAYSTACK_CHANNELS = os.getenv('PAYSTACK_CHANNELS', 'card')
 
 # =============================================
 # SECURITY & DEPLOYMENT

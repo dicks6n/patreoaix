@@ -14,7 +14,7 @@ from django.views.decorators.cache import cache_control
 
 STATIC = Path(__file__).resolve().parent / 'static' / 'store'
 PRIVATE = ['/admin/', '/api/', '/cron/', '/accounts/', '/wallet/', '/p2p/', '/terminal/', '/dashboard/', '/profile/',
-           '/notifications/', '/subscription/', '/account-operations/', '/kyc/', '/rewards/', '/welcome/', '/support/']
+           '/notifications/', '/subscription/', '/account-operations/', '/kyc/', '/rewards/', '/welcome/', '/support/', '/payments/']
 
 
 def site():

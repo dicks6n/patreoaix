@@ -1012,6 +1012,16 @@ def subscription_billing(request):
                 messages.error(request, f"M-Pesa error: {str(e)}")
 
         # ============================================================
+        # CARD PATH (Paystack checkout; activated on verification: store/paystack.py)
+        # ============================================================
+        elif payment_method.lower() == 'card':
+            from . import paystack
+            try:
+                return redirect(paystack.start(request, 'subscription', amount_usd, tier))
+            except paystack.PaystackError as e:
+                messages.error(request, str(e))
+
+        # ============================================================
         # ACCOUNT BALANCE PATH
         # ============================================================
         elif payment_method.lower() == 'balance':
@@ -1078,6 +1088,7 @@ def subscription_billing(request):
         'subscription_expires_at': user_profile.subscription_expires_at,
         'days_remaining': user_profile.days_remaining(),
         'mpesa_enabled': getattr(settings, 'MPESA_DEPOSITS_ENABLED', False),
+        'card_enabled': __import__('store.paystack', fromlist=['configured']).configured(),
         'has_deposit': Transaction.objects.filter(user=request.user, transaction_type='DEPOSIT', status='completed').exists(),
     }
     return render(request, 'store/subscription-billing.html', context)
@@ -5122,7 +5133,11 @@ def funding_deposit(request):
         transaction_type__iexact='Deposit'
     ).order_by('-created_at')[:20]
 
+    from . import paystack
+    card_min, card_max = paystack.limits()
     context = {
+        'card_deposits': paystack.deposits_on(), 'card_min': card_min, 'card_max': card_max,
+        'card_currency': paystack.currency(), 'card_rate': paystack._cfg('PAYSTACK_USD_RATE', '130'),
         'transactions': user_transactions,
         'balance': total_balance,
         'exchange_balance': exchange_acc.balance,
@@ -5198,6 +5213,69 @@ def create_nowpayments_payment(request):
             messages.error(request, "Error connecting to payment gateway.")
             
     return redirect('funding_deposit')
+
+@login_required
+@require_POST
+def paystack_deposit(request):
+    """Wallet deposit by card: send the client to Paystack's checkout."""
+    from . import paystack
+    try:
+        amount = Decimal(request.POST.get('amount') or '0')
+        return redirect(paystack.start(request, 'deposit', amount))
+    except (InvalidOperation, ValueError):
+        messages.error(request, 'Enter the amount in USD.')
+    except paystack.PaystackError as e:
+        messages.error(request, str(e))
+    return redirect('funding_deposit')
+
+
+@login_required
+def paystack_callback(request):
+    """The client is back from Paystack: verify the payment and show the result."""
+    from . import paystack
+    ref = request.GET.get('reference') or request.GET.get('trxref') or ''
+    try:
+        pr, status = paystack.verify(ref)
+    except Exception as e:
+        logger.warning(f'Paystack verify {ref}: {e}')
+        messages.warning(request, 'We could not confirm the card payment yet. If you were charged it will appear in a few minutes.')
+        return redirect('funding_deposit')
+    if pr is None or pr.user_id != request.user.id:
+        messages.error(request, 'Payment not found.')
+        return redirect('funding_deposit')
+    is_sub = pr.transaction_type.startswith('SUB_')
+    if status in ('success', 'already'):
+        messages.success(request, f"Card payment of ${pr.amount:.2f} received. "
+                         + (f"Your {pr.transaction_type.split('_', 1)[1].upper()} plan is active." if is_sub else 'It is in your wallet now.'))
+    elif status in ('failed', 'abandoned', 'reversed'):
+        messages.error(request, 'The card payment did not go through. Nothing was charged; you can try again.')
+    elif status == 'mismatch':
+        messages.error(request, 'The payment amount did not match. Support has been told; contact us if you were charged.')
+    else:
+        messages.info(request, 'Your card payment is still being processed. It will be applied automatically when it completes.')
+    return redirect('subscription_billing' if is_sub else 'funding_deposit')
+
+
+@csrf_exempt
+@require_POST
+def paystack_webhook(request):
+    """Paystack server-to-server notice (signed). Applies a successful charge even if the client never came back."""
+    from . import paystack
+    if not paystack.valid_signature(request.body, request.headers.get('x-paystack-signature', '')):
+        return JsonResponse({'error': 'bad signature'}, status=400)
+    try:
+        payload = json.loads(request.body.decode('utf-8'))
+    except ValueError:
+        return JsonResponse({'error': 'bad json'}, status=400)
+    if payload.get('event') == 'charge.success':
+        ref = (payload.get('data') or {}).get('reference') or ''
+        try:
+            paystack.verify(ref)                         # trust Paystack's API, not the notice body
+        except Exception as e:
+            logger.warning(f'Paystack webhook verify {ref}: {e}')
+            return JsonResponse({'error': 'verify failed'}, status=500)   # Paystack retries later
+    return JsonResponse({'status': 'ok'})
+
 
 @csrf_exempt
 @require_POST
