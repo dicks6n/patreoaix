@@ -260,7 +260,7 @@ class SecurityHeadersMiddleware:
 
 # ── staff-only file viewer (ID documents / selfies) ──────────────────────────
 
-KYC_FIELDS = {'document_file', 'document_image', 'selfie_image'}
+KYC_FIELDS = {'document_file', 'document_image', 'selfie_image', 'selfie_left', 'selfie_right'}
 
 
 def kyc_file(request, model, pk, field):

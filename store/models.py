@@ -453,6 +453,10 @@ class KYCProfile(models.Model):
     document_file = models.FileField(upload_to='kyc_documents/', storage=private_storage, blank=True, null=True)
     document_image = models.ImageField(upload_to='kyc_documents/', storage=private_storage, blank=True, null=True)
     selfie_image = models.ImageField(upload_to='kyc_selfies/', storage=private_storage, blank=True, null=True)
+    # live face check: the photos taken while the head was turned, and what the check measured (store/kyc_live.py)
+    selfie_left = models.ImageField(upload_to='kyc_selfies/', storage=private_storage, blank=True, null=True)
+    selfie_right = models.ImageField(upload_to='kyc_selfies/', storage=private_storage, blank=True, null=True)
+    liveness = models.JSONField(default=dict, blank=True)
     submitted_at = models.DateTimeField(auto_now_add=True)
     # automatic verification (store/kyc_auto.py) and the reviewer's note
     provider = models.CharField(max_length=20, blank=True, default='')          # '' = manual upload, 'didit'

@@ -205,6 +205,39 @@
         text-align: center;
         z-index: 10;
     }
+    /* live face check */
+    .lv-zone { position:relative; border-radius:18px; overflow:hidden; background:rgba(2,6,23,.8); border:1px solid rgba(245,158,11,.25); min-height:360px; }
+    .lv-start { text-align:center; padding:28px 18px; }
+    .lv-ico { width:64px; height:64px; margin:0 auto 12px; border-radius:50%; display:grid; place-items:center; color:#f5c542; font-size:24px; background:rgba(245,197,66,.1); border:1px solid rgba(245,197,66,.3); }
+    .lv-tips { list-style:none; padding:0; margin:10px auto 16px; max-width:300px; text-align:left; font-size:12px; color:#94a3b8; }
+    .lv-tips li { padding:4px 0 4px 22px; position:relative; } .lv-tips li::before { content:"✓"; position:absolute; left:2px; color:#f5c542; font-weight:800; }
+    .lv-btn { display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border-radius:14px; border:0; cursor:pointer; font-weight:800; font-size:13px; color:#1a1405; background:linear-gradient(135deg,#f5c542,#e0a91b); box-shadow:0 10px 26px rgba(245,197,66,.25); }
+    .lv-btn.ghost { background:rgba(255,255,255,.07); color:#e2e8f0; box-shadow:none; border:1px solid rgba(255,255,255,.12); }
+    .lv-btn:disabled { opacity:.6; cursor:wait; }
+    .lv-cam { position:relative; width:100%; aspect-ratio:3/4; max-height:560px; background:#000; }
+    .lv-cam video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+    .lv-oval { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    #lv-ring { transition:stroke-dasharray .15s linear, stroke .2s; }
+    .lv-top { position:absolute; top:10px; left:0; right:0; display:flex; justify-content:center; }
+    .lv-chips { display:flex; gap:6px; padding:6px 8px; border-radius:999px; background:rgba(0,0,0,.45); backdrop-filter:blur(8px); }
+    .lv-chips span { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:11px; color:#94a3b8; border:1.5px solid rgba(148,163,184,.4); }
+    .lv-chips span.on { color:#f5c542; border-color:#f5c542; background:rgba(245,197,66,.15); }
+    .lv-chips span.ok { color:#0b1a12; border-color:#22d39a; background:#22d39a; }
+    .lv-bottom { position:absolute; left:0; right:0; bottom:0; padding:28px 16px 16px; text-align:center; background:linear-gradient(to top, rgba(0,0,0,.72) 40%, transparent); }
+    .lv-prompt { margin:0; font-size:19px; font-weight:800; color:#fff; letter-spacing:-.01em; }
+    .lv-sub { margin:4px 0 0; font-size:12.5px; color:#f5c542; min-height:18px; }
+    .lv-arrow { position:absolute; top:50%; width:54px; height:54px; margin-top:-27px; border-radius:50%; display:grid; place-items:center; font-size:26px; color:#1a1405; background:#f5c542; animation:lvnudge 1s ease-in-out infinite; }
+    .lv-arrow.l { left:12px; } .lv-arrow.r { right:12px; } .lv-arrow[hidden] { display:none; }
+    @keyframes lvnudge { 50% { transform:translateX(var(--d,0)); } } .lv-arrow.l { --d:-8px; } .lv-arrow.r { --d:8px; }
+    .lv-result { padding:22px 18px; text-align:center; }
+    .lv-shots { display:flex; justify-content:center; gap:8px; margin-bottom:14px; }
+    .lv-shots img { width:30%; max-width:110px; aspect-ratio:3/4; object-fit:cover; border-radius:12px; border:1px solid rgba(255,255,255,.12); }
+    .kc-list { list-style:none; margin:0; padding:0; text-align:left; max-width:380px; margin-inline:auto; }
+    .kc-list li { display:flex; align-items:flex-start; gap:10px; padding:8px 2px; font-size:12.5px; color:#cbd5e1; border-bottom:1px solid rgba(255,255,255,.06); opacity:0; transform:translateY(4px); transition:.3s; }
+    .kc-list li.show { opacity:1; transform:none; }
+    .kc-list li i { width:18px; text-align:center; margin-top:2px; }
+    .kc-list li.run i { color:#f5c542; } .kc-list li.ok i { color:#22d39a; } .kc-list li.warn i { color:#f5c542; } .kc-list li.bad i { color:#ff5d6c; }
+    .kc-list li small { display:block; color:#64748b; font-size:11px; }
 </style>
 
 <div class="max-w-3xl mx-auto space-y-5 pb-4">
@@ -393,76 +426,72 @@
                     <p class="text-[10px] text-slate-500 mt-1">Click to replace</p>
                 </div>
             </div>
+            <ul id="doc-checks" class="kc-list hidden" style="margin-top:12px"></ul>
         </div>
 
-        <!-- STEP 4: Live Selfie Verification -->
+        <!-- STEP 4: Live face check (real face tracking: store/kyc_live.py) -->
         <div class="kyc-card p-5">
             <div class="flex items-center gap-3 mb-4">
                 <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
                     <i class="fa-solid fa-camera text-xs"></i>
                 </div>
                 <div class="flex-1">
-                    <h3 class="text-sm font-bold text-white">Live Face Verification</h3>
-                    <p class="text-[10px] text-slate-500 mt-0.5">You will be asked to look straight, then turn left, then right.</p>
+                    <h3 class="text-sm font-bold text-white">Live Face Check</h3>
+                    <p class="text-[10px] text-slate-500 mt-0.5">About 30 seconds. We watch your face move: turn left, turn right, blink and smile, in a random order.</p>
                 </div>
-                <span class="text-[9px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold shadow-[0_0_10px_rgba(16,185,129,0.2)]">REQUIRED</span>
+                <span class="text-[9px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold">REQUIRED</span>
             </div>
 
-            <div id="selfie-zone" class="relative bg-slate-950/80 border-2 border-dashed border-amber-800/40 rounded-xl overflow-hidden flex flex-col items-center justify-center min-h-[320px] transition-all">
-                
-                <!-- Placeholder / Start Button -->
-                <div id="selfie-placeholder" class="text-center p-6 w-full">
-                    <div class="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-3 text-amber-400">
-                        <i class="fa-solid fa-user-shield text-2xl"></i>
-                    </div>
-                    <p class="text-sm font-bold text-white mb-1">Ready to verify?</p>
-                    <p class="text-[11px] text-slate-400 mb-4 max-w-xs mx-auto">Ensure good lighting and remove hats or glasses. Please follow the on-screen prompts.</p>
-                    <button type="button" id="start-camera-btn" class="px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow-lg shadow-amber-600/20 cursor-pointer flex items-center justify-center gap-2 mx-auto">
-                        <i class="fa-solid fa-video"></i> Start Camera
-                    </button>
+            <div id="selfie-zone" class="lv-zone">
+                <div id="selfie-placeholder" class="lv-start">
+                    <div class="lv-ico"><i class="fa-solid fa-user-shield"></i></div>
+                    <p class="text-sm font-bold text-white mb-1">Ready for the live check?</p>
+                    <ul class="lv-tips">
+                        <li>Good light on your face, no window behind you</li>
+                        <li>Take off hats, masks and sunglasses</li>
+                        <li>Hold the phone at eye level, arm's length away</li>
+                    </ul>
+                    <button type="button" id="start-camera-btn" class="lv-btn"><i class="fa-solid fa-video"></i> <span>Start live check</span></button>
+                    <p id="lv-load" class="text-[11px] text-slate-500 mt-3"></p>
                 </div>
 
-                <!-- Camera Stream -->
-                <div id="camera-container" class="hidden w-full">
-                    <div class="relative w-full bg-black">
-                        <video id="camera-feed" autoplay playsinline class="mirror-mode w-full h-[320px] object-cover"></video>
-                        
-                        <!-- Guide Overlay -->
-                        <div class="camera-overlay">
-                            <div class="liveness-progress">
-                                <div class="liveness-step active" id="step-straight">1</div>
-                                <div class="liveness-step" id="step-left">2</div>
-                                <div class="liveness-step" id="step-right">3</div>
-                            </div>
-                            
-                            <div class="face-guide"></div>
-                            
-                            <div class="camera-instructions">
-                                <p class="text-sm font-bold text-white" id="prompt-text">Center your face in the oval</p>
-                                <p class="text-xs text-amber-400 font-mono mt-1" id="prompt-subtext">Waiting for camera...</p>
-                            </div>
-                        </div>
+                <div id="camera-container" class="hidden lv-cam">
+                    <video id="camera-feed" autoplay playsinline muted></video>
+                    <svg class="lv-oval" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs><mask id="lvm"><rect width="300" height="400" fill="#fff"/><ellipse cx="150" cy="185" rx="98" ry="132" fill="#000"/></mask></defs>
+                        <rect width="300" height="400" fill="rgba(0,0,0,.55)" mask="url(#lvm)"/>
+                        <ellipse id="lv-ring-bg" cx="150" cy="185" rx="98" ry="132" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="4"/>
+                        <ellipse id="lv-ring" cx="150" cy="185" rx="98" ry="132" fill="none" stroke="#f5c542" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 150 185)"/>
+                    </svg>
+                    <div class="lv-top"><div id="lv-chips" class="lv-chips"></div></div>
+                    <div class="lv-arrow" id="lv-arrow" hidden></div>
+                    <div class="lv-bottom">
+                        <p class="lv-prompt" id="prompt-text">Starting camera…</p>
+                        <p class="lv-sub" id="prompt-subtext">Loading the face check</p>
                     </div>
                 </div>
 
-                <!-- Captured Success -->
-                <div id="selfie-success" class="hidden text-center p-6 w-full absolute inset-0 bg-slate-900 flex flex-col items-center justify-center">
-                    <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-3 text-emerald-400">
-                        <i class="fa-solid fa-circle-check text-2xl"></i>
-                    </div>
-                    <p class="text-sm font-bold text-emerald-400 mb-1">Face Verified</p>
-                    <p class="text-[11px] text-slate-400 mb-4">Your selfie has been securely captured.</p>
-                    <button type="button" id="retake-btn" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
-                        Retake
-                    </button>
+                <div id="lv-analyse" class="hidden lv-result">
+                    <p class="text-sm font-bold text-white mb-3" id="lv-analyse-title">Checking your live photos…</p>
+                    <ul id="lv-checks" class="kc-list"></ul>
                 </div>
-                
-                <!-- Hidden file input to hold the captured image -->
-                <input type="file" name="selfie_image" id="selfie_image" accept="image/jpeg" class="hidden" required>
+
+                <div id="selfie-success" class="hidden lv-result">
+                    <div class="lv-shots" id="lv-shots"></div>
+                    <p class="text-sm font-bold text-emerald-400 mb-1"><i class="fa-solid fa-circle-check"></i> Live check passed</p>
+                    <p class="text-[11px] text-slate-400 mb-4">Your face moved as asked. Our team compares these photos with your ID.</p>
+                    <button type="button" id="retake-btn" class="lv-btn ghost">Do it again</button>
+                </div>
+
+                <input type="file" name="selfie_image" id="selfie_image" accept="image/jpeg" class="hidden">
+                <input type="file" name="selfie_left" id="selfie_left" accept="image/jpeg" class="hidden">
+                <input type="file" name="selfie_right" id="selfie_right" accept="image/jpeg" class="hidden">
+                <input type="hidden" name="liveness" id="liveness">
+                <input type="hidden" name="ua" id="lv-ua">
             </div>
             <p class="text-[10px] text-slate-500 mt-2 flex items-center gap-1.5">
                 <i class="fa-solid fa-lock text-emerald-400"></i>
-                Video feed is processed locally in your browser and is not transmitted.
+                The face tracking runs on your phone. Only the three check photos are sent, over an encrypted connection.
             </p>
         </div>
 
@@ -551,6 +580,7 @@
     setupFileUpload('document_file', 'doc-upload-zone', 'doc-upload-placeholder', 'doc-upload-preview', 'doc-filename');
     
     document.getElementById('kyc-form')?.addEventListener('submit', function(e) {
+        if (e.defaultPrevented) return;
         const btn = document.getElementById('submit-btn');
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i><span>Uploading...</span>';
@@ -566,164 +596,293 @@
         }, 400);
     });
 
-    // ==========================================
-    // LIVE FACE VERIFICATION (LIVENESS CHECK)
-    // ==========================================
-    let videoStream = null;
-    let captureCanvas = document.createElement('canvas');
-    
-    const startBtn = document.getElementById('start-camera-btn');
-    const videoElement = document.getElementById('camera-feed');
-    const placeholder = document.getElementById('selfie-placeholder');
-    const cameraContainer = document.getElementById('camera-container');
-    const successContainer = document.getElementById('selfie-success');
-    const promptText = document.getElementById('prompt-text');
-    const promptSubtext = document.getElementById('prompt-subtext');
-    const retakeBtn = document.getElementById('retake-btn');
-    const hiddenInput = document.getElementById('selfie_image');
-    
-    const stepStraight = document.getElementById('step-straight');
-    const stepLeft = document.getElementById('step-left');
-    const stepRight = document.getElementById('step-right');
+    // the live face check and the ID photo checks are in the module script below
+</script>
 
-    async function startCamera() {
-        try {
-            videoStream = await navigator.mediaDevices.getUserMedia({ 
-                video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } 
-            });
-            videoElement.srcObject = videoStream;
-            
-            placeholder.classList.add('hidden');
-            successContainer.classList.add('hidden');
-            cameraContainer.classList.remove('hidden');
-            
-            // Reset steps
-            stepStraight.className = 'liveness-step active';
-            stepLeft.className = 'liveness-step';
-            stepRight.className = 'liveness-step';
-            
-            // Start the liveness sequence
-            runLivenessSequence();
-            
-        } catch (err) {
-            alert("Camera access denied or unavailable. Please allow camera permissions to verify your identity.");
-            console.error(err);
+<script type="module">
+/* PATREOAIX live face check + ID photo checks.
+   MediaPipe Face Landmarker tracks 478 points on the face on the phone itself; a step only passes when the
+   face really does it (and holds it). The server re-checks the log and the photos (store/kyc_live.py). */
+import { FaceLandmarker, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
+const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const form = $('kyc-form'), video = $('camera-feed');
+let fileset = null, videoLM = null, imageLM = null, stream = null, running = false, docOK = null, liveOK = false, log = null;
+
+async function landmarker(mode) {
+    fileset = fileset || await FilesetResolver.forVisionTasks(WASM);
+    const opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: mode, numFaces: 2, outputFaceBlendshapes: true };
+    try { return await FaceLandmarker.createFromOptions(fileset, opts); }
+    catch (e) { opts.baseOptions.delegate = 'CPU'; return await FaceLandmarker.createFromOptions(fileset, opts); }
+}
+
+// ── picture maths ──────────────────────────────────────────────────────────
+function grayOf(src, sw, sh, maxSide) {
+    const k = Math.min(1, maxSide / Math.max(sw, sh)), w = Math.max(2, Math.round(sw * k)), h = Math.max(2, Math.round(sh * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+    let sum = 0, hot = 0;
+    for (let i = 0; i < w * h; i++) { const v = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; g[i] = v; sum += v; if (v > 250) hot++; }
+    return { g, w, h, mean: sum / (w * h), glare: hot / (w * h) };
+}
+function sharpness({ g, w, h }) {           // variance of the Laplacian: low = blurred
+    let s = 0, s2 = 0, n = 0;
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x, v = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]; s += v; s2 += v * v; n++;
+    }
+    const m = s / n; return s2 / n - m * m;
+}
+
+// ── checklist rows (each check really runs; rows appear one by one) ─────────
+function row(list, text) {
+    const li = document.createElement('li'); li.className = 'run';
+    li.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><div><span></span><small></small></div>';
+    li.querySelector('span').textContent = text; list.appendChild(li);
+    requestAnimationFrame(() => li.classList.add('show'));
+    return (state, detail) => {
+        li.className = 'show ' + state;
+        li.querySelector('i').className = 'fa-solid ' + (state === 'ok' ? 'fa-circle-check' : state === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-xmark');
+        li.querySelector('small').textContent = detail || '';
+    };
+}
+
+// ── ID photo checks ────────────────────────────────────────────────────────
+const docInput = $('document_file'), docList = $('doc-checks');
+docInput && docInput.addEventListener('change', async () => {
+    const f = docInput.files && docInput.files[0];
+    docList.innerHTML = ''; docOK = null;
+    if (!f) { docList.classList.add('hidden'); return; }
+    docList.classList.remove('hidden');
+    if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+        row(docList, 'PDF received')('ok', 'Our team checks PDF documents by hand.'); docOK = { pdf: true }; return;
+    }
+    const img = new Image(), url = URL.createObjectURL(f);
+    try { img.src = url; await img.decode(); }
+    catch (e) { row(docList, 'Reading the photo')('bad', 'This file is not a readable photo. Take it again with the camera.'); docOK = false; return; }
+    const res = {}; let bad = false;
+    let done = row(docList, 'Checking the photo size…'); await sleep(450);
+    res.w = img.naturalWidth; res.h = img.naturalHeight;
+    const long = Math.max(res.w, res.h);
+    if (long < 640) { done('bad', `${res.w}×${res.h} is too small to read. Use the camera, not a screenshot.`); bad = true; }
+    else done(long < 1000 ? 'warn' : 'ok', `${res.w}×${res.h}` + (long < 1000 ? ' · a sharper photo is better' : ''));
+    const gr = grayOf(img, res.w, res.h, 700);
+    done = row(docList, 'Checking it is in focus…'); await sleep(550);
+    res.sharp = Math.round(sharpness(gr));
+    if (res.sharp < 18) { done('bad', 'The photo is blurred. Hold the phone still, tap to focus, and take it again.'); bad = true; }
+    else done(res.sharp < 45 ? 'warn' : 'ok', res.sharp < 45 ? 'Slightly soft: the text must be easy to read' : 'Sharp');
+    done = row(docList, 'Checking the light…'); await sleep(450);
+    res.light = Math.round(gr.mean); res.glare = +(gr.glare * 100).toFixed(1);
+    if (gr.mean < 45) { done('bad', 'Too dark. Move to better light.'); bad = true; }
+    else if (gr.mean > 225) { done('bad', 'Too bright / washed out.'); bad = true; }
+    else if (gr.glare > 0.06) { done('bad', 'There is glare on the card. Tilt it away from the light.'); bad = true; }
+    else done('ok', 'Good light, no glare');
+    done = row(docList, 'Looking for the photo of your face on the ID…');
+    try {
+        imageLM = imageLM || await landmarker('IMAGE');
+        const r = imageLM.detect(img);
+        res.face_on_id = !!(r.faceLandmarks && r.faceLandmarks.length);
+        await sleep(300);
+        if (res.face_on_id) done('ok', 'Found');
+        else { done('bad', 'We can\'t see the face photo on this document. Show the photo page, flat and fully in the frame.'); bad = true; }
+    } catch (e) { res.face_on_id = null; done('warn', 'Could not run this check here; our team will check it.'); }
+    URL.revokeObjectURL(url);
+    docOK = bad ? false : res;
+});
+
+// ── live check ─────────────────────────────────────────────────────────────
+const TXT = {
+    center: ['Put your face in the oval', 'Look straight at the camera and hold still'],
+    left: ['Turn your head to the LEFT', 'Slowly, keep turning until it turns green'],
+    right: ['Turn your head to the RIGHT', 'Slowly, keep turning until it turns green'],
+    blink: ['Blink', 'Close both eyes for a moment, then open'],
+    smile: ['Smile', 'A big smile, show your teeth'],
+    final: ['Look straight again', 'Hold still for your photo'],
+};
+const HOLD = { center: 1500, left: 700, right: 700, smile: 700, final: 1600 };
+const ICON = { center: '◎', left: '←', right: '→', blink: '◡', smile: '☺', final: '◎' };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function measure(r) {
+    const faces = r.faceLandmarks || [];
+    if (!faces.length) return { n: 0 };
+    const lm = faces[0];
+    let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+    for (const p of lm) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    const nose = lm[1], a = lm[234], b = lm[454], lx = Math.min(a.x, b.x), rx = Math.max(a.x, b.x);
+    const bs = {}; ((r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || []).forEach(c => { bs[c.categoryName] = c.score; });
+    return {
+        n: faces.length,
+        r: (nose.x - lx) / Math.max(1e-6, rx - lx),                     // 0.5 straight · higher = turned to the person's left
+        w: x1 - x0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2,
+        blink: Math.min(bs.eyeBlinkLeft || 0, bs.eyeBlinkRight || 0),
+        smile: ((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2,
+    };
+}
+
+function snap(name) {
+    const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+    c.getContext('2d').drawImage(video, 0, 0);
+    return new Promise(res => c.toBlob(b => res({ file: new File([b], name, { type: 'image/jpeg' }), canvas: c }), 'image/jpeg', 0.92));
+}
+function put(input, file) { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; }
+function ring(frac, color) { $('lv-ring').setAttribute('stroke-dasharray', `${Math.max(0, Math.min(1, frac)) * 100} 100`); $('lv-ring').setAttribute('stroke', color || '#f5c542'); }
+function say(a, b) { $('prompt-text').textContent = a; $('prompt-subtext').textContent = b || ''; }
+function chips(order, idx) {
+    $('lv-chips').innerHTML = order.map((k, i) => `<span class="${i < idx ? 'ok' : i === idx ? 'on' : ''}" title="${k}">${i < idx ? '✓' : ICON[k]}</span>`).join('');
+}
+function arrow(k) { const a = $('lv-arrow'); a.hidden = !(k === 'left' || k === 'right'); a.className = 'lv-arrow ' + (k === 'left' ? 'l' : 'r'); a.textContent = k === 'left' ? '←' : '→'; }
+
+function stopCam() { running = false; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+
+async function startCheck() {
+    const btn = $('start-camera-btn'), load = $('lv-load');
+    btn.disabled = true; load.textContent = 'Loading the face check… (first time takes a few seconds)';
+    try {
+        videoLM = videoLM || await landmarker('VIDEO');
+    } catch (e) {
+        load.textContent = 'This browser cannot run the face check. Update Safari / Chrome, or use another phone.'; btn.disabled = false; return;
+    }
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 1280 } }, audio: false });
+    } catch (e) {
+        load.textContent = 'Camera blocked. Allow the camera for this site in your browser settings, then try again.'; btn.disabled = false; return;
+    }
+    video.srcObject = stream; await video.play().catch(() => {});
+    load.textContent = ''; btn.disabled = false;
+    $('selfie-placeholder').classList.add('hidden'); $('selfie-success').classList.add('hidden'); $('lv-analyse').classList.add('hidden');
+    $('camera-container').classList.remove('hidden');
+    liveOK = false; ['selfie_image', 'selfie_left', 'selfie_right'].forEach(id => { $(id).value = ''; });
+    runSequence(0);
+}
+
+async function runSequence(resets) {
+    const order = ['center', ...shuffle(['left', 'right', 'blink', 'smile']), 'final'];
+    log = { v: 1, order, steps: [], started: Date.now(), frames: 0, resets };
+    const shots = {}, widths = [];
+    let idx = 0, holdFrom = 0, lastSeen = performance.now(), lastT = -1, blinkPhase = 0, peak = 0, pausedUntil = 0, fresh = false;
+    const deadline = performance.now() + 120000;
+    running = true; chips(order, 0); say(...TXT.center); arrow('center'); ring(0);
+
+    const next = async (k, m, extra) => {
+        log.steps.push(Object.assign({ k, t: Date.now() - log.started }, extra || {}));
+        if (k === 'left' || k === 'right' || k === 'final' || k === 'center') shots[k] = await snap(`live_${k}.jpg`);
+        widths.push(m.w);
+        idx++; holdFrom = 0; peak = 0; blinkPhase = 0;
+        ring(1, '#22d39a'); chips(order, idx);
+        if (idx >= order.length) { running = false; finish(shots, widths); return; }
+        say('✓ Good', ''); arrow(null); pausedUntil = performance.now() + 800; fresh = true;
+    };
+
+    const loop = async () => {
+        if (!running) return;
+        const now = performance.now();
+        if (now > deadline) { say('Taking too long', 'Starting again in a new order…'); await sleep(1500); return runSequence(resets + 1); }
+        if (video.readyState >= 2 && video.currentTime !== lastT && now >= pausedUntil) {
+            lastT = video.currentTime;
+            const k = order[idx];
+            if (fresh) { fresh = false; say(...TXT[k]); arrow(k); ring(0); }
+            const m = measure(videoLM.detectForVideo(video, now)); log.frames++;
+            let why = '';
+            if (m.n === 0) why = now - lastSeen > 600 ? 'We can\'t see your face' : '';
+            else {
+                lastSeen = now;
+                const turning = k === 'left' || k === 'right';
+                if (m.n > 1) why = 'Only one face, please';
+                else if (m.w < 0.28) why = 'Move the phone closer';
+                else if (m.w > 0.85) why = 'Move the phone a little further away';
+                else if (Math.abs(m.cx - 0.5) > (turning ? 0.26 : 0.16) || Math.abs(m.cy - 0.47) > 0.2) why = 'Keep your face inside the oval';
+            }
+            if (why || m.n === 0) { holdFrom = 0; ring(0, '#ff5d6c'); if (why) $('prompt-subtext').textContent = why; }
+            else {
+                const straight = Math.abs(m.r - 0.5) < 0.09;
+                let good = false, prog = 0;
+                if (k === 'center' || k === 'final') { good = straight && (k === 'center' || m.smile < 0.35); prog = good ? 1 : 0; if (!straight) $('prompt-subtext').textContent = 'Face the camera straight on'; }
+                else if (k === 'left') { prog = (m.r - 0.5) / 0.15; good = m.r > 0.65; }
+                else if (k === 'right') { prog = (0.5 - m.r) / 0.15; good = m.r < 0.35; }
+                else if (k === 'smile') { prog = m.smile / 0.55; good = m.smile > 0.55; peak = Math.max(peak, m.smile); }
+                else if (k === 'blink') {
+                    peak = Math.max(peak, m.blink);
+                    if (blinkPhase === 0 && m.blink < 0.25) blinkPhase = 1;                          // eyes open first
+                    else if (blinkPhase === 1 && m.blink > 0.5) blinkPhase = 2;                     // closed
+                    else if (blinkPhase === 2 && m.blink < 0.25) { await next('blink', m, { peak: +peak.toFixed(3) }); }   // open again
+                    ring(blinkPhase / 2);
+                }
+                if (k !== 'blink') {
+                    if (good) {
+                        holdFrom = holdFrom || now;
+                        const f = (now - holdFrom) / HOLD[k];
+                        ring(f, '#22d39a'); $('prompt-subtext').textContent = 'Hold it…';
+                        if (f >= 1) {
+                            const extra = { r: +m.r.toFixed(3) };
+                            if (k === 'smile') extra.peak = +peak.toFixed(3);
+                            await next(k, m, extra);
+                        }
+                    } else { holdFrom = 0; ring(Math.max(0, prog) * 0.6); if (k !== 'center' && k !== 'final') $('prompt-subtext').textContent = TXT[k][1]; }
+                }
+            }
         }
-    }
+        requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+}
 
-    function runLivenessSequence() {
-        // 1. Look straight (2 seconds)
-        promptText.textContent = "Look straight ahead";
-        promptSubtext.textContent = "Hold still...";
-        
-        setTimeout(() => {
-            // 2. Turn left
-            stepStraight.className = 'liveness-step done';
-            stepLeft.className = 'liveness-step active';
-            promptText.textContent = "Turn your head LEFT";
-            promptSubtext.textContent = "Slowly look to your left...";
-            
-            setTimeout(() => {
-                // 3. Turn right
-                stepLeft.className = 'liveness-step done';
-                stepRight.className = 'liveness-step active';
-                promptText.textContent = "Turn your head RIGHT";
-                promptSubtext.textContent = "Slowly look to your right...";
-                
-                setTimeout(() => {
-                    // 4. Look straight and capture
-                    stepRight.className = 'liveness-step done';
-                    promptText.textContent = "Look straight, capturing...";
-                    promptSubtext.textContent = "Processing your identity...";
-                    
-                    setTimeout(() => {
-                        capturePhoto();
-                    }, 800);
-                }, 1500);
-            }, 1500);
-        }, 2000);
+async function finish(shots, widths) {
+    log.finished = Date.now();
+    stopCam();
+    $('camera-container').classList.add('hidden');
+    const box = $('lv-analyse'), list = $('lv-checks'); list.innerHTML = ''; box.classList.remove('hidden');
+    $('lv-analyse-title').textContent = 'Checking your live photos…';
+    const step = k => log.steps.find(s => s.k === k) || {};
+    let bad = false;
+    const item = async (text, fn) => { const d = row(list, text); await sleep(520); const [st, det] = fn(); d(st, det); if (st === 'bad') bad = true; };
+    await item('Face tracked on camera', () => ['ok', `${log.frames} frames analysed in ${Math.round((log.finished - log.started) / 1000)} s`]);
+    await item('Head turned left', () => ['ok', `turn ${Math.round((step('left').r - 0.5) * 200)}%`]);
+    await item('Head turned right', () => ['ok', `turn ${Math.round((0.5 - step('right').r) * 200)}%`]);
+    await item('Eyes blinked', () => ['ok', 'closed and opened again']);
+    await item('Smile', () => ['ok', '']);
+    const g = grayOf(shots.final.canvas, shots.final.canvas.width, shots.final.canvas.height, 480);
+    const sh = sharpness(g);
+    await item('Photo is sharp', () => sh < 10 ? ['bad', 'The photo is blurred: hold the phone still'] : ['ok', '']);
+    await item('Lighting on your face', () => g.mean < 50 ? ['bad', 'Too dark: face a light or a window'] : g.mean > 220 ? ['bad', 'Too bright'] : ['ok', '']);
+    const spread = Math.max(...widths) / Math.max(1e-6, Math.min(...widths));
+    await item('Same distance in every photo', () => spread > 1.7 ? ['bad', 'Keep the phone at the same distance the whole time'] : ['ok', '']);
+    log.doc = docOK && typeof docOK === 'object' ? docOK : {};
+    if (bad) {
+        $('lv-analyse-title').textContent = 'Some checks did not pass';
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'lv-btn'; b.style.marginTop = '14px'; b.textContent = 'Do the live check again';
+        b.onclick = () => { box.classList.add('hidden'); startCheck(); }; box.appendChild(b);
+        return;
     }
+    await sleep(400);
+    put($('selfie_image'), shots.final.file); put($('selfie_left'), shots.left.file); put($('selfie_right'), shots.right.file);
+    $('liveness').value = JSON.stringify(log); $('lv-ua').value = navigator.userAgent;
+    $('lv-shots').innerHTML = '';
+    ['left', 'final', 'right'].forEach(k => { const i = document.createElement('img'); i.src = shots[k].canvas.toDataURL('image/jpeg', 0.6); i.alt = k; $('lv-shots').appendChild(i); });
+    box.classList.add('hidden'); $('selfie-success').classList.remove('hidden');
+    liveOK = true;
+}
 
-    function capturePhoto() {
-        // Draw the current video frame to a canvas
-        captureCanvas.width = videoElement.videoWidth || 640;
-        captureCanvas.height = videoElement.videoHeight || 480;
-        const ctx = captureCanvas.getContext('2d');
-        
-        // Draw mirrored so it matches what the user saw
-        ctx.translate(captureCanvas.width, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(videoElement, 0, 0, captureCanvas.width, captureCanvas.height);
-        
-        // Convert to blob and inject into the hidden file input
-        captureCanvas.toBlob((blob) => {
-            if (!blob) return;
-            
-            const file = new File([blob], "live_selfie.jpg", { type: "image/jpeg" });
-            
-            // Create a DataTransfer to assign the file to the input
-            const dataTransfer = new DataTransfer();
-            dataTransfer.items.add(file);
-            hiddenInput.files = dataTransfer.files;
-            
-            // Dispatch change event just in case
-            hiddenInput.dispatchEvent(new Event('change'));
-            
-            stopCamera();
-            
-            // Show success UI
-            cameraContainer.classList.add('hidden');
-            successContainer.classList.remove('hidden');
-            
-            // Enable submit button if it was disabled
-            const submitBtn = document.getElementById('submit-btn');
-            submitBtn.disabled = false;
-            
-        }, 'image/jpeg', 0.9);
+$('start-camera-btn').addEventListener('click', startCheck);
+$('retake-btn').addEventListener('click', () => { $('selfie-success').classList.add('hidden'); startCheck(); });
+addEventListener('pagehide', stopCam);
+
+// warm the model up while the person fills in the form
+setTimeout(() => { landmarker('IMAGE').then(l => { imageLM = imageLM || l; }).catch(() => {}); }, 1500);
+
+form.addEventListener('submit', e => {
+    let msg = '', at = null;
+    if (!docInput.files || !docInput.files.length) { msg = 'Upload a photo of your ID document.'; at = 'doc-upload-zone'; }
+    else if (docOK === null) { msg = 'Wait a moment: we are still checking your ID photo.'; at = 'doc-upload-zone'; }
+    else if (docOK === false) { msg = 'Your ID photo did not pass the checks. Take a clearer photo.'; at = 'doc-upload-zone'; }
+    else if (!liveOK) { msg = 'Complete the live face check first.'; at = 'selfie-zone'; }
+    if (msg) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        alert(msg); $(at).scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-
-    function stopCamera() {
-        if (videoStream) {
-            videoStream.getTracks().forEach(track => track.stop());
-            videoStream = null;
-        }
-    }
-
-    if (startBtn) startBtn.addEventListener('click', startCamera);
-    
-    if (retakeBtn) {
-        retakeBtn.addEventListener('click', () => {
-            hiddenInput.value = '';
-            successContainer.classList.add('hidden');
-            startCamera();
-        });
-    }
-    
-    // Clean up camera when leaving page
-    window.addEventListener('beforeunload', stopCamera);
-
-    // ==========================================
-    // FORM VALIDATION BEFORE SUBMISSION
-    // ==========================================
-    document.getElementById('kyc-form')?.addEventListener('submit', function(e) {
-        // Check if selfie is captured
-        if (!hiddenInput.files || hiddenInput.files.length === 0) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert("Please complete the live face verification before submitting.");
-            document.getElementById('selfie-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-        }
-        
-        // Check if document is uploaded
-        const docInput = document.getElementById('document_file');
-        if (!docInput.files || docInput.files.length === 0) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert("Please upload your ID document.");
-            document.getElementById('doc-upload-zone').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            return;
-        }
-    });
+}, true);
 </script>
 {% endblock %}

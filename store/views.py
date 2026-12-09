@@ -5840,6 +5840,13 @@ def kyc_submit_view(request):
             problem = _kyc_file_problem(document_back, 'back of the document')
         if not problem and len(id_number.strip()) < 4:
             problem = 'Enter the document number exactly as printed on your ID.'
+        live = {}
+        if not problem:
+            problem = _kyc_file_problem(request.FILES.get('selfie_left'), 'photo with your head turned left') or \
+                _kyc_file_problem(request.FILES.get('selfie_right'), 'photo with your head turned right')
+        if not problem:
+            from . import kyc_live
+            problem, live = kyc_live.check(request.POST, request.FILES)   # real head turns, blink, smile
         if problem:
             messages.error(request, problem)
             return render(request, 'store/kyc_submit.html', {'existing': existing})
@@ -5851,6 +5858,9 @@ def kyc_submit_view(request):
             'id_number': id_number,
             'document_file': document_file,
             'selfie_image': selfie_image,
+            'selfie_left': request.FILES.get('selfie_left'),
+            'selfie_right': request.FILES.get('selfie_right'),
+            'liveness': live,
         }
         if document_back:
             defaults['document_image'] = document_back
