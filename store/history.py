@@ -19,6 +19,7 @@ Volume: Deriv candles carry none; forex / spot gold have no central volume anywa
 (Dukascopy, HistData, MT4/MT5 exports) keep it, and the volume indicators then switch on in research.
 """
 import csv
+import glob
 import json
 import logging
 import os
@@ -81,6 +82,59 @@ def merge(symbol, tf, rows):
     else:
         data = new
     return save(symbol, tf, data)
+
+
+# ═══════════════════════════════════════════════════════════════
+# PACKS SHIPPED IN THE REPO (history_pack/*.zip) → installed on migrate
+# ═══════════════════════════════════════════════════════════════
+def pack_dir():
+    return os.path.join(settings.BASE_DIR, 'history_pack')
+
+
+def install_packs(log=print, force=False):
+    """Install every history_pack/*.zip once (again when the zip changes). Candles are MERGED: the pack wins for its
+    own dates, candles the site added later (hourly updates) are kept. Brains (brain_*.json) are copied."""
+    import hashlib
+    import re
+    import zipfile
+    done = []
+    for zpath in sorted(glob.glob(os.path.join(pack_dir(), '*.zip'))):
+        with open(zpath, 'rb') as fh:
+            digest = hashlib.sha1(fh.read()).hexdigest()
+        marker = os.path.join(folder(), f'.installed_{os.path.basename(zpath)}.sha1')
+        if not force and os.path.exists(marker) and open(marker).read().strip() == digest:
+            continue
+        with zipfile.ZipFile(zpath) as z:
+            for name in z.namelist():
+                base = os.path.basename(name)
+                m = re.fullmatch(r'([A-Z0-9]{3,12})_(1m|5m|15m|30m|1h|4h|1d)\.npz', base)
+                if m:
+                    import io
+                    with np.load(io.BytesIO(z.read(name))) as d:
+                        data = {k: d[k] for k in KEYS}
+                    n = merge(m.group(1), m.group(2), data)
+                    done.append(f'{m.group(1)} {m.group(2)}: {n} candles')
+                    if log:
+                        log(f'  {base}: {n} candles after merge')
+                elif re.fullmatch(r'brain_[A-Z0-9]{3,12}_(1m|5m|15m|30m|1h|4h|1d)\.json', base):
+                    tmp = os.path.join(folder(), base + '.tmp')
+                    with open(tmp, 'wb') as out:
+                        out.write(z.read(name))
+                    os.replace(tmp, os.path.join(folder(), base))
+                    done.append(base)
+        with open(marker, 'w') as fh:
+            fh.write(digest)
+    return done
+
+
+def safe_install_packs(**kw):
+    """post_migrate hook: never breaks a deploy."""
+    try:
+        out = install_packs(log=None)
+        if out:
+            print(f'History packs installed: {len(out)} files')
+    except Exception as e:
+        logger.warning(f'history pack install failed: {e}')
 
 
 def as_candles(data, start=None, end=None):

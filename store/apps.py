@@ -13,3 +13,8 @@ class StoreConfig(AppConfig):
         from .security import on_login_failed, on_login_ok
         user_login_failed.connect(on_login_failed, dispatch_uid='px_login_failed')
         user_logged_in.connect(on_login_ok, dispatch_uid='px_login_ok')
+        # history_pack/*.zip in the repo (gold 2009 → today + trained brains) installs itself on `migrate`
+        from django.db.models.signals import post_migrate
+        from .history import safe_install_packs
+        post_migrate.connect(lambda sender, **kw: safe_install_packs() if sender.name == 'store' else None,
+                             dispatch_uid='px_history_packs', weak=False)

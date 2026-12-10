@@ -17,6 +17,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, p):
         p.add_argument('--show', action='store_true')
+        p.add_argument('--install-packs', action='store_true', help='merge history_pack/*.zip into the store (also runs on migrate)')
         p.add_argument('--backfill', help='symbols, comma separated')
         p.add_argument('--tf', default='15m,1h,1d')
         p.add_argument('--years', type=float, default=5)
@@ -31,6 +32,10 @@ class Command(BaseCommand):
     def handle(self, *a, show=False, backfill=None, tf='15m,1h,1d', years=5, update=False, imp=None, symbol=None,
                tz=0, resample=None, src=None, to=None, **kw):
         out = self.stdout.write
+        if kw.get('install_packs'):
+            done = H.install_packs(log=out, force=True)
+            out(f'Installed {len(done)} files from history_pack/')
+            return
         if backfill:
             for sym in [s.strip().upper() for s in backfill.split(',') if s.strip()]:
                 for t in [x.strip() for x in tf.split(',') if x.strip()]:
