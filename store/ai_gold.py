@@ -211,6 +211,10 @@ def run_cycle(user, funded_account, ai_toggle):
         res['message'] = 'No live gold price right now (market closed or feed offline). No trade opened.'
         return res
 
+    news = news_blackout()
+    if news:
+        return {'message': news, 'opened': None}
+
     from . import chart_scanner
     a = chart_scanner.analyse(SYMBOL, STYLE)
     if not a.get('ok'):
@@ -402,6 +406,30 @@ def _today_count(user, prop):
     return Trade.objects.filter(user=user, source=SOURCE, prop=prop, parent__isnull=True, date_opened__gte=start).count()
 
 
+NO_SIDE_MIN_CONFIDENCE = 75   # with no daily-AI side, 15m entries averaged -0.12R vs -0.05R with it (gold 2021-2026)
+NEWS_BEFORE, NEWS_AFTER = timedelta(minutes=20), timedelta(minutes=15)
+
+
+def news_blackout():
+    """Message when a big USD release is minutes away or just out (spreads widen, stops get run), else ''.
+    Desks flatten or wait around these; the scalper does the same and trades the move after it settles."""
+    try:
+        from datetime import datetime, timezone as dt_tz
+        from .calendar_feed import get_calendar
+        from . import news_history as nh
+        now = datetime.now(dt_tz.utc)
+        for e in get_calendar(3).get('events') or []:
+            key, d = nh.classify(e.get('event'), e.get('currency')), e.get('date')
+            if key in nh.BIG and e.get('currency') == 'USD' and isinstance(d, datetime) and now - NEWS_AFTER <= d <= now + NEWS_BEFORE:
+                mins = int((d - now).total_seconds() // 60)
+                label = nh.EVENTS[key][0]
+                return (f'{label} in {mins} min: big players wait for the release, AI Gold waits too.' if mins > 0 else
+                        f'{label} just came out: waiting {int((d + NEWS_AFTER - now).total_seconds() // 60) + 1} min for the spike to settle.')
+    except Exception as e:
+        logger.warning(f'news blackout check: {e}')
+    return ''
+
+
 def run_mt5_cycle(user, toggle):
     """One look at the market for this trader. Returns {'message', 'opened' (position dict or None)}."""
     from .models import Trade
@@ -438,10 +466,18 @@ def run_mt5_cycle(user, toggle):
     if not a.get('ok'):
         return {'message': 'Gold chart not available right now. Waiting.', 'opened': None}
     direction, plan = a.get('signal'), a.get('plan')
+    if (a.get('brain') or {}).get('against_daily'):
+        side = 'BUY' if a['brain']['daily_side'] > 0 else 'SELL'
+        return {'message': f"The 15-minute chart leans the other way, but the daily AI says {side}. Over 17 years of gold, "
+                           f"trades against the daily AI lost about twice as much, so AI Gold waits.", 'opened': None}
     if direction not in ('BUY', 'SELL') or not plan:
         return {'message': f"No clear scalp setup on the 15-minute chart (strength {a.get('confidence')}). Waiting.", 'opened': None}
     if plan.get('stop_ok') is False:
         return {'message': 'Setup found but the nearest swing is too far for a safe stop. Skipped.', 'opened': None}
+    brain = a.get('brain') or {}
+    if not brain.get('daily_side') and (a.get('confidence') or 0) < NO_SIDE_MIN_CONFIDENCE:
+        return {'message': f"{direction} setup, but the daily AI has no side today: AI Gold only scalps without it on very strong "
+                           f"setups (strength {a.get('confidence')}, needs {NO_SIDE_MIN_CONFIDENCE}). Waiting.", 'opened': None}
     coach = a.get('coach') or {}
     if coach.get('side') and coach['side'] != direction:
         return {'message': f'{direction} setup runs against the swing structure. Skipped.', 'opened': None}

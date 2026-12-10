@@ -436,6 +436,9 @@ RULES = {
     'range_pos':  ('Position in the 100-bar range', 'Structure', False),
     'pivot':      ('Daily pivot point', 'Structure', False),
 }
+# how big players enter (liquidity sweeps, order blocks, fair value gaps, sessions …): store/institutional.py
+from .institutional import RULES as _INST_RULES, votes as _inst_votes, text as _inst_text  # noqa: E402
+RULES.update({k: (name, group, False) for k, (name, group) in _INST_RULES.items()})
 
 
 def votes(f):
@@ -535,6 +538,7 @@ def _votes(f):
     pos = (c - f.ll100) / np.where(f.hh100 - f.ll100 > 0, f.hh100 - f.ll100, 1)
     V['range_pos'] = np.where(pos > 0.85, 0.5, np.where(pos < 0.15, -0.5, 0))
     V['pivot'] = _pivot_votes(f)
+    V.update(_inst_votes(f))
     out = {}
     for key in RULES:
         arr = np.nan_to_num(np.asarray(V.get(key, np.zeros(n)), dtype=float))
@@ -582,7 +586,7 @@ def explain(f, V, i):
                 'ichimoku': 'above the cloud' if v > 0 else 'below the cloud' if v < 0 else 'inside the cloud',
                 'squeeze': 'squeeze released' if v else ('in a squeeze' if f.squeeze[i] else 'no squeeze'),
                 'bb_revert': f"%B {fmt(f.bb_pct[i])}", 'bb_break': f"%B {fmt(f.bb_pct[i])}",
-            }.get(key, '')
+            }.get(key, '') or _inst_text(key, v)
             txt = word + (f' · {detail}' if detail else '')
         rows.append({'key': key, 'name': name, 'group': group, 'vote': round(v, 2), 'text': txt})
     return rows

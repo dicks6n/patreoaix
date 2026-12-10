@@ -27,6 +27,20 @@ build(symbol, tf) reads the stored history (store/history.py) and writes a "brai
    compared with normal, and how often price kept going its way after 3 / 6 / 12 candles, overall and after a
    beat or a miss of the forecast.
 
+7. Institutional footprints (store/institutional.py): liquidity sweeps, fair value gaps, order blocks, breaks of
+   structure, premium / discount, session timing, round numbers, news-sized shock candles, month end. They are rules
+   like any other and earn weight only if history pays them.
+
+8. Market condition: every rule is also scored per regime (strong trend up / down, range, news-type volatility)
+   and per session; live, a rule that lost money in the current condition does not vote.
+
+9. Confluence setups: trigger × condition × session × bias (daily trend, discount / premium, the daily brain's
+   side). Kept only with t ≥ 2 in train AND test, ≥ 0.04 R after costs in both, and positive in 60 % of years.
+
+Measured on gold 2009-2026: the daily brain has an edge on unseen years; on 15m / 5m no single rule or setup beats
+the spread on its own, but entries in the daily brain's direction lose half as much as entries against it, so
+the scanner and AI Gold use the daily brain's side as their filter (chart_scanner._brain_read).
+
 Past results do not guarantee future ones; the brain says how often things happened, never that they will.
 """
 import json
@@ -135,6 +149,74 @@ def _events(side, horizon):
     return (side != 0) & ((side != prev) | tick)
 
 
+AI_DAILY_MIN = 0.2               # |daily ensemble score| that counts as a side
+
+
+def ai_daily_bias(symbol, t):
+    """For each candle time: the side of the daily brain's ensemble on the last daily candle that closed before
+    that candle's day (+1 / -1 / 0). Zeros when there is no daily brain with weights."""
+    t = np.asarray(t, dtype=np.int64)
+    out = np.zeros(len(t))
+    b = brain(symbol, '1d')
+    d = H.load(symbol, '1d')
+    w = {k: r['weight'] for k, r in ((b or {}).get('rules') or {}).items() if r.get('weight', 0) > 0}
+    if not w or d is None or len(d['t']) < 300:
+        return out
+    fd = I.compute(d['o'], d['h'], d['l'], d['c'], d['v'], d['t'])
+    Vd = I.votes(fd)
+    score = sum(Vd[k] * wk for k, wk in w.items()) / sum(w.values())
+    side = np.where(score > AI_DAILY_MIN, 1, np.where(score < -AI_DAILY_MIN, -1, 0))
+    day_start = (t // 86400) * 86400
+    j = np.searchsorted(np.asarray(d['t'], dtype=np.int64), day_start) - 1   # last daily candle that opened before today
+    ok = j >= 0
+    out[ok] = side[j[ok]]
+    return out
+
+
+REGIMES = ('trend_up', 'trend_down', 'range', 'wild')
+
+
+def regime_of(f):
+    """Market condition of every candle: strong trend up / down (ADX ≥ 22 and EMA 20 vs 50), range, or wild
+    (range ≥ 2.5 × normal: news-type volatility)."""
+    adx = np.nan_to_num(f.adx)
+    up = (adx >= 22) & (f.ema20 > f.ema50)
+    dn = (adx >= 22) & (f.ema20 < f.ema50)
+    wild = np.nan_to_num((f.h - f.l) / np.where(f.atr > 0, f.atr, np.nan)) >= 2.5
+    return np.where(wild, 'wild', np.where(up, 'trend_up', np.where(dn, 'trend_down', 'range'))).astype(object)
+
+
+def session_of(t, tf):
+    if tf not in INTRADAY or t is None:
+        return None
+    hour = (np.asarray(t) % 86400) // 3600
+    sess = np.full(len(hour), 'Late', dtype=object)
+    for a, b, name in SESSIONS:
+        sess[(hour >= a) & (hour < b)] = name
+    return sess
+
+
+def _split_stats(r, ev, labels):
+    out = {}
+    for name in np.unique(labels[ev]) if ev.any() else []:
+        st = _stats(r[ev & (labels == name)])
+        if st['n'] >= 30:
+            out[str(name)] = {'n': st['n'], 'avg_r': st['avg_r'], 'win': st['win']}
+    return out
+
+
+def condition_factor(rule, regime, session):
+    """How much to trust a rule right now, from how it did in the same market condition and session."""
+    k = 1.0
+    for table, key in ((rule.get('by_regime') or {}, regime), (rule.get('by_session') or {}, session)):
+        st = table.get(key) if key else None
+        if st and st['n'] >= 40 and st['avg_r'] is not None:
+            if st['avg_r'] <= 0:
+                return 0.0                               # this rule lost money in this condition: it does not vote
+            k *= min(1.5, 1 + st['avg_r'] * 2)
+    return k
+
+
 def _years(t):
     return np.array([datetime.fromtimestamp(int(x), dt_tz.utc).year for x in t]) if len(t) else np.array([])
 
@@ -166,6 +248,10 @@ def build(symbol, tf, log=print, max_bars=None):
     sample = np.arange(60, n, horizon)
     base = _stats(np.r_[long_r[sample], short_r[sample]])
 
+    regime = regime_of(f)
+    session = session_of(d['t'], tf)
+    if tf != '1d':
+        V['ai_daily'] = ai_daily_bias(symbol, d['t'])
     rules = {}
     for key, (name, group, needs_vol) in I.RULES.items():
         if needs_vol and not f.has_vol:
@@ -191,7 +277,8 @@ def build(symbol, tf, log=print, max_bars=None):
             if by_year:
                 w *= 0.5 + 0.5 * pos_years / len(by_year)
         rules[key] = {'name': name, 'group': group, 'train': train, 'test': test, 'by_year': by_year,
-                      'weight': round(w, 3)}
+                      'weight': round(w, 3), 'by_regime': _split_stats(r, ev, regime),
+                      'by_session': _split_stats(r, ev, session) if session is not None else {}}
 
     # ensemble (weights learned above) on the test years
     wsum = sum(r['weight'] for r in rules.values()) or 0
@@ -213,6 +300,7 @@ def build(symbol, tf, log=print, max_bars=None):
         'cost_price': cost, 'split_at': int(d['t'][split]), 'baseline': base,
         'rules': rules, 'ensemble': ens,
         'patterns': candle_patterns(f, d['t'], tf, cost, split),
+        'setups': mine_setups(V, long_r, short_r, regime, session, years, split, horizon, tf),
         'news': news_candles(symbol, tf, f, d['t']),
     }
     with open(brain_path(symbol, tf) + '.tmp', 'w', encoding='utf-8') as fh:
@@ -225,9 +313,135 @@ def build(symbol, tf, log=print, max_bars=None):
         for k, r in good[:10]:
             log(f"    {r['name']:42} w {r['weight']:.2f} · train {r['train']['avg_r']:+.3f}R ({r['train']['n']}) · "
                 f"test {r['test']['avg_r']:+.3f}R ({r['test']['n']}, win {r['test']['win']}%)")
+        log(f'  {len(out["setups"])} confluence setups passed train + test + years')
+        for st in out['setups'][:8]:
+            log(f"    {describe_setup(st):70} test {st['test']['avg_r']:+.3f}R ({st['test']['n']}, win {st['test']['win']}%) · {st['pos_years']}/{st['years']} yrs")
         log(f'  {len(out["patterns"])} candle patterns kept · news events studied: {sum(v["n"] for v in out["news"].values())}')
         log(f'  done in {time.time() - t0:.1f}s → {brain_path(symbol, tf)}')
     return out
+
+
+# ═══════════════════════════════════════════════════════════════
+# CONFLUENCE SETUPS (how desks enter: a trigger + the right condition + the right hours + the right side)
+# ═══════════════════════════════════════════════════════════════
+SETUP_TRIGGERS = ('sweep_pd', 'sweep_asia', 'sweep_swing', 'fvg', 'order_block', 'bos', 'round_num', 'shock_follow',
+                  'shock_fade', 'month_end', 'engulf', 'pin', 'star', 'inside_brk', 'three', 'marubozu', 'bb_revert',
+                  'bb_break', 'kc_break', 'donchian', 'squeeze', 'rsi_zone', 'stoch', 'fisher', 'willr', 'cci',
+                  'macd', 'ema9_21', 'supertrend', 'psar', 'tk_cross', 'golden')
+SETUP_BIAS = ('any', 'htf', 'discount', 'ai_daily')   # nothing / daily trend / discount-premium / the daily brain's side
+SETUP_T_MIN = 2.0                                    # t-statistic needed in BOTH train and test
+SETUP_MIN_AVG = 0.04                                 # R per trade after costs, in both halves
+
+
+def _t(x):
+    x = x[np.isfinite(x)]
+    if len(x) < 2 or x.std() == 0:
+        return 0.0, len(x), float(x.mean()) if len(x) else 0.0
+    return float(x.mean() / (x.std(ddof=1) / math.sqrt(len(x)))), len(x), float(x.mean())
+
+
+def mine_setups(V, long_r, short_r, regime, session, years, split, horizon, tf, top=30):
+    """Every trigger × market condition × session × bias; keep what made money after costs in train AND test,
+    in most years, with a t-statistic ≥ 2 in both halves (with a few thousand combinations, about one lucky
+    survivor is expected by chance, so the bar is high on purpose)."""
+    n = len(long_r)
+    min_test = 40 if tf in ('4h', '1d') else 80
+    idx = np.arange(n)
+    in_train, in_test = idx < split, idx >= split
+    regs = ('any',) + REGIMES
+    sess_list = ('any',) + tuple(x[2] for x in SESSIONS) if session is not None else ('any',)
+    htf = np.sign(V.get('htf_trend', np.zeros(n)))
+    disc = np.sign(V.get('discount', np.zeros(n)))
+    aid = np.sign(V.get('ai_daily', np.zeros(n)))
+    bias_arr = {'htf': htf, 'discount': disc, 'ai_daily': aid}
+    reg_mask = {r: (np.ones(n, bool) if r == 'any' else regime == r) for r in regs}
+    ses_mask = {x: (np.ones(n, bool) if x == 'any' else session == x) for x in sess_list}
+    uy = np.unique(years)
+    out = []
+    for trig in SETUP_TRIGGERS:
+        if trig not in V:
+            continue
+        side = np.where(V[trig] > SIGNAL_MIN, 1, np.where(V[trig] < -SIGNAL_MIN, -1, 0))
+        fresh = (side != 0) & (side != np.r_[0, side[:-1]])
+        if fresh.sum() < min_test:
+            continue
+        r_all = np.where(side > 0, long_r, short_r)
+        for bias in SETUP_BIAS:
+            if bias == 'ai_daily' and not aid.any():
+                continue
+            bmask = fresh if bias == 'any' else fresh & (bias_arr[bias] == side)
+            for rg in regs:
+                m1 = bmask & reg_mask[rg]
+                if m1.sum() < min_test:
+                    continue
+                for ss in sess_list:
+                    m = m1 & ses_mask[ss]
+                    te = m & in_test
+                    if te.sum() < min_test:
+                        continue
+                    t_te, n_te, a_te = _t(r_all[te])
+                    if t_te < SETUP_T_MIN or a_te < SETUP_MIN_AVG:
+                        continue
+                    t_tr, n_tr, a_tr = _t(r_all[m & in_train])
+                    if t_tr < SETUP_T_MIN or a_tr < SETUP_MIN_AVG or n_tr < min_test:
+                        continue
+                    yr = [float(np.nanmean(r_all[m & (years == y)])) for y in uy if (m & (years == y)).sum() >= 8]
+                    pos = sum(1 for v in yr if v > 0)
+                    if not yr or pos / len(yr) < 0.6:
+                        continue
+                    # long and short both pay? (one-sided edges in a 17-year gold bull market are mostly beta)
+                    sides = {s_: _stats(r_all[m & (side == s_)]) for s_ in (1, -1)}
+                    out.append({'trigger': trig, 'bias': bias, 'regime': rg, 'session': ss,
+                                'train': _stats(r_all[m & in_train]), 'test': _stats(r_all[te]),
+                                't_train': round(t_tr, 2), 't_test': round(t_te, 2), 'years': len(yr), 'pos_years': pos,
+                                'long': sides[1], 'short': sides[-1]})
+    # most specific duplicates of the same trigger add little: keep the best few per trigger
+    out.sort(key=lambda x: -(min(x['t_train'], x['t_test']) * x['test']['avg_r']))
+    per, kept = {}, []
+    for st in out:
+        if per.get(st['trigger'], 0) >= 3:
+            continue
+        per[st['trigger']] = per.get(st['trigger'], 0) + 1
+        kept.append(st)
+    return kept[:top]
+
+
+BIAS_TEXT = {'any': '', 'htf': 'with the daily trend', 'discount': 'buying discount / selling premium',
+             'ai_daily': "with the daily AI's side"}
+REGIME_WORDS = {'any': '', 'trend_up': 'in a strong up-trend', 'trend_down': 'in a strong down-trend', 'range': 'in a range',
+                'wild': 'on a news-type volatile candle'}
+
+
+def describe_setup(st):
+    name = I.RULES.get(st['trigger'], (st['trigger'],))[0]
+    bits = [name, REGIME_WORDS.get(st['regime'], st['regime']), BIAS_TEXT.get(st['bias'], ''),
+            f"{st['session']} session" if st['session'] != 'any' else '']
+    return ', '.join(b for b in bits if b)
+
+
+def matching_setups(b, V, i, regime_now, sess_now):
+    """Brain setups whose trigger fired on candle i in the right condition: [(setup, side)]."""
+    hits = []
+    for st in (b or {}).get('setups') or []:
+        v = V.get(st['trigger'])
+        if v is None:
+            continue
+        side = 1 if v[i] > SIGNAL_MIN else -1 if v[i] < -SIGNAL_MIN else 0
+        prev = 1 if v[i - 1] > SIGNAL_MIN else -1 if v[i - 1] < -SIGNAL_MIN else 0
+        if not side or side == prev:
+            continue
+        if st['regime'] != 'any' and st['regime'] != regime_now:
+            continue
+        if st['session'] != 'any' and st['session'] != sess_now:
+            continue
+        if st['bias'] == 'htf' and np.sign(V['htf_trend'][i]) != side:
+            continue
+        if st['bias'] == 'discount' and np.sign(V['discount'][i]) != side:
+            continue
+        if st['bias'] == 'ai_daily' and ('ai_daily' not in V or np.sign(V['ai_daily'][i]) != side):
+            continue
+        hits.append((st, side))
+    return hits
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -377,9 +591,14 @@ def live_read(symbol, tf, candles):
     b = brain(symbol, tf)
     weights = {k: r.get('weight', 0) for k, r in (b or {}).get('rules', {}).items()} if b else {}
     learned = bool(b and sum(weights.values()) > 0)
+    regime_now = str(regime_of(f)[i])
+    if tf != '1d' and any(st.get('bias') == 'ai_daily' for st in (b or {}).get('setups') or []):
+        V['ai_daily'] = ai_daily_bias(symbol, [c['time'] for c in candles])
+    sess_now = session_of(np.array([c['time'] for c in candles]), tf)
+    sess_now = str(sess_now[i]) if sess_now is not None else None
     for r in rows:
         br = (b or {}).get('rules', {}).get(r['key']) or {}
-        r['weight'] = weights.get(r['key'], 0.0) if learned else 1.0
+        r['weight'] = round(weights.get(r['key'], 0.0) * condition_factor(br, regime_now, sess_now), 3) if learned else 1.0
         r['test'] = br.get('test')
     active = [r for r in rows if r['weight'] > 0 and r['text'] != 'no volume on this market']
     wsum = sum(r['weight'] for r in active) or 1
@@ -392,15 +611,19 @@ def live_read(symbol, tf, candles):
         pattern = next((p for p in b['patterns'] if p['key'] == key), None)
         if pattern:
             pattern = dict(pattern, text=describe_pattern(key))
+    setups = [dict(st, side='BUY' if sd > 0 else 'SELL', text=describe_setup(st))
+              for st, sd in matching_setups(b, V, i, regime_now, sess_now)]
     return {'score': round(float(score), 3), 'buy': buy, 'sell': sell, 'total': len(rows), 'learned': learned,
-            'rows': rows, 'pattern': pattern,
+            'rows': rows, 'pattern': pattern, 'regime': regime_now, 'session': sess_now, 'setups': setups,
             'brain': ({'years': b['years'], 'candles': b['candles'], 'built_at': b['built_at'], 'baseline': b['baseline'],
                        'ensemble': b.get('ensemble'), 'news': b.get('news') or {}} if b else None)}
 
 
-def build_all(log=print, tfs=('15m', '1h', '4h', '1d')):
+def build_all(log=print, tfs=('1d', '4h', '1h', '15m')):
+    """Daily first: the other brains use the daily brain's side (ai_daily_bias)."""
     done = []
-    for row in H.coverage():
+    rows = sorted(H.coverage(), key=lambda r: tfs.index(r['tf']) if r['tf'] in tfs else 99)
+    for row in rows:
         if row['tf'] in tfs and row['bars'] >= 1000:
             try:
                 build(row['symbol'], row['tf'], log=log)

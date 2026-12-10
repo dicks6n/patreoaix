@@ -1,5 +1,6 @@
 """
-python manage.py research XAUUSD --tf 15m,1h        build the brain from stored history and print what it learned
+python manage.py research XAUUSD --tf 1d,4h,1h,15m  build the brains from stored history and print what they learned
+                                                    (daily first: the others use the daily brain's side)
 python manage.py research --all                     every stored series (15m, 1h, 4h, 1d)
 python manage.py research XAUUSD --tf 15m --show    print a saved brain
 """
@@ -13,11 +14,11 @@ class Command(BaseCommand):
 
     def add_arguments(self, p):
         p.add_argument('symbols', nargs='?', default='')
-        p.add_argument('--tf', default='15m,1h')
+        p.add_argument('--tf', default='1d,4h,1h,15m')
         p.add_argument('--all', action='store_true')
         p.add_argument('--show', action='store_true')
 
-    def handle(self, *a, symbols='', tf='15m,1h', all=False, show=False, **kw):
+    def handle(self, *a, symbols='', tf='1d,4h,1h,15m', all=False, show=False, **kw):
         out = self.stdout.write
         if all:
             out(f"Built: {', '.join(R.build_all(log=out)) or 'nothing (no stored history)'}")

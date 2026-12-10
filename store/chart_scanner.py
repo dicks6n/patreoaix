@@ -56,7 +56,8 @@ WEIGHTS = {'trend': 18, 'ema200': 8, 'macd': 12, 'rsi': 9, 'structure': 14, 'sto
 SIGNAL_THRESHOLD = 20      # |blended score| needed for BUY / SELL
 # Bump when the result format changes: it is part of every cache key, so results cached by an older
 # version of this file are never served after an upgrade, and pages can tell which engine answered.
-ENGINE_VERSION = 'coach-4'
+ENGINE_VERSION = 'coach-5'
+BRAIN_SHARE = 0.3            # share of the history brains (daily AI side + proven setups) in the blended score
 
 
 def result_key(symbol, style, detail=False):
@@ -1124,6 +1125,50 @@ def entry_coach(symbol, main, higher, lower, price):
     return out
 
 
+REGIME_TEXT = {'trend_up': 'strong up-trend', 'trend_down': 'strong down-trend', 'range': 'range', 'wild': 'news-type volatility'}
+
+
+def _brain_read(symbol, tf):
+    """What the history brains say about the last closed candle (store/research.py), or None.
+
+    Measured on gold 2009-2026 (unseen 2021-2026 years): entries in the direction of the DAILY brain beat entries
+    against it on every timeframe (15m: -0.05R vs -0.11R per trade after costs, 1h: -0.01R vs -0.07R,
+    4h: +0.07R vs -0.03R). So the daily brain's side is the filter; the main-timeframe brain adds its proven
+    setups (if any passed train + test) and shows the big-money footprints on the chart as context."""
+    try:
+        from . import research
+        import time as _time
+        daily_b = research.brain(symbol, '1d')
+        daily_ok = bool(daily_b and ((daily_b.get('ensemble') or {}).get('test') or {}).get('avg_r', 0) > 0)
+        side = int(research.ai_daily_bias(symbol, [int(_time.time())])[0]) if daily_ok and tf != '1d' else 0
+        read = research.live_read(symbol, tf, candles_for(symbol, tf)['candles'])
+        if not daily_ok and not read:
+            return None
+        setups = (read or {}).get('setups') or []
+        score = side * 15.0
+        for st in setups:
+            score += (1 if st['side'] == 'BUY' else -1) * min(25.0, st['test']['avg_r'] * 100)
+        b = research.brain(symbol, tf) or {}
+        ens = (b.get('ensemble') or {}).get('test') or {}
+        if read and read.get('learned') and (ens.get('avg_r') or 0) > 0:
+            score += max(-30.0, min(30.0, read['score'] * 60))
+        foot = [r for r in (read or {}).get('rows', []) if r['group'] in ('Institutional', 'News') and abs(r['vote']) >= 0.3
+                and r['key'] not in ('htf_trend', 'discount', 'daily_open')]
+        dt = (daily_b or {}).get('ensemble', {}).get('test', {}) if daily_ok else {}
+        summary = (f"daily AI {'BUY' if side > 0 else 'SELL' if side < 0 else 'has no side'}"
+                   + (f" (its mix made {dt['avg_r']:+.2f}R/trade on {dt['n']} unseen daily trades)" if dt else '')
+                   + (f"; market is in a {REGIME_TEXT.get(read.get('regime'), read.get('regime'))}" if read else '')
+                   + (f", {read['session']} session" if read and read.get('session') else ''))
+        return {'score100': round(max(-100.0, min(100.0, score)), 1), 'daily_side': side, 'daily_test': dt or None,
+                'regime': (read or {}).get('regime'), 'session': (read or {}).get('session'),
+                'years': (daily_b or b).get('years'), 'summary': summary, 'big_money': foot,
+                'setups': [{k: st[k] for k in ('side', 'text', 'test', 'pos_years', 'years')} for st in setups],
+                'ensemble_test': ens or None}
+    except Exception as e:
+        logger.warning(f'brain read {symbol} {tf}: {e}')
+        return None
+
+
 def analyse(symbol, style='intraday', detail=False):
     symbol = symbol.upper()
     style = style if style in STYLES else 'intraday'
@@ -1151,11 +1196,21 @@ def analyse(symbol, style='intraday', detail=False):
     if not higher:
         blended = 0.8 * main['score'] + 0.2 * model_score
 
+    # what 17 years of history taught (store/research.py brain): indicators + institutional footprints,
+    # each trusted only in the market condition and session where it made money after costs
+    brain_read = _brain_read(symbol, main_tf)
+    if brain_read:
+        blended = (1 - BRAIN_SHARE) * blended + BRAIN_SHARE * brain_read['score100']
+
     if blended >= SIGNAL_THRESHOLD and hs > -SIGNAL_THRESHOLD:
         signal = 'BUY'
     elif blended <= -SIGNAL_THRESHOLD and hs < SIGNAL_THRESHOLD:
         signal = 'SELL'
     else:
+        signal = 'WAIT'
+    against_daily = bool(brain_read and brain_read['daily_side'] and signal in ('BUY', 'SELL')
+                         and (1 if signal == 'BUY' else -1) != brain_read['daily_side'])
+    if against_daily:                                 # 17 years: trades against the daily AI lose about twice as much
         signal = 'WAIT'
     agree = sum(1 for x in (main['score'], hs, model_score) if (x > 0) == (blended > 0) and abs(x) >= 10)
     confidence = int(round(min(95, 40 + abs(blended) * 0.45 + agree * 5)))
@@ -1167,6 +1222,18 @@ def analyse(symbol, style='intraday', detail=False):
     if prob is not None:
         reasons.insert(1, {'key': 'model', 'impact': round(model_score / 5, 1),
                            'text': f"Model: {prob * 100:.0f}% chance price moves up 1.5 ATR before down 1.5 ATR"})
+
+    if brain_read:
+        for row in brain_read['big_money'][:3]:
+            reasons.insert(0, {'key': 'inst:' + row['key'], 'impact': round(row['vote'] * 3, 1),
+                               'text': f"Big-money footprint: {row['text'].split(' · ', 1)[-1]}"})
+        for st in brain_read['setups'][:2]:
+            reasons.insert(0, {'key': 'setup', 'impact': 8 if st['side'] == 'BUY' else -8,
+                               'text': f"Proven setup ({st['side']}): {st['text']}: {st['test']['avg_r']:+.2f}R/trade on "
+                                       f"{st['test']['n']} unseen trades, up in {st['pos_years']} of {st['years']} years"})
+        reasons.insert(0, {'key': 'brain', 'impact': round(brain_read['score100'] / 5, 1),
+                           'text': f"History ({brain_read['years']} yrs): {brain_read['summary']}"
+                                   + ('. Signal held back: it runs against the daily AI.' if against_daily else '')})
 
     bt = main['backtest']
 
@@ -1216,6 +1283,11 @@ def analyse(symbol, style='intraday', detail=False):
         lean = 'BUY' if blended > 0 else 'SELL'
         res['lean'] = lean
         res['watch'] = trade_plan(symbol, lean, main, price)
+    if brain_read:
+        res['brain'] = {k: brain_read[k] for k in ('score100', 'daily_side', 'daily_test', 'regime', 'session', 'years',
+                                                   'summary', 'ensemble_test', 'setups')}
+        res['brain']['against_daily'] = against_daily
+        res['big_money'] = [{k: r[k] for k in ('key', 'name', 'vote', 'text')} for r in brain_read['big_money']]
     res['engine'] = ENGINE_VERSION
     try:
         res['coach'] = entry_coach(symbol, main, higher, lower, price)
