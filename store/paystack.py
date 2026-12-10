@@ -51,7 +51,10 @@ def configured():
 
 
 def deposits_on():
-    return configured() and _cfg('PAYSTACK_DEPOSITS', 'True') == 'True'
+    # Card deposits stay off (the deposit page shows "Coming soon") until CARD_DEPOSITS_ENABLED=True in .env.
+    # The Paystack code, the route and the webhook are all ready; only this switch hides them.
+    return (_cfg('CARD_DEPOSITS_ENABLED', 'False') == 'True' and configured()
+            and _cfg('PAYSTACK_DEPOSITS', 'True') == 'True')
 
 
 def currency():

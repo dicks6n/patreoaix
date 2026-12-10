@@ -651,6 +651,7 @@ def dashboard_view(request):
         'max_trade_amount': site_settings.max_trade_amount,
         'trading_enabled': site_settings.trading_enabled,
         'ai_gold': _ai_gold_summary(request.user),
+        'has_deposit': Transaction.objects.filter(user=request.user, transaction_type='DEPOSIT', status='completed').exists(),
     })
 
 

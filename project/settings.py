@@ -139,6 +139,8 @@ PAYSTACK_PUBLIC_KEY = os.getenv('PAYSTACK_PUBLIC_KEY', '')
 PAYSTACK_CURRENCY = os.getenv('PAYSTACK_CURRENCY', 'KES')
 PAYSTACK_USD_RATE = os.getenv('PAYSTACK_USD_RATE', '130')
 PAYSTACK_DEPOSITS = os.getenv('PAYSTACK_DEPOSITS', 'True')
+# Card deposits are shown as "Coming soon" until this is True (needs the Paystack keys above too).
+CARD_DEPOSITS_ENABLED = os.getenv('CARD_DEPOSITS_ENABLED', 'False')
 PAYSTACK_MIN_DEPOSIT = os.getenv('PAYSTACK_MIN_DEPOSIT', '10')
 PAYSTACK_MAX_DEPOSIT = os.getenv('PAYSTACK_MAX_DEPOSIT', '2000')
 PAYSTACK_CHANNELS = os.getenv('PAYSTACK_CHANNELS', 'card')
