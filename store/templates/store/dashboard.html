@@ -1,11 +1,7 @@
 {% extends 'base_dashboard.html' %}
 {% block message_toasts %}{% endblock %}
 {% block site_banners %}
-{% if p2p_attention %}
-<a href="{% url 'p2p_order' p2p_attention.ref %}" style="display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:14px;border-radius:12px;background:var(--px-accent);color:var(--px-accent-ink,#0b0e14);font-size:13px;font-weight:800">
-    <i class="fa-solid fa-bell"></i><span style="flex:1;min-width:0">{{ p2p_attention.text }}</span><span style="white-space:nowrap">Open order →</span>
-</a>
-{% endif %}
+{% include 'partials/p2p_attention.html' %}
 {% endblock site_banners %}
 {% load static %}
 

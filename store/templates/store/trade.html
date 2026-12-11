@@ -1,5 +1,6 @@
 <!-- trade_dashboard.html -->
 {% extends 'base_dashboard.html' %}
+{% block site_banners %}{% include 'partials/p2p_attention.html' %}{% endblock site_banners %}
 
 {% block title %}Live Trading - PATREOAIX{% endblock %}
 
@@ -484,6 +485,26 @@
     .mp-pl { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; }
     .mp-x { width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0; color: var(--px-dim); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); font-size: 15px; line-height: 1; }
     .mp-x:active { transform: scale(.9); }
+
+    /* ── Phones: BUY / SELL on the first screen (MT5 one-click style) ──
+       Order inside the chart card: symbol + timeframes → lot stepper + SELL / BUY → chart → open positions. */
+    @media (max-width: 1023px) {
+        #panel-chart > * { order: 0; }
+        #panel-chart > #trade-bar { order: 1; border-radius: 0 !important; border-width: 0 0 1px 0 !important; padding: 10px 12px !important; }
+        #panel-chart > #chart-container-pane { order: 2; }
+        #panel-chart > #mini-pos { order: 3; }
+        #panel-chart.chart-full > #trade-bar { order: 3; border-width: 1px 0 0 0 !important; }
+        #panel-chart:not(.chart-full) #chart-container-pane { height: max(280px, calc(100dvh - 520px)) !important; }
+        .tb-vol { padding: 0 2px 8px !important; }
+        /* the prices are already on SELL / BUY, so the extra bid / ask box goes */
+        .px-mob-quotes { display: none !important; }
+        /* compact account strip */
+        .trade-head { padding: 10px 12px !important; }
+        .trade-head #acct-metrics { margin-top: 8px; }
+        .trade-head .acct-more { margin-top: 4px; font-size: 10.5px; }
+        .mob-tabs .mobile-tab-btn { padding-top: 7px !important; padding-bottom: 7px !important; }
+        .space-y-5.trade-root > * + * { margin-top: 12px !important; }
+    }
 </style>
 
 
@@ -565,10 +586,10 @@
 </script>
 {{ trade_specs|default:""|json_script:"trade-specs" }}
 
-<div class="space-y-5 pb-4">
+<div class="space-y-5 pb-4 trade-root">
 
     <!-- TOP HEADER -->
-    <div class="trade-card p-4 sm:p-5">
+    <div class="trade-card trade-head p-4 sm:p-5">
         <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <span class="tr-brand text-base sm:text-lg font-extrabold tracking-wider text-amber-400 whitespace-nowrap">
@@ -755,7 +776,7 @@
                     </div>
                 </div>
 
-                <div class="flex md:hidden items-center justify-between gap-2 mt-2 bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/60">
+                <div class="px-mob-quotes flex md:hidden items-center justify-between gap-2 mt-2 bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800/60">
                     <div class="text-center flex-1">
                         <span class="text-[8px] text-slate-500 block uppercase">Bid</span>
                         <span id="chart-bid-mobile" class="font-mono font-bold text-emerald-400 text-xs">—</span>
