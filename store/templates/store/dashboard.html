@@ -1,5 +1,12 @@
 {% extends 'base_dashboard.html' %}
 {% block message_toasts %}{% endblock %}
+{% block site_banners %}
+{% if p2p_attention %}
+<a href="{% url 'p2p_order' p2p_attention.ref %}" style="display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:14px;border-radius:12px;background:var(--px-accent);color:var(--px-accent-ink,#0b0e14);font-size:13px;font-weight:800">
+    <i class="fa-solid fa-bell"></i><span style="flex:1;min-width:0">{{ p2p_attention.text }}</span><span style="white-space:nowrap">Open order →</span>
+</a>
+{% endif %}
+{% endblock site_banners %}
 {% load static %}
 
 {% block title %}Dashboard · PATREOAIX{% endblock %}
@@ -7,6 +14,26 @@
 
 {% block extra_head %}
 <style>
+    .db-hi { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; }
+    .db-hi b { font-weight: 800; }
+    .db-todo { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; -webkit-overflow-scrolling: touch; }
+    .db-todo::-webkit-scrollbar { display: none; }
+    .db-chip { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+               background: var(--px-panel); border: 1px solid var(--px-line); color: var(--px-text); white-space: nowrap; transition: border-color .15s; }
+    .db-chip:hover { border-color: var(--px-accent); }
+    .db-chip > i:first-child { color: var(--px-accent); }
+    .db-chip .db-go { font-size: 9px; color: var(--px-mute); }
+    .db-chip.gold { background: var(--px-accent); border-color: var(--px-accent); color: var(--px-accent-ink, #0b0e14); }
+    .db-chip.gold > i, .db-chip.gold .db-go { color: inherit; }
+    .db-chip.warn { border-color: var(--px-down); } .db-chip.warn > i:first-child { color: var(--px-down); }
+    .db-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 12px 8px; }
+    .db-grid a { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 6px 2px; border-radius: 12px; font-size: 11.5px; font-weight: 600; color: var(--px-dim); transition: color .12s, background-color .12s; }
+    .db-grid a:hover { color: var(--px-text); background: var(--px-hover); }
+    .db-grid i { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-size: 16px; color: var(--px-text);
+                 background: var(--px-panel-2); border: 1px solid var(--px-line-soft, var(--px-line)); }
+    .db-grid a:hover i { color: var(--px-accent); border-color: color-mix(in srgb, var(--px-accent) 45%, transparent); }
+    @media (max-width: 640px) { .db-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 10px; } }
+    @media (min-width: 1024px) { .db-grid { order: 99; } }
     .px-card { background: var(--px-panel); border: 1px solid var(--px-line); border-radius: 12px; box-shadow: var(--px-shadow); }
     .px-card-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--px-line); }
     .px-card-t { font-size: 13px; font-weight: 600; color: var(--px-text); display: flex; align-items: center; gap: 8px; }
@@ -111,10 +138,6 @@
 
 {% block content %}
 <div class="space-y-4 lg:space-y-5">
-    {% include 'partials/for_you.html' %}
-    {% include 'partials/p2p_banner.html' %}
-    {% if not has_deposit %}{% include 'partials/welcome_bonus.html' %}{% endif %}
-
     {% if messages %}
     <div class="space-y-2" id="px-flash">
         {% for message in messages %}
@@ -127,16 +150,30 @@
     </div>
     {% endif %}
 
-    <!-- Greeting -->
-    <div class="flex items-end justify-between gap-3 flex-wrap">
-        <div>
-            <p class="text-[13px] px-muted" id="px-greet">Welcome back</p>
-            <h2 class="text-xl sm:text-2xl font-semibold px-strong tracking-tight">{{ user.first_name|default:user.username }}</h2>
-        </div>
-        {% if not trading_enabled %}
-        <span class="px-pill" style="color:var(--px-down);border-color:var(--px-down-soft)"><i class="fa-solid fa-circle-pause text-[10px]"></i>Trading is paused by the platform</span>
+    <!-- Greeting: one line -->
+    <div class="db-hi">
+        <span><span class="px-muted" id="px-greet">Welcome back</span>, <b class="px-strong">{{ user.first_name|default:user.username }}</b></span>
+        {% if not trading_enabled %}<span class="px-pill" style="color:var(--px-down);border-color:var(--px-down-soft)"><i class="fa-solid fa-circle-pause text-[10px]"></i>Trading paused</span>{% endif %}
+    </div>
+
+    <!-- To-do chips (one line each, swipe on phones) -->
+    {% if kyc_status != 'APPROVED' or bonus_on and not has_deposit or not focus.goal %}
+    <div class="db-todo" role="list">
+        {% if kyc_status == 'PENDING' %}
+        <a role="listitem" class="db-chip" href="{% url 'kyc_status' %}"><i class="fa-solid fa-hourglass-half"></i>ID in review</a>
+        {% elif kyc_status == 'REJECTED' %}
+        <a role="listitem" class="db-chip warn" href="{% url 'kyc_status' %}"><i class="fa-solid fa-triangle-exclamation"></i>Re-submit ID<i class="fa-solid fa-chevron-right db-go"></i></a>
+        {% elif kyc_status != 'APPROVED' %}
+        <a role="listitem" class="db-chip" href="{% url 'kyc_status' %}"><i class="fa-solid fa-shield-halved"></i>Verify ID · 2 min<i class="fa-solid fa-chevron-right db-go"></i></a>
+        {% endif %}
+        {% if bonus_on and not has_deposit %}
+        <a role="listitem" class="db-chip gold" href="{% url 'funding_deposit' %}"><i class="fa-solid fa-gift"></i>{{ bonus_pct }}% deposit bonus<i class="fa-solid fa-chevron-right db-go"></i></a>
+        {% endif %}
+        {% if not focus.goal %}
+        <a role="listitem" class="db-chip" href="{% url 'welcome' %}"><i class="fa-solid fa-compass"></i>Pick your focus · +25 pts<i class="fa-solid fa-chevron-right db-go"></i></a>
         {% endif %}
     </div>
+    {% endif %}
 
     <!-- ═══ ROW 1 · PORTFOLIO + ACCOUNT HEALTH ═══ -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
@@ -145,7 +182,7 @@
             <div class="flex items-start justify-between gap-4">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <span class="px-label">Total portfolio value</span>
+                        <span class="px-label">Total balance</span>
                         <button type="button" onclick="toggleBalanceVisibility()" class="px-muted hover:opacity-80" aria-label="Hide balances">
                             <i id="px-eye" class="fa-regular fa-eye text-[12px]"></i>
                         </button>
@@ -155,7 +192,7 @@
                         <span class="text-sm font-medium px-dim">USD</span>
                     </div>
                     <p class="mt-1.5 text-[13px] px-dim">
-                        Floating P/L <span id="px-float" class="px-num font-semibold">—</span>
+                        P/L <span id="px-float" class="px-num font-semibold">—</span>
                         <span class="px-muted mx-1.5">·</span>
                         Equity <span id="px-equity-inline" class="px-num font-semibold px-strong" data-balance>—</span>
                     </p>
@@ -165,17 +202,16 @@
 
             <div class="px-hero-stats grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5">
                 <div class="px-stat">
-                    <div class="flex items-center justify-between"><span class="text-[12px] px-dim">Exchange wallet</span><i class="fa-solid fa-wallet text-[11px] px-muted"></i></div>
+                    <div class="flex items-center justify-between"><span class="text-[12px] px-dim">Wallet</span><i class="fa-solid fa-wallet text-[11px] px-muted"></i></div>
                     <p class="px-num text-lg font-semibold px-strong mt-1" data-balance data-v="{{ exchange_balance|default:0|stringformat:'s' }}">${{ exchange_balance|floatformat:2 }}</p>
                 </div>
                 <div class="px-stat">
-                    <div class="flex items-center justify-between"><span class="text-[12px] px-dim">Trading account</span><i class="fa-solid fa-chart-column text-[11px] px-muted"></i></div>
+                    <div class="flex items-center justify-between"><span class="text-[12px] px-dim">Trading</span><i class="fa-solid fa-chart-column text-[11px] px-muted"></i></div>
                     <p class="px-num text-lg font-semibold px-strong mt-1" data-balance data-v="{{ trading_balance|default:0|stringformat:'s' }}">${{ trading_balance|floatformat:2 }}</p>
                 </div>
                 <div class="px-stat">
-                    <div class="flex items-center justify-between"><span class="text-[12px] px-dim">Connected brokers</span><i class="fa-solid fa-building-columns text-[11px] px-muted"></i></div>
+                    <div class="flex items-center justify-between"><span class="text-[12px] px-dim">Brokers</span><i class="fa-solid fa-building-columns text-[11px] px-muted"></i></div>
                     <p class="px-num text-lg font-semibold px-strong mt-1" data-balance data-v="{{ broker_total|default:0|stringformat:'s' }}">${{ broker_total|floatformat:2 }}</p>
-                    <p class="text-[10px] px-muted mt-0.5">Real accounts only — demo not counted</p>
                 </div>
             </div>
 
@@ -186,6 +222,18 @@
                 <a href="{% url 'trade' %}" class="px-action"><i class="fa-solid fa-chart-line"></i>Trade</a>
             </div>
         </section>
+
+        <!-- Shortcuts: icon + one word (Binance-style grid) -->
+        <nav class="px-card db-grid" aria-label="Shortcuts">
+            <a href="{% url 'p2p' %}"><i class="fa-solid fa-people-arrows"></i>P2P</a>
+            <a href="{% url 'digits_trading' %}#agCard"><i class="fa-solid fa-bolt"></i>AI Gold</a>
+            <a href="{% url 'live_signals' %}"><i class="fa-solid fa-signal"></i>Signals</a>
+            <a href="{% url 'copy_trading' %}"><i class="fa-solid fa-copy"></i>Copy</a>
+            <a href="{% url 'funded' %}"><i class="fa-solid fa-trophy"></i>Funded</a>
+            <a href="{% url 'market_overview' %}"><i class="fa-solid fa-magnifying-glass-chart"></i>Scanner</a>
+            <a href="{% url 'price_alerts' %}"><i class="fa-solid fa-bell"></i>Alerts</a>
+            <a href="{% url 'academy' %}"><i class="fa-solid fa-graduation-cap"></i>Academy</a>
+        </nav>
 
         <a href="{% url 'digits_trading' %}#agCard" class="px-card px-ai lg:hidden" aria-label="AI Gold scalper settings">
             <span class="px-ai-ic"><i class="fa-solid fa-bolt"></i></span>
