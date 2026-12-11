@@ -1,0 +1,51 @@
+{% comment %}
+Gold edge glow when a notification arrives while the app is open (like Samsung edge lighting).
+   window.pxEdgeGlow() runs it; the service worker posts {type:'px-push'} on every push; the bell poll calls it too.
+   Outside the app, the phone's own edge lighting shows the push (its colour comes from the gold app icon).
+{% endcomment %}
+<style>
+    #px-edge { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: 0; border-radius: var(--px-edge-r, 0px); }
+    #px-edge.on { animation: pxEdgeFade var(--px-edge-t, 2.6s) ease forwards; }
+    /* soft gold light coming in from every edge */
+    #px-edge::before { content: ''; position: absolute; inset: 0; border-radius: inherit;
+        box-shadow: inset 0 0 18px 3px rgba(240,185,11,.85), inset 0 0 60px 10px rgba(240,185,11,.35); }
+    /* the bright line that runs around the screen */
+    #px-edge::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 3px;
+        background: conic-gradient(from var(--px-edge-a, 0deg), transparent 0deg, #fff3b0 18deg, #f0b90b 40deg, #c98a00 70deg,
+                    transparent 110deg, transparent 180deg, #fff3b0 198deg, #f0b90b 220deg, #c98a00 250deg, transparent 290deg);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+        filter: drop-shadow(0 0 6px rgba(240,185,11,.9)); }
+    #px-edge.on::after { animation: pxEdgeSpin 1.3s linear 2; }
+    @property --px-edge-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    @keyframes pxEdgeSpin { to { --px-edge-a: 360deg; } }
+    @keyframes pxEdgeFade { 0% { opacity: 0; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+    /* phones: follow the rounded screen corners */
+    @media (max-width: 820px) { #px-edge { --px-edge-r: 38px; } }
+    @media (display-mode: standalone) and (max-width: 820px) { #px-edge { --px-edge-r: 46px; } }
+    @media (prefers-reduced-motion: reduce) { #px-edge.on::after { animation: none; } }
+</style>
+<div id="px-edge" aria-hidden="true"></div>
+<script>
+(function () {
+    const el = document.getElementById('px-edge');
+    let last = 0;
+    function prefOn() { try { return localStorage.getItem('px_edge_glow') !== '0'; } catch (e) { return true; } }
+    window.pxEdgeGlow = function (opts) {
+        opts = opts || {};
+        if (!el || (!opts.force && !prefOn())) return;
+        const now = Date.now();
+        if (!opts.force && now - last < 1500) return;          // a burst of notifications glows once
+        last = now;
+        el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+        if (opts.vibrate !== false && navigator.vibrate) { try { navigator.vibrate([60, 50, 60]); } catch (e) {} }
+    };
+    window.pxEdgeGlowEnabled = prefOn;
+    window.pxSetEdgeGlow = function (on) { try { localStorage.setItem('px_edge_glow', on ? '1' : '0'); } catch (e) {} };
+    // pushes arriving while the app is open (service worker → page)
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('message', e => {
+            if (e.data && e.data.type === 'px-push' && document.visibilityState === 'visible') window.pxEdgeGlow();
+        });
+    }
+})();
+</script>

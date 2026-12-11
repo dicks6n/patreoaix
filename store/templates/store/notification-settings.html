@@ -52,6 +52,14 @@
     .nt-row .ri { width: 36px; height: 36px; border-radius: 11px; flex: none; display: flex; align-items: center; justify-content: center; background: var(--px-panel-2); color: var(--px-dim); font-size: 14px; }
     .nt-row .tx { flex: 1; min-width: 0; } .nt-row .tx b { display: block; font-size: 13.5px; color: var(--px-text); } .nt-row .tx small { display: block; font-size: 12px; color: var(--px-mute); margin-top: 2px; }
     .nt-sw { position: relative; width: 46px; height: 28px; flex: none; }
+    .nt-how { margin-top: 8px; border: 1px solid var(--px-line); border-radius: 12px; background: var(--px-panel-2); }
+    .nt-how summary { cursor: pointer; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--px-text); list-style: none; display: flex; gap: 8px; align-items: center; }
+    .nt-how summary::-webkit-details-marker { display: none; }
+    .nt-how summary::after { content: '+'; margin-left: auto; color: var(--px-mute); font-weight: 800; }
+    .nt-how[open] summary::after { content: '−'; }
+    .nt-how summary i { color: #f0b90b; width: 16px; text-align: center; }
+    .nt-how ol { margin: 0; padding: 0 14px 12px 30px; font-size: 12.5px; color: var(--px-dim); line-height: 1.6; list-style: decimal; }
+    .nt-row .tx .nt-how b { display: inline; font-size: inherit; color: var(--px-text); }
     .nt-sw input { opacity: 0; width: 0; height: 0; position: absolute; }
     .nt-sw span { position: absolute; inset: 0; border-radius: 28px; background: var(--px-panel-2); border: 1px solid var(--px-line); transition: .2s; cursor: pointer; }
     .nt-sw span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
@@ -147,6 +155,31 @@
             <div class="nt-row"><span class="ri"><i class="fa-solid fa-comment-sms"></i></span><div class="tx"><b>SMS alerts</b><small>{% if user_profile.phone_number %}To {{ user_profile.phone_number }} · money movements and security{% else %}<a href="{% url 'profile' %}#personal" style="color:var(--px-accent);font-weight:700">Add your phone</a> to get SMS{% endif %}</small></div><label class="nt-sw"><input type="checkbox" name="sms" {% if user_profile.sms_opt_in and user_profile.phone_number %}checked{% endif %} {% if not user_profile.phone_number %}disabled{% endif %}><span></span></label></div>
         </div>
 
+        <div class="nt-card" id="ntGlow">
+            <div class="nt-h"><h2><i class="fa-solid fa-wand-magic-sparkles"></i> Gold edge lighting</h2>
+                <p>A gold light runs around the edges of your screen when a notification arrives.</p></div>
+            <div class="nt-row"><span class="ri" style="color:#f0b90b"><i class="fa-solid fa-border-all"></i></span>
+                <div class="tx"><b>Glow while the app is open</b><small>Gold line around the screen + a short buzz on every new notification</small>
+                    <button type="button" class="nt-btn ghost sm" id="ntGlowTry" style="margin-top:8px"><i class="fa-solid fa-play"></i> Preview the glow</button></div>
+                <label class="nt-sw"><input type="checkbox" id="ntGlowOn" checked><span></span></label></div>
+            <div class="nt-row" style="align-items:flex-start"><span class="ri"><i class="fa-solid fa-mobile-screen"></i></span>
+                <div class="tx"><b>When the app is closed or the screen is off</b>
+                    <small>Your phone draws that light itself, so it is set once in the phone's settings. The PATREOAIX icon is gold, so phones that pick the colour from the app ("Auto") glow gold already.</small>
+                    <details class="nt-how"><summary><i class="fa-brands fa-android"></i> Samsung Galaxy</summary>
+                        <ol><li>Settings → <b>Notifications</b> → <b>Notification pop-up style</b> → <b>Brief</b>.</li>
+                            <li><b>Edge lighting style</b> → <b>Colour</b> → pick gold (or <b>Auto</b>: it uses the gold PATREOAIX icon).</li>
+                            <li>In <b>Apps to show as brief</b>, make sure <b>PATREOAIX</b> is on (or <b>Chrome</b> if you use the site in Chrome).</li>
+                            <li>For the glow with the screen off: Settings → <b>Lock screen and AOD</b> → <b>Always On Display</b> on.</li></ol></details>
+                    <details class="nt-how"><summary><i class="fa-solid fa-mobile-screen-button"></i> Xiaomi, Redmi, POCO, OnePlus, OPPO, realme, vivo, Honor</summary>
+                        <ol><li>Open Settings and search <b>edge lighting</b>, <b>notification lighting</b>, <b>Aurora light</b> or <b>Horizon light</b> (the name depends on the brand).</li>
+                            <li>Turn it on for <b>PATREOAIX</b> (or <b>Chrome</b>) and choose gold / yellow if colours are offered.</li></ol></details>
+                    <details class="nt-how"><summary><i class="fa-brands fa-google"></i> Google Pixel and other Android 14+</summary>
+                        <ol><li>Settings → <b>Accessibility</b> → <b>Flash notifications</b> → <b>Screen flash</b> → choose the <b>yellow</b> colour.</li></ol></details>
+                    <details class="nt-how"><summary><i class="fa-brands fa-apple"></i> iPhone</summary>
+                        <ol><li>iPhones have no edge lighting. Closest: Settings → <b>Accessibility</b> → <b>Audio &amp; Visual</b> → <b>LED Flash for Alerts</b>. Inside the app, the gold glow above works.</li></ol></details>
+                </div></div>
+        </div>
+
         <div class="nt-card">
             <div class="nt-h"><h2><i class="fa-solid fa-layer-group"></i> What pops up</h2><p>Everything is always kept in your inbox; these only decide what appears on your phone.</p></div>
             {% for key, title, desc, icon, on in categories %}
@@ -169,6 +202,13 @@
 (function () {
     // tabs (#inbox / #settings)
     const tabs = [...document.querySelectorAll('.nt-tabs a')], panes = [...document.querySelectorAll('.nt-pane')];
+    (function () {
+        const on = document.getElementById('ntGlowOn'), go = document.getElementById('ntGlowTry');
+        if (!on) return;
+        try { on.checked = localStorage.getItem('px_edge_glow') !== '0'; } catch (e) {}
+        on.addEventListener('change', () => { try { localStorage.setItem('px_edge_glow', on.checked ? '1' : '0'); } catch (e) {} if (on.checked && window.pxEdgeGlow) window.pxEdgeGlow({ force: true }); });
+        go.addEventListener('click', () => window.pxEdgeGlow && window.pxEdgeGlow({ force: true }));
+    })();
     function show(name, push) {
         if (!panes.some(p => p.dataset.pane === name)) name = 'inbox';
         tabs.forEach(t => t.classList.toggle('on', t.dataset.tab === name));

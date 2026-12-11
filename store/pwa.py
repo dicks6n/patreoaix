@@ -18,7 +18,7 @@ from django.templatetags.static import static
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-APP_VERSION = '2026-11-01.2'          # bump to make installed apps refresh their cache
+APP_VERSION = '2026-12-11.1'          # bump to make installed apps refresh their cache
 
 
 def _icon(path):
@@ -111,11 +111,15 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'PATREOAIX', body: e.data ? e.data.text() : '' }; }
   // like a messaging app: heads-up banner with sound and vibration, the app icon, a white status-bar icon,
   // one stack per P2P order (tag), important ones stay until opened, and an Open button
-  e.waitUntil(self.registration.showNotification(d.title || 'PATREOAIX', {
+  // the phone's edge lighting (Samsung "Auto" colour) takes its colour from the gold app icon; an open app also
+  // runs its own gold edge glow (partials/edge_glow.html) when told about the push
+  const tellOpenApp = clients.matchAll({ type: 'window', includeUncontrolled: true })
+    .then(list => list.forEach(c => c.postMessage({ type: 'px-push', title: d.title || '', url: d.url || '/' })));
+  e.waitUntil(Promise.all([tellOpenApp, self.registration.showNotification(d.title || 'PATREOAIX', {
     body: d.body || '', icon: __ICON__, badge: __BADGE__, tag: d.tag || ('px-' + Date.now()), data: { url: d.url || '/' },   // renotify needs a tag
     vibrate: [200, 100, 200], renotify: true, silent: false, requireInteraction: !!d.sticky, timestamp: Date.now(),
     actions: [{ action: 'open', title: d.url && d.url.indexOf('/p2p/') === 0 ? 'Open order' : 'Open' }],
-  }));
+  })]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

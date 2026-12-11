@@ -1549,6 +1549,7 @@
                 if (!data.success) return;
                 if (notifUnread !== null && data.unread_count > notifUnread && data.notifications.length) {
                     showMarketToast(data.notifications[0].title, 'info');
+                    if (window.pxEdgeGlow) window.pxEdgeGlow();
                 }
                 notifUnread = data.unread_count;
                 updateNotifBadge(data.unread_count);
@@ -1633,5 +1634,6 @@
     {% include 'partials/pwa_js.html' %}
 {% include 'partials/cookie_consent.html' %}
 {% include 'partials/app_lock_js.html' %}
+{% include 'partials/edge_glow.html' %}
 </body>
 </html>
