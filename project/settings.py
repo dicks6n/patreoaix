@@ -258,6 +258,7 @@ TEMPLATES = [
                 'store.context_processors.membership',
                 'store.context_processors.promos',
                 'store.context_processors.p2p_attention',
+                'store.nav.nav',             # sidebar sections + the tabs row inside each page
   #
             ],
         },

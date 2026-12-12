@@ -1,0 +1,11 @@
+{% comment %}
+The pages of the current section, as a row of tabs at the top of the page
+(like "Open positions · Pending · History" in broker apps). The sidebar only lists
+the sections; this row links the pages inside them, always visible.
+{% endcomment %}
+{% if px_section_pages %}
+<nav class="px-stabs" aria-label="Pages in this section">
+    {% for p in px_section_pages %}<a href="{{ p.url }}" class="{% if p.name == px_page %}on{% endif %}"{% if p.name == px_page %} aria-current="page"{% endif %}>{{ p.label }}</a>{% endfor %}
+</nav>
+<script>(function(){var n=document.querySelector('.px-stabs .on');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest',inline:'center'});})();</script>
+{% endif %}

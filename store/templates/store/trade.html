@@ -486,24 +486,72 @@
     .mp-x { width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0; color: var(--px-dim); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10); font-size: 15px; line-height: 1; }
     .mp-x:active { transform: scale(.9); }
 
-    /* ── Phones: BUY / SELL on the first screen (MT5 one-click style) ──
-       Order inside the chart card: symbol + timeframes → lot stepper + SELL / BUY → chart → open positions. */
+    /* ── Phones: simple broker-app layout ──
+       balance pill → symbol (tap = picker sheet) → big chart → timeframes → SELL | spread | BUY → positions / ticket chips */
+    .th-pill, .tb-spread, .sym-back { display: none; }
     @media (max-width: 1023px) {
-        #panel-chart > * { order: 0; }
-        #panel-chart > #trade-bar { order: 1; border-radius: 0 !important; border-width: 0 0 1px 0 !important; padding: 10px 12px !important; }
-        #panel-chart > #chart-container-pane { order: 2; }
-        #panel-chart > #mini-pos { order: 3; }
-        #panel-chart.chart-full > #trade-bar { order: 3; border-width: 1px 0 0 0 !important; }
-        #panel-chart:not(.chart-full) #chart-container-pane { height: max(280px, calc(100dvh - 520px)) !important; }
-        .tb-vol { padding: 0 2px 8px !important; }
-        /* the prices are already on SELL / BUY, so the extra bid / ask box goes */
-        .px-mob-quotes { display: none !important; }
-        /* compact account strip */
-        .trade-head { padding: 10px 12px !important; }
-        .trade-head #acct-metrics { margin-top: 8px; }
-        .trade-head .acct-more { margin-top: 4px; font-size: 10.5px; }
-        .mob-tabs .mobile-tab-btn { padding-top: 7px !important; padding-bottom: 7px !important; }
-        .space-y-5.trade-root > * + * { margin-top: 12px !important; }
+        #px-ticker, .px-stabs { display: none !important; }
+        .space-y-5.trade-root { display: flex; flex-direction: column; gap: 12px; }
+        .space-y-5.trade-root > * { margin-top: 0 !important; }
+        .trade-root > .mob-tabs { order: 5; }
+
+        /* top: one balance pill; numbers on tap */
+        html main #trade-head.trade-card { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .trade-head #ws-status-badge, .trade-head .acct-more { display: none !important; }
+        .th-pill { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 6px; border-radius: 999px; font: 800 16px 'JetBrains Mono', monospace;
+                   color: var(--px-text); background: var(--px-panel-2, rgba(255,255,255,.06)); border: 1px solid var(--px-line); }
+        .th-pill .r { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; font: 800 12px Inter, sans-serif; background: #0ecb81; color: #fff; }
+        .th-pill .cv { font-size: 10px; color: var(--px-mute); transition: transform .2s; }
+        .trade-head.open .th-pill .cv { transform: rotate(180deg); }
+        .trade-head #acct-metrics { display: none; margin-top: 10px; }
+        .trade-head.open #acct-metrics { display: grid; }
+        .trade-head.open #acct-metrics .acct-m.more { display: block; }
+        #copy-trade-btn { padding: 0 !important; width: 42px; height: 42px; justify-content: center; border-radius: 999px !important; }
+        #copy-trade-btn > span:not([id]):not(.absolute) { display: none; }
+        .th-wallet { width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; color: var(--px-text); background: var(--px-panel-2, rgba(255,255,255,.06)); border: 1px solid var(--px-line); }
+
+        /* chart card: header rows become siblings so the timeframes can sit under the chart */
+        #panel-chart > .ch-head { display: contents; }
+        #panel-chart .ch-title { order: 0; padding: 12px 14px 8px; }
+        #panel-chart > #chart-container-pane { order: 1; }
+        #panel-chart .ch-tools { order: 2; margin: 0 !important; padding: 8px 10px; }
+        #panel-chart > #trade-bar { order: 3; border-radius: 0 !important; border-width: 0 !important; padding: 4px 12px 12px !important; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        #panel-chart > #mini-pos { order: 4; }
+        #panel-chart.chart-full > #trade-bar { padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+        #panel-chart:not(.chart-full) #chart-container-pane { height: max(240px, calc(100dvh - 470px)) !important; }
+        .px-mob-quotes, #chart-type-toggle, #alert-tool-btn, #volume-toggle-btn { display: none !important; }
+        #active-chart-title { font-size: 20px !important; font-weight: 800; cursor: pointer; }
+        #active-chart-title > span { display: none; }
+        #active-chart-title::after { content: "\25BE"; margin-left: 6px; font-size: 14px; color: var(--px-mute); }
+        .ch-title .min-w-0 { cursor: pointer; }
+        .ch-tools .timeframe-btn { padding: 6px 12px !important; font-size: 12.5px; font-weight: 700; border-radius: 999px !important; }
+        .ch-tools .mobile-tabs-scroll { border: 0 !important; background: none !important; }
+
+        /* SELL | spread | BUY, prices big */
+        #trade-bar .grid { position: relative; gap: 10px !important; }
+        #trade-bar .execution-btn { padding-top: 10px !important; padding-bottom: 10px !important; border-radius: 16px !important; }
+        #trade-bar .execution-btn i { display: none; }
+        #trade-bar .execution-btn .uppercase { font-size: 12px; letter-spacing: .08em; opacity: .9; }
+        #buy-price-display, #sell-price-display { font-size: 19px !important; font-weight: 800; opacity: 1 !important; }
+        .tb-spread { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; min-width: 44px; padding: 4px 8px; border-radius: 10px;
+                     text-align: center; font: 800 12px 'JetBrains Mono', monospace; color: var(--px-text); background: var(--px-panel, #12141c); border: 1px solid var(--px-line); }
+        .tb-vol { padding: 0 2px 10px !important; }
+
+        /* Chart · Positions · Order ticket · Markets as pill chips under everything */
+        html main div.trade-card.mob-tabs { padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .mob-tabs > .grid { display: flex !important; gap: 8px !important; overflow-x: auto; scrollbar-width: none; }
+        .mob-tabs .mobile-tab-btn { flex: none; flex-direction: row !important; height: 38px; padding: 0 16px !important; border-radius: 999px !important; font-size: 13px !important;
+                                    background: var(--px-panel-2, rgba(255,255,255,.06)); border: 1px solid var(--px-line) !important; box-shadow: none !important; }
+        .mob-tabs .mobile-tab-btn > i { display: none; }
+        .mob-tabs .mobile-tab-btn.bg-slate-800 { background: var(--px-text) !important; color: var(--px-bg, #0b0e14) !important; }
+        #mob-pos-count { position: static !important; margin-left: 6px; }
+        #tab-btn-chart { order: 0; } #tab-btn-positions { order: 1; } #tab-btn-ticket { order: 2; } #tab-btn-watchlist { order: 3; }
+
+        /* symbol picker as a bottom sheet */
+        #panel-watchlist.sym-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 96; height: auto !important; max-height: 72dvh; display: flex !important;
+                                     border-radius: 22px 22px 0 0 !important; padding-bottom: env(safe-area-inset-bottom); animation: symUp .22s ease-out; }
+        .sym-back.on { display: block; position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.5); }
+        @keyframes symUp { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
     }
 </style>
 
@@ -589,9 +637,10 @@
 <div class="space-y-5 pb-4 trade-root">
 
     <!-- TOP HEADER -->
-    <div class="trade-card trade-head p-4 sm:p-5">
+    <div class="trade-card trade-head p-4 sm:p-5" id="trade-head">
         <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
+                <button type="button" class="th-pill" onclick="document.getElementById('trade-head').classList.toggle('open')" aria-label="Account numbers"><span class="r">R</span><span id="th-pill-eq">${{ total_balance|floatformat:2|default:"0.00" }}</span><i class="fa-solid fa-chevron-down cv"></i></button>
                 <span class="tr-brand text-base sm:text-lg font-extrabold tracking-wider text-amber-400 whitespace-nowrap">
                     PATREO<span class="text-white">AIX</span>
                 </span>
@@ -606,6 +655,7 @@
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
+                <a href="{% url 'funding_deposit' %}" class="th-wallet lg:hidden" aria-label="Deposit"><i class="fa-solid fa-wallet"></i></a>
                 <button onclick="toggleWatchlist()" id="watchlist-toggle-btn" class="hidden lg:flex bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium px-3 py-1.5 rounded-xl transition text-xs items-center gap-1.5 border border-slate-700">
                     <i class="fa-solid fa-chart-simple text-[10px]"></i>
                     <span>Watchlist</span>
@@ -651,7 +701,7 @@
         <div class="grid grid-cols-4 gap-1">
             <button onclick="switchMobileTab('watchlist')" id="tab-btn-watchlist" class="mobile-tab-btn px-1 py-2.5 rounded-xl text-[9px] font-bold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
                 <i class="fa-solid fa-list text-sm"></i>
-                <span>Watch</span>
+                <span>Markets</span>
             </button>
             <button onclick="switchMobileTab('chart')" id="tab-btn-chart" class="mobile-tab-btn px-1 py-2.5 rounded-xl text-[9px] font-bold bg-slate-800 text-amber-400 border border-slate-700 transition flex flex-col items-center gap-1">
                 <i class="fa-solid fa-chart-line text-sm"></i>
@@ -659,7 +709,7 @@
             </button>
             <button onclick="switchMobileTab('ticket')" id="tab-btn-ticket" class="mobile-tab-btn px-1 py-2.5 rounded-xl text-[9px] font-bold text-slate-400 hover:text-white transition flex flex-col items-center gap-1">
                 <i class="fa-solid fa-ticket text-sm"></i>
-                <span>Ticket</span>
+                <span>Order ticket</span>
             </button>
             <button onclick="switchMobileTab('positions')" id="tab-btn-positions" class="mobile-tab-btn px-1 py-2.5 rounded-xl text-[9px] font-bold text-slate-400 hover:text-white transition flex flex-col items-center gap-1 relative">
                 <i class="fa-solid fa-briefcase text-sm"></i>
@@ -679,7 +729,7 @@
                     <i class="fa-solid fa-list text-amber-400"></i>
                     Market Watchlist
                 </h3>
-                <button onclick="toggleWatchlist()" class="lg:hidden text-slate-400 hover:text-white text-xs w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center">
+                <button onclick="switchMobileTab('chart')" aria-label="Close" class="lg:hidden text-slate-400 hover:text-white text-xs w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -698,9 +748,9 @@
 
         <!-- CHART -->
         <main id="panel-chart" class="mobile-panel lg:col-span-2 trade-card flex flex-col shadow-xl overflow-hidden h-[500px] lg:h-[620px]">
-            <div class="border-b border-slate-800/60 px-3 sm:px-4 py-2.5 shrink-0">
-                <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
+            <div class="ch-head border-b border-slate-800/60 px-3 sm:px-4 py-2.5 shrink-0">
+                <div class="ch-title flex items-center justify-between gap-2">
+                    <div class="min-w-0" onclick="openSymSheet()">
                         <h2 id="active-chart-title" class="font-bold text-xs sm:text-sm tracking-wide text-white truncate">
                             XAU/USD <span class="text-[10px] text-slate-400 font-normal">Spot Gold</span>
                         </h2>
@@ -729,7 +779,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 mt-2 flex-wrap">
+                <div class="ch-tools flex items-center justify-between gap-2 mt-2 flex-wrap">
                     <div class="mobile-tabs-scroll flex gap-1 text-[10px] bg-slate-950 border border-slate-800 rounded-lg p-0.5">
                         <button onclick="changeTimeframe('1m')" class="timeframe-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition whitespace-nowrap">1m</button>
                         <button onclick="changeTimeframe('5m')" class="timeframe-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white transition whitespace-nowrap">5m</button>
@@ -816,6 +866,7 @@
                     </span>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
+                    <span class="tb-spread" id="tb-spread" aria-label="Spread">—</span>
                     <button id="buy-btn" onclick="placeOrder('BUY')"
                             class="execution-btn btn-touch bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-bold py-4 rounded-2xl text-xs sm:text-sm transition shadow-lg shadow-emerald-600/30 flex flex-col items-center justify-center gap-0.5">
                         <span class="flex items-center gap-1.5">
@@ -4937,5 +4988,31 @@ document.getElementById('order-symbol').addEventListener('change', function() {
 document.getElementById('notify-me-btn')?.addEventListener('click', () => {
     showToast(`🔔 We'll email you when ${currentSelectedSymbol} reopens`, 'info');
 });
+</script>
+<script>
+/* phones: symbol picker sheet, balance pill and spread chip */
+function openSymSheet() {
+    if (window.innerWidth >= 1024) return;
+    const wl = document.getElementById('panel-watchlist'); if (!wl) return;
+    let back = document.getElementById('sym-back');
+    if (!back) { back = document.createElement('div'); back.id = 'sym-back'; back.className = 'sym-back'; back.onclick = closeSymSheet; document.body.appendChild(back); }
+    back.classList.add('on'); wl.classList.remove('hidden'); wl.classList.add('flex', 'sym-sheet');
+}
+function closeSymSheet() {
+    const wl = document.getElementById('panel-watchlist'), back = document.getElementById('sym-back');
+    if (back) back.classList.remove('on');
+    if (wl && wl.classList.contains('sym-sheet')) { wl.classList.remove('sym-sheet', 'flex'); wl.classList.add('hidden'); }
+}
+(function () {
+    const orig = window.switchMobileTab;
+    if (typeof orig === 'function') window.switchMobileTab = function (t) { closeSymSheet(); return orig.apply(this, arguments); };
+    const pill = document.getElementById('th-pill-eq'), eq = document.getElementById('header-equity'),
+          spr = document.getElementById('tb-spread'), src = document.getElementById('chart-spread-mobile') || document.getElementById('chart-spread');
+    setInterval(function () {
+        if (document.hidden) return;
+        if (pill && eq && pill.textContent !== eq.textContent) pill.textContent = eq.textContent;
+        if (spr && src && spr.textContent !== src.textContent) spr.textContent = src.textContent;
+    }, 500);
+})();
 </script>
 {% endblock %}
