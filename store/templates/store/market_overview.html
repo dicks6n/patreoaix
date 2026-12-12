@@ -227,6 +227,38 @@
     .co-scr:hover { filter: brightness(1.08); }
     .co-scr .ic { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--px-accent); color: #0b0e14; flex-shrink: 0; font-size: 12px; }
     .co-scr b { display: block; font-size: 13px; } .co-scr small { display: block; font-size: 11px; color: var(--px-dim); line-height: 1.35; }
+
+    /* ── phones: a clean market list; tap a market for its signal, then AI scrutiny ── */
+    .mo-ph, .r-name, .r-badge, .d-more-btn { display: none; }
+    .mo-dt-flex { display: flex; }
+    @media (max-width: 1023px) {
+        .mo-ph { display: inline; } .mo-dt, .mo-hide, .mo-dt-flex { display: none !important; }
+        #ai-scan span { display: none; } #ai-scan { width: 40px; padding: 0; justify-content: center; }
+        #ai-kind { background: none; border: 0; gap: 8px; padding: 0; }
+        #ai-kind button { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--px-line); background: var(--px-panel-2); font-weight: 700; }
+        #ai-kind button.on { background: var(--px-text); color: var(--px-bg, #0b0e14); border-color: var(--px-text); }
+        #ai-list .row { grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+        #ai-list .row .sym-ic { width: 38px; height: 38px; border-radius: 999px; }
+        #ai-list .r-sig, #ai-list .r-grade, #ai-list .r-chips, #ai-list .r-why, #ai-list .r-meter, #ai-list .r-rr { display: none !important; }
+        #ai-list .r-name { display: block; font-size: 11.5px; color: var(--px-mute); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #ai-list [data-live] { font-size: 14px !important; font-weight: 700; }
+        .r-badge { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+        .r-badge.BUY { color: var(--px-up); background: var(--px-up-soft, rgba(14,203,129,.14)); }
+        .r-badge.SELL { color: var(--px-down); background: var(--px-down-soft, rgba(246,70,93,.14)); }
+        .r-badge.WAIT { color: var(--px-mute); background: var(--px-panel-2); }
+
+        /* detail: signal + trade, then AI scrutiny, the rest on tap */
+        html #ai-detail.px-card { background: var(--px-bg, #0b0e14) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; }
+        #d-body { display: flex; flex-direction: column; gap: 14px; }
+        #d-body > * { margin-top: 0 !important; }
+        #d-body .d-more-box { display: none; }
+        #d-body.more .d-more-box { display: block; }
+        #d-body > .d-plan-box { order: 0; } #d-body > #d-actions { order: 1; } #d-body > #co-scrutiny { order: 2; margin-top: 0; }
+        #d-body > .d-more-btn { order: 3; } #d-body > .d-more-box { order: 4; }
+        .d-more-btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--px-dim); border: 1px solid var(--px-line); background: none; }
+        .d-more-btn i { font-size: 10px; transition: transform .2s; } #d-body.more .d-more-btn i { transform: rotate(180deg); }
+        #ai-detail-body .px-card-h + div .flex.items-center.gap-3 > span { display: none; }
+    }
 </style>
 {% endblock %}
 
@@ -237,11 +269,11 @@
     <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
             <div class="flex items-center gap-2.5">
-                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight px-strong">AI Market Analyst</h2>
-                <span class="sig WAIT" style="height:22px;font-size:10px"><i class="fa-solid fa-microchip"></i>12 models + entry coach</span>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight px-strong"><span class="mo-ph">Markets</span><span class="mo-dt">AI Market Analyst</span></h2>
+                <span class="sig WAIT mo-dt" style="height:22px;font-size:10px"><i class="fa-solid fa-microchip"></i>12 models + entry coach</span>
             </div>
-            <p class="text-[13px] mt-1 px-dim max-w-2xl">Reads live candles on three timeframes like a trader would: trend and structure, how deep the pullback is, where the best entry zone is, whether price has confirmed the turn, the news, the session and the spread. Then it tells you to wait, get ready, or enter, and explains why.</p>
-            <p class="text-[11px] mt-2 px-muted flex items-center gap-2" id="cf-worker"><span class="cf-dot" style="background:var(--px-mute)"></span>Checking the background scanner…</p>
+            <p class="text-[13px] mt-1 px-dim max-w-2xl mo-dt">Reads live candles on three timeframes like a trader would: trend and structure, how deep the pullback is, where the best entry zone is, whether price has confirmed the turn, the news, the session and the spread. Then it tells you to wait, get ready, or enter, and explains why.</p>
+            <p class="text-[11px] mt-2 px-muted items-center gap-2 mo-dt-flex" id="cf-worker"><span class="cf-dot" style="background:var(--px-mute)"></span>Checking the background scanner…</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <div class="px-seg" id="ai-style" role="tablist" aria-label="Trading style">
@@ -250,7 +282,7 @@
                 <button data-style="swing" title="4H chart · 1H entry · Daily trend">Swing</button>
                 <button data-style="position" title="Daily chart · 4H entry · Weekly trend">Position</button>
             </div>
-            <div class="relative">
+            <div class="relative mo-dt">
                 <button id="cf-alerts" type="button" class="px-btn px-btn-ghost" aria-haspopup="true" aria-expanded="false" title="Get notified when the background scanner finds a strong setup"><i class="fa-regular fa-bell text-[11px]"></i><span>Alerts: off</span></button>
                 <div id="cf-pop" class="px-card cf-pop hidden" role="dialog" aria-label="Signal alerts">
                     <div class="flex items-center justify-between mb-2">
@@ -266,16 +298,16 @@
                     <p id="cf-pop-note" class="text-[11px] px-muted mt-2"></p>
                 </div>
             </div>
-            <button id="ai-auto" type="button" class="px-btn px-btn-ghost" title="Rescan automatically"><i class="fa-solid fa-clock-rotate-left text-[11px]"></i><span>Auto: off</span></button>
+            <button id="ai-auto" type="button" class="px-btn px-btn-ghost mo-dt" title="Rescan automatically"><i class="fa-solid fa-clock-rotate-left text-[11px]"></i><span>Auto: off</span></button>
             <button id="ai-scan" type="button" class="px-btn px-btn-primary"><i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i><span>Scan markets</span></button>
         </div>
     </div>
 
     <!-- Top signal (filled by the scan) -->
-    <section class="px-card sh hidden" id="sig-hero" aria-live="polite"></section>
+    <section class="px-card sh hidden mo-hide" id="sig-hero" aria-live="polite"></section>
 
     <!-- Summary -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mo-hide">
         <div class="px-card px-stat"><div class="k">Markets scanned</div><div class="v px-num" id="st-count">—</div></div>
         <div class="px-card px-stat"><div class="k">Buy setups</div><div class="v px-num px-up" id="st-buy">—</div></div>
         <div class="px-card px-stat"><div class="k">Sell setups</div><div class="v px-num px-down" id="st-sell">—</div></div>
@@ -284,7 +316,7 @@
     </div>
 
     <!-- ═══ ENTRY RADAR ═══ -->
-    <section class="px-card overflow-hidden" id="radar">
+    <section class="px-card overflow-hidden mo-hide" id="radar">
         <div class="px-card-h flex-wrap">
             <div class="px-card-t"><i class="fa-solid fa-crosshairs" style="color:var(--px-accent)"></i>Entry radar <span class="text-[11px] px-muted font-normal hidden sm:inline">where every trend is in its pullback</span></div>
             <div class="flex items-center gap-2 text-[11px] px-muted flex-wrap" id="radar-sum"></div>
@@ -307,13 +339,13 @@
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-[11px] px-muted"></i>
                         <input id="ai-search" type="text" placeholder="Search" class="px-input w-full" style="padding-left:30px">
                     </div>
-                    <select id="ai-show" class="px-select" aria-label="Show">
+                    <select id="ai-show" class="px-select mo-dt" aria-label="Show">
                         <option value="entry">Ready / in zone</option>
                         <option value="signals">Signals only</option>
                         <option value="strong">Strong (A / A+)</option>
                         <option value="all">All markets</option>
                     </select>
-                    <select id="ai-min" class="px-select" aria-label="Minimum strength">
+                    <select id="ai-min" class="px-select mo-dt" aria-label="Minimum strength">
                         <option value="0">Any strength</option>
                         <option value="60">60+</option>
                         <option value="70">70+</option>
@@ -355,8 +387,8 @@
                 </div>
                 <div id="ai-chart-wrap" class="relative mt-2"><div id="ai-chart" class="absolute inset-0"></div></div>
 
-                <div class="p-4 space-y-4">
-                    <div id="coach" class="coach">
+                <div class="p-4 space-y-4" id="d-body">
+                    <div id="coach" class="coach d-more-box">
                         <div class="coach-top">
                             <div class="min-w-0">
                                 <p class="lbl"><i class="fa-solid fa-user-graduate mr-1"></i>AI entry coach <span id="co-tf"></span></p>
@@ -406,21 +438,22 @@
                         </div>
                     </div>
 
-                    <div>
+                    <div class="d-plan-box">
                         <div class="flex items-center justify-between mb-2">
-                            <h4 class="text-[13px] font-semibold px-strong"><span class="px-muted font-normal">Scanner signal · </span><span id="d-plan-title">Trade plan</span></h4>
+                            <h4 class="text-[13px] font-semibold px-strong"><span class="px-muted font-normal mo-dt">Scanner signal · </span><span id="d-plan-title">Trade plan</span></h4>
                             <span class="text-[11px] px-muted" id="d-plan-note"></span>
                         </div>
                         <div class="plan" id="d-plan"></div>
                         <p class="text-[11px] px-muted mt-2" id="d-plan-extra"></p>
                     </div>
 
-                    <div class="flex gap-2">
+                    <div class="flex gap-2" id="d-actions">
                         <button id="d-trade" type="button" class="px-btn px-btn-primary flex-1" style="height:42px"><i class="fa-solid fa-bolt text-[11px]"></i><span>Trade this setup</span></button>
                         <button id="d-refresh" type="button" class="px-btn px-btn-ghost" style="height:42px" title="Re-analyse now"><i class="fa-solid fa-rotate"></i></button>
                     </div>
 
-                    <div id="cf-box" class="rounded-xl p-3" style="border:1px solid var(--px-line);background:var(--px-panel)">
+                    <button type="button" id="d-more" class="d-more-btn" aria-expanded="false"><span>More AI detail</span><i class="fa-solid fa-chevron-down"></i></button>
+                    <div id="cf-box" class="rounded-xl p-3 d-more-box" style="border:1px solid var(--px-line);background:var(--px-panel)">
                         <div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
                             <div class="flex items-center gap-2">
                                 <h4 class="text-[13px] font-semibold px-strong">Scanner confluence</h4>
@@ -438,7 +471,7 @@
                         </details>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 d-more-box">
                         <div>
                             <h4 class="text-[13px] font-semibold px-strong mb-1.5">Why</h4>
                             <div id="d-why"></div>
@@ -448,7 +481,7 @@
                             <div id="d-stats" class="space-y-2 text-[12px]"></div>
                         </div>
                     </div>
-                    <p class="text-[11px] leading-relaxed px-muted" style="border-top:1px solid var(--px-line-soft);padding-top:12px">
+                    <p class="text-[11px] leading-relaxed px-muted d-more-box" style="border-top:1px solid var(--px-line-soft);padding-top:12px">
                         Signals are statistical estimates from past prices on the analysed timeframes, not financial advice. Markets can move against any setup; always use a stop loss and size positions to risk only what you can afford to lose.
                     </p>
                 </div>
@@ -457,7 +490,7 @@
     </div>
 
     <!-- ═══ STRONG SIGNALS (background scanner log) ═══ -->
-    <section class="px-card overflow-hidden" id="cf-log">
+    <section class="px-card overflow-hidden mo-hide" id="cf-log">
         <div class="px-card-h flex-wrap">
             <div class="px-card-t"><i class="fa-solid fa-satellite-dish" style="color:var(--px-accent)"></i>Strong signals found in the background</div>
             <div class="flex items-center gap-4 text-[12px] flex-wrap" id="cf-stats"></div>
@@ -670,14 +703,16 @@
             return `<div class="row ${r.symbol === selected ? 'sel' : ''}" data-s="${r.symbol}" tabindex="0" role="button" aria-label="${r.symbol} ${r.signal}">
                 <span class="sym-ic k-${r.kind}">${abbr(r.symbol)}</span>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2"><span class="font-semibold text-[13px] px-strong">${r.symbol}</span><span class="sig ${r.signal}">${r.signal === 'WAIT' ? 'WAIT' : r.signal}</span><span data-grade="${r.symbol}"></span></div>
-                    <div class="flex items-center gap-1.5 mt-1 flex-wrap">${tfChips(r)}${coachChip(r.coach)}</div>
-                    <p class="text-[11px] px-muted mt-1 truncate">${escapeHtml((r.reasons[0] || {}).text || '')}</p>
+                    <div class="flex items-center gap-2"><span class="font-semibold text-[13px] px-strong">${r.symbol}</span><span class="sig ${r.signal} r-sig">${r.signal === 'WAIT' ? 'WAIT' : r.signal}</span><span data-grade="${r.symbol}" class="r-grade"></span></div>
+                    <p class="r-name">${escapeHtml(r.name || '')}</p>
+                    <div class="flex items-center gap-1.5 mt-1 flex-wrap r-chips">${tfChips(r)}${coachChip(r.coach)}</div>
+                    <p class="text-[11px] px-muted mt-1 truncate r-why">${escapeHtml((r.reasons[0] || {}).text || '')}</p>
                 </div>
                 <div class="text-right">
                     <p class="px-num text-[13px] px-strong" data-live="${r.symbol}">${PX.fmt(r.symbol, PX.quotes[r.symbol] ? PX.quotes[r.symbol].bid : r.price)}</p>
-                    <div class="flex items-center justify-end gap-1.5 mt-1"><span class="meter"><span style="width:${r.confidence}%;background:${meterColor(r)}"></span></span><span class="px-num text-[11px] px-dim">${r.confidence}</span></div>
-                    ${r.signal !== 'WAIT' && p ? `<p class="text-[10px] px-muted mt-1 px-num">R:R ${p.rr}</p>` : `<p class="text-[10px] px-muted mt-1">leans ${(r.lean || '').toLowerCase()}</p>`}
+                    <span class="r-badge ${r.signal}">${r.signal === 'WAIT' ? 'Wait' : r.signal === 'BUY' ? 'Buy' : 'Sell'} · ${r.confidence}</span>
+                    <div class="flex items-center justify-end gap-1.5 mt-1 r-meter"><span class="meter"><span style="width:${r.confidence}%;background:${meterColor(r)}"></span></span><span class="px-num text-[11px] px-dim">${r.confidence}</span></div>
+                    ${r.signal !== 'WAIT' && p ? `<p class="text-[10px] px-muted mt-1 px-num r-rr">R:R ${p.rr}</p>` : `<p class="text-[10px] px-muted mt-1 r-rr">leans ${(r.lean || '').toLowerCase()}</p>`}
                 </div>
             </div>`;
         }).join('');
@@ -1462,6 +1497,21 @@
         livePrice();
         updateGauge();
         if (om && !$('order-modal').classList.contains('hidden')) { orderPrice(); preview(); }
+    });
+
+    if (window.innerWidth < 1024) {
+        $('ai-show').value = 'all';
+        const scr = $('co-scrutiny');
+        if (scr) {
+            $('d-actions').after(scr);
+            scr.querySelector('b').textContent = 'AI scrutiny';
+            const sub = $('co-scr-sub'); if (sub) sub.textContent = 'Every strategy votes on this market';
+        }
+    }
+    $('d-more').addEventListener('click', () => {
+        const on = $('d-body').classList.toggle('more');
+        $('d-more').setAttribute('aria-expanded', on);
+        $('d-more').querySelector('span').textContent = on ? 'Less' : 'More AI detail';
     });
 
     window.pxAiRenderList = renderList;
