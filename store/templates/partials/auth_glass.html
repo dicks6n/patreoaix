@@ -55,7 +55,9 @@ Visual only. Include inside <head>, after auth_skin.html.
     /* animated AI face (px-flux.js): banner at the top of every sign-in card, large beside the card on wide screens */
     .px-flux { position: relative; height: 132px; margin: -6px -6px 18px; border-radius: 18px; overflow: hidden;
         background: radial-gradient(ellipse at 64% 50%, #16120a 0, #07080c 72%); border: 1px solid rgba(240, 185, 11, .14); }
-    .px-flux canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .px-flux canvas, .px-flux-gif { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .px-flux-gif { object-fit: cover; object-position: 60% 50%; }   /* the GIF shows until the live canvas starts, and stays if scripts are off */
+    .px-flux.px-flux-live .px-flux-gif, .px-flux:not(.px-flux-live) .px-flux-tag { display: none; }
     .px-flux-tag { position: absolute; left: 14px; bottom: 11px; font: 800 15px/1 system-ui, sans-serif; letter-spacing: .06em; color: #fff; }
     .px-flux-tag b { color: #F0B90B; }
     .px-flux-hero { height: 300px; margin: 0 0 26px; border-radius: 24px; }

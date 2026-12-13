@@ -139,11 +139,11 @@
 
         size();
         if (opts.manual) return { draw: draw };
-        if (reduced) { draw(2); return {}; }
-        var start = performance.now(), raf = 0, lastW = W;
+        if (reduced) { draw(2); cv.parentNode.classList.add('px-flux-live'); return {}; }
+        var start = performance.now(), raf = 0, lastW = W, live = 0;
         function loop(now) {
             if (cv.clientWidth !== lastW) { lastW = cv.clientWidth; if (lastW) size(); }   // shown, hidden or resized
-            if (!document.hidden && lastW) draw((now - start) / 1000);
+            if (!document.hidden && lastW) { draw((now - start) / 1000); if (!live) { live = 1; cv.parentNode.classList.add('px-flux-live'); } }
             raf = requestAnimationFrame(loop);
         }
         raf = requestAnimationFrame(loop);
