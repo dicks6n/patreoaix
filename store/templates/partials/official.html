@@ -1,0 +1,112 @@
+{% load static %}
+{% comment %}
+  Official look, loaded last on every app page (and the font part on sign-in and public pages).
+  One typeface (IBM Plex Sans, self-hosted) with even-width digits for every price and balance,
+  solid cards with one border and one corner size, and no coloured glows or frosted glass.
+  Pass fonts_only=1 to load only the typeface.
+{% endcomment %}
+<link rel="preload" href="{% static 'store/fonts/ibm-plex-sans-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'store/fonts/ibm-plex-sans-latin-600-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+<style>
+    @font-face { font-family: 'PX Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url("{% static 'store/fonts/ibm-plex-sans-latin-400-normal.woff2' %}") format('woff2'); }
+    @font-face { font-family: 'PX Sans'; font-style: normal; font-weight: 500; font-display: swap; src: url("{% static 'store/fonts/ibm-plex-sans-latin-500-normal.woff2' %}") format('woff2'); }
+    @font-face { font-family: 'PX Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url("{% static 'store/fonts/ibm-plex-sans-latin-600-normal.woff2' %}") format('woff2'); }
+    @font-face { font-family: 'PX Sans'; font-style: normal; font-weight: 700 900; font-display: swap; src: url("{% static 'store/fonts/ibm-plex-sans-latin-700-normal.woff2' %}") format('woff2'); }
+    @font-face { font-family: 'PX Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url("{% static 'store/fonts/ibm-plex-mono-latin-400-normal.woff2' %}") format('woff2'); }
+    @font-face { font-family: 'PX Mono'; font-style: normal; font-weight: 500 700; font-display: swap; src: url("{% static 'store/fonts/ibm-plex-mono-latin-500-normal.woff2' %}") format('woff2'); }
+
+    :root { --px-font: 'PX Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; --px-font-code: 'PX Mono', ui-monospace, Menlo, Consolas, monospace; }
+
+    /* one typeface everywhere (icons keep theirs); digits all the same width so prices and balances line up */
+    html body { font-family: var(--px-font) !important; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    html body *:not(i):not([class*="fa-"]):not([class^="fa"]):not(pre):not(code):not(kbd):not(samp):not(.material-icons):not(svg *):not(text) { font-family: var(--px-font) !important; }
+    html body pre, html body code, html body kbd, html body samp { font-family: var(--px-font-code) !important; }
+    html body .font-mono, html body .px-num, html body .tabular { letter-spacing: 0 !important; font-variant-numeric: tabular-nums; }
+
+    /* headings: firm, not shouty */
+    html body h1, html body h2, html body h3 { letter-spacing: -0.01em; }
+    html body .font-black, html body .font-extrabold { font-weight: 700 !important; }
+</style>
+{% if not fonts_only %}
+<style>
+    /* ── colours: neutral exchange greys, one gold, clear green / red ───────────────────── */
+    html:not(.light) {
+        --px-bg: #0b0e11; --px-panel: #15191e; --px-panel-2: #1c2127; --px-hover: #232a31;
+        --px-line: #262c34; --px-line-soft: #1e232a;
+        --px-text: #eaecef; --px-dim: #929aa5; --px-mute: #5f6873;
+        --px-accent: #f0b90b; --px-accent-ink: #181a20; --px-accent-soft: rgba(240, 185, 11, .12);
+        --px-up: #0ecb81; --px-down: #f6465d; --px-up-soft: rgba(14, 203, 129, .12); --px-down-soft: rgba(246, 70, 93, .12);
+        --px-gl: var(--px-panel); --px-gl-line: var(--px-line); --px-gl-blur: none;
+    }
+    html.light { --px-bg: #f5f6f8; --px-panel: #ffffff; --px-panel-2: #f7f8fa; --px-line: #e6e8eb; --px-line-soft: #eef0f2; --px-text: #1e2329; --px-dim: #5e6673; --px-mute: #8a919c; }
+    html:not(.light) body::before, html:not(.light) body::after { display: none !important; }
+
+    /* ── cards: solid panel, 1px border, 12px corners, no glow ─────────────────────────── */
+    html body .px-card, html body .digits-card, html body .digits-card-amber, html body .digits-card-blue,
+    html body .funded-card, html body .risk-card, html body .trade-card {
+        background: var(--px-panel) !important; border: 1px solid var(--px-line) !important; border-radius: 12px !important;
+        box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    }
+    html body .px-card-h { border-bottom: 1px solid var(--px-line) !important; }
+    html body .digits-card-amber::before { display: none !important; }
+
+    /* Tailwind-built cards inside pages */
+    html:not(.light) main .bg-cardBg, html:not(.light) main .bg-slate-900, html:not(.light) main .bg-slate-900\/80, html:not(.light) main .bg-slate-900\/60,
+    html:not(.light) main .bg-slate-900\/50, html:not(.light) main .bg-slate-900\/90, html:not(.light) main .bg-\[\#0d1322\], html:not(.light) main .bg-\[\#0a0f1d\] {
+        background-color: var(--px-panel) !important;
+    }
+    html:not(.light) main .bg-slate-950, html:not(.light) main .bg-slate-950\/60, html:not(.light) main .bg-slate-950\/70, html:not(.light) main .bg-slate-950\/80,
+    html:not(.light) main .bg-\[\#090d16\], html:not(.light) main .bg-\[\#070b12\], html:not(.light) main .bg-\[\#0a0e17\], html:not(.light) main .bg-\[\#020617\] {
+        background-color: var(--px-panel-2) !important;
+    }
+    html:not(.light) main .bg-slate-800, html:not(.light) main .bg-slate-800\/40, html:not(.light) main .bg-slate-800\/50, html:not(.light) main .bg-slate-800\/60 { background-color: var(--px-hover) !important; }
+    html:not(.light) main .border-slate-800, html:not(.light) main .border-slate-700, html:not(.light) main .border-slate-800\/60, html:not(.light) main .border-slate-700\/50,
+    html:not(.light) main .border-white\/5, html:not(.light) main .border-white\/10 { border-color: var(--px-line) !important; }
+    html body main .rounded-2xl, html body main .rounded-3xl, html body main .rounded-\[20px\], html body main .rounded-\[24px\] { border-radius: 12px !important; }
+    /* gradient-filled boxes become plain panels; gradient buttons and progress bars stay */
+    html body main div[class*="bg-gradient-to"][class*="rounded-"][class*="border"],
+    html body main section[class*="bg-gradient-to"], html body main div[class*="bg-gradient-to"][class*="p-5"], html body main div[class*="bg-gradient-to"][class*="p-6"],
+    html body main div[class*="bg-gradient-to"][class*="p-8"] {
+        background-image: none !important; background-color: var(--px-panel) !important; border-color: var(--px-line) !important;
+    }
+    /* every page's own "*-card" and hero boxes: same plain panel */
+    html:not(.light) body main :is([class$="-card"], [class*="-card "]):not([class*="fa-"]),
+    html:not(.light) body main :is(.dp-hero, .pf-hero, .wl-hero, .ct-hero, .px-hero) {
+        background-image: none !important; background-color: var(--px-panel) !important; border-color: var(--px-line) !important;
+        box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    }
+    html body main :is([class$="-card"], [class*="-card "]):not([class*="fa-"]) { border-radius: 12px !important; }
+    html body main [class*="-orb"] { display: none !important; }
+    /* small square icon tiles with rainbow gradients → one soft gold tile */
+    html body main div[class*="bg-gradient-to"]:is(.w-9, .w-10, .w-11, .w-12, .w-14):is(.h-9, .h-10, .h-11, .h-12, .h-14) {
+        background-image: none !important; background-color: var(--px-accent-soft) !important; box-shadow: none !important;
+    }
+    html body main div[class*="bg-gradient-to"]:is(.w-9, .w-10, .w-11, .w-12, .w-14):is(.h-9, .h-10, .h-11, .h-12, .h-14) > i { color: var(--px-accent) !important; }
+    /* decorative blurred blobs and heavy shadows */
+    html body main [class*="blur-3xl"], html body main [class*="blur-2xl"], html body main .blur-xl.absolute, html body main .px-glow, html body main .glow { display: none !important; }
+    html:not(.light) body main .shadow-2xl, html:not(.light) body main .shadow-xl, html:not(.light) body main .shadow-lg,
+    html:not(.light) body main [class*="shadow-amber"], html:not(.light) body main [class*="shadow-indigo"], html:not(.light) body main [class*="shadow-emerald"] { box-shadow: none !important; }
+
+    /* ── shell: solid header, sidebar and dock (no frosted glass) ───────────────────────── */
+    html:not(.light) aside#sidebar { background: var(--px-panel) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-right-color: var(--px-line) !important; }
+    html:not(.light) header#px-header { background: var(--px-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-bottom-color: var(--px-line) !important; }
+    html:not(.light) #px-ticker { background: var(--px-bg) !important; border-bottom-color: var(--px-line) !important; }
+    html:not(.light) .px-dock { background: var(--px-panel) !important; border-color: var(--px-line) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html:not(.light) .px-pop { background: var(--px-panel) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html:not(.light) .px-stat, html:not(.light) .px-action, html:not(.light) .px-seg, html:not(.light) .sp-sw { background: var(--px-panel-2) !important; border-color: var(--px-line) !important; }
+    html:not(.light) .nav-item.nav-active { box-shadow: none !important; }
+
+    /* ── money: balances read like a bank statement ──────────────────────────────────────── */
+    html body [data-balance], html body .px-num, html body .money, html body .balance { font-weight: 600; letter-spacing: -0.01em !important; }
+    html body #px-grand { font-size: clamp(30px, 7vw, 40px) !important; font-weight: 600 !important; letter-spacing: -0.02em !important; line-height: 1.1; }
+    html body .px-label { font-size: 12px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--px-dim) !important; }
+    /* small upper-case labels: calmer spacing */
+    html body main .uppercase.tracking-widest, html body main .uppercase.tracking-wider, html body main .uppercase[class*="tracking-[."] { letter-spacing: .04em !important; }
+
+    /* ── buttons: one shape ──────────────────────────────────────────────────────────────── */
+    html body main button.rounded-xl, html body main a.rounded-xl[class*="bg-"], html body .px-btn { border-radius: 10px !important; }
+    html:not(.light) body main [class*="bg-gradient-to"][class*="from-amber"], html:not(.light) body main [class*="bg-gradient-to"][class*="from-yellow"] {
+        background-image: none !important; background-color: var(--px-accent) !important; color: var(--px-accent-ink) !important;
+    }
+</style>
+{% endif %}
