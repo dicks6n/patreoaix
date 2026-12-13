@@ -42,6 +42,7 @@
     <!-- Main Content Area -->
     <main class="flex-1 flex items-center justify-center p-6 px-auth-split">
         <section class="px-auth-hero" aria-hidden="false">
+            <div class="px-flux px-flux-hero" aria-hidden="true"><canvas data-px-flux></canvas></div>
             <h2>Trade gold with an AI that reads <span>every candle.</span></h2>
             <p>Live AI signals, MT5 accounts, funded challenges and a wallet that takes crypto, card and P2P.</p>
             <ul>
@@ -61,9 +62,7 @@
                 <div class="bg-[#0d1322] border border-slate-800 rounded-2xl p-8 shadow-2xl relative z-10">
                     
                     <div class="text-center mb-6">
-                        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-2xl mb-3">
-                            <i class="fa-solid fa-shield-halved"></i>
-                        </div>
+                        {% include 'partials/auth_flux.html' %}
                         <h2 class="text-2xl font-bold text-white tracking-wide">Welcome Back</h2>
                         <p class="text-xs text-slate-400 mt-1">Sign in to access your AI trading dashboard</p>
                     </div>

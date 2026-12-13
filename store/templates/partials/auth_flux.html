@@ -1,0 +1,4 @@
+{% load static %}
+{# PATREOAIX animated AI face (store/static/store/js/px-flux.js). size: "card" (top of the form) or "hero" (beside it on wide screens) #}
+<div class="px-flux px-flux-{{ size|default:'card' }}" aria-hidden="true"><canvas data-px-flux></canvas>{% if size != 'hero' %}<span class="px-flux-tag">PATREO<b>AIX</b></span>{% endif %}</div>
+<script src="{% static 'store/js/px-flux.js' %}" defer></script>
