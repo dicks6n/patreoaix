@@ -317,7 +317,8 @@ def merchant_stats(user):
     fb = P2PFeedback.objects.filter(to_user=user)
     pos, total = fb.filter(positive=True).count(), fb.count()
     rel = [(o.completed_at - o.paid_at).total_seconds() for o in done.filter(seller=user, paid_at__isnull=False)[:50]]
-    return {'trades': done.count(), 'trades_30d': recent.filter(status='COMPLETED').count(),
+    from .transfers import kyc_ok
+    return {'trades': done.count(), 'trades_30d': recent.filter(status='COMPLETED').count(), 'verified': kyc_ok(user),
             'completion': round(recent.filter(status='COMPLETED').count() / finished * 100) if finished else None,
             'positive': round(pos / total * 100) if total else None, 'feedback': total,
             'release_min': round(sum(rel) / len(rel) / 60, 1) if rel else None}

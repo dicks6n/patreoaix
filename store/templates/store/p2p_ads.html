@@ -41,10 +41,9 @@
 
 
     <div class="pp-card">
-        <div class="pp-h"><h2>My merchant profile</h2><p>What other traders see next to your ads</p></div>
+        <div class="pp-h"><h2>My merchant profile{% if stats.verified %}{% include 'partials/blue_tick.html' %}{% endif %}</h2><p>{% if stats.verified %}Your blue tick shows next to your name on every ad.{% else %}<a href="{% url 'kyc_status' %}" style="text-decoration:underline">Verify your ID</a> to get the blue tick next to your name.{% endif %}</p></div>
         <div class="pa-stats">
             <div><span>Completed trades</span><b>{{ stats.trades }}</b></div>
-            <div><span>30-day trades</span><b>{{ stats.trades_30d }}</b></div>
             <div><span>Completion</span><b>{% if stats.completion is not None %}{{ stats.completion }}%{% else %}–{% endif %}</b></div>
             <div><span>Positive feedback</span><b>{% if stats.positive is not None %}{{ stats.positive }}%{% else %}–{% endif %}</b></div>
             <div><span>Avg. release</span><b>{% if stats.release_min %}{{ stats.release_min }} min{% else %}–{% endif %}</b></div>

@@ -10,13 +10,11 @@
     {% include 'partials/p2p_nav.html' %}
     <div class="pp-card">
         <div class="pp-h">
-            <h2><span style="display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--px-accent);color:var(--px-accent-ink,#0b0e14);align-items:center;justify-content:center;font-weight:900;margin-right:8px">{{ trader.username|first|upper }}</span>{{ trader.username }}
-                {% if kyc %}<span class="pp-tag" style="color:var(--px-up)"><i class="fa-solid fa-circle-check"></i> Verified</span>{% endif %}</h2>
+            <h2><span style="display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--px-accent);color:var(--px-accent-ink,#0b0e14);align-items:center;justify-content:center;font-weight:900;margin-right:8px">{{ trader.username|first|upper }}</span>{{ trader.username }}{% if kyc %}{% include 'partials/blue_tick.html' %}{% endif %}</h2>
             <p>Member since {{ joined|date:"M Y" }}</p>
         </div>
         <div class="pp-grid">
             <div class="pp-field"><label>Completed trades</label><b class="pp-mono" style="font-size:18px">{{ stats.trades }}</b></div>
-            <div class="pp-field"><label>30-day trades</label><b class="pp-mono" style="font-size:18px">{{ stats.trades_30d }}</b></div>
             <div class="pp-field"><label>Completion</label><b class="pp-mono" style="font-size:18px">{% if stats.completion is not None %}{{ stats.completion }}%{% else %}–{% endif %}</b></div>
             <div class="pp-field"><label>Positive</label><b class="pp-mono" style="font-size:18px">{% if stats.positive is not None %}{{ stats.positive }}% ({{ stats.feedback }}){% else %}–{% endif %}</b></div>
             <div class="pp-field"><label>Avg. release</label><b class="pp-mono" style="font-size:18px">{% if stats.release_min %}{{ stats.release_min }} min{% else %}–{% endif %}</b></div>

@@ -53,7 +53,7 @@
         <div class="pp-card">
             <div class="po-head">
                 <div>
-                    <h2>{% if staff_view %}{{ o.buyer.username }} buys from {{ o.seller.username }}{% elif i_buy %}Buy {{ o.asset }} from {{ other.username }}{% else %}Sell {{ o.asset }} to {{ other.username }}{% endif %}</h2>
+                    <h2>{% if staff_view %}{{ o.buyer.username }} buys from {{ o.seller.username }}{% elif i_buy %}Buy {{ o.asset }} from {{ other.username }}{% if other_stats.verified %}{% include 'partials/blue_tick.html' %}{% endif %}{% else %}Sell {{ o.asset }} to {{ other.username }}{% if other_stats.verified %}{% include 'partials/blue_tick.html' %}{% endif %}{% endif %}</h2>
                     <p class="pp-sub">Order <span class="pp-mono">{{ o.ref }}</span> · {{ o.created_at|date:"d M Y H:i" }}{% if o.demo %} · <b>demo</b>{% endif %}</p>
                 </div>
                 <div style="text-align:right">
@@ -164,7 +164,7 @@
             {% endif %}
 
             <div style="margin-top:14px;font-size:12px;color:var(--px-mute)">
-                <a href="{% url 'p2p_trader' other.username %}" class="underline"><b style="color:var(--px-text)">{{ other.username }}</b></a> · {{ other_stats.trades }} trades{% if other_stats.completion is not None %} · {{ other_stats.completion }}% completion{% endif %}{% if other_stats.positive is not None %} · 👍 {{ other_stats.positive }}%{% endif %}
+                <a href="{% url 'p2p_trader' other.username %}" class="underline"><b style="color:var(--px-text)">{{ other.username }}</b>{% if other_stats.verified %}{% include 'partials/blue_tick.html' %}{% endif %}</a> · {{ other_stats.trades }} trades{% if other_stats.completion is not None %} · {{ other_stats.completion }}% completion{% endif %}{% if other_stats.positive is not None %} · 👍 {{ other_stats.positive }}%{% endif %}
                 {% if not staff_view %}<form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="action" value="block"><button type="submit" class="po-copy" style="color:var(--px-mute)" onclick="return confirm('Block {{ other.username }}? You will not see their ads and they cannot take yours.')">Block user</button></form>{% endif %}
             </div>
         </div>
