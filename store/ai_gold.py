@@ -387,11 +387,11 @@ def size_lots(equity, free_margin, risk_pct, risk_per_lot, margin_per_lot, room)
     return lots if lots >= vmin else Decimal('0')
 
 
-def _close_stale(user, prop):
-    """Scalps that have not reached S/L or T/P after SCALP_MAX_HOLD close at the market."""
+def _close_stale(user, prop, max_hold=SCALP_MAX_HOLD):
+    """Scalps that have not reached S/L or T/P after max_hold close at the market."""
     done = []
     for t in _ai_positions(user, prop):
-        if t.date_opened and timezone.now() - t.date_opened >= SCALP_MAX_HOLD:
+        if t.date_opened and timezone.now() - t.date_opened >= max_hold:
             try:
                 mt5.close_position(user, t.id, reason='TIME')
                 done.append(t.id)
@@ -443,15 +443,15 @@ def run_mt5_cycle(user, toggle):
         from .views import user_has_approved_kyc
         if not user_has_approved_kyc(user):
             return {'message': 'Verify your identity (KYC) to let AI Gold trade real money, or pick a demo account.', 'opened': None}
-    _close_stale(user, prop)
+    _close_stale(user, prop, _max_hold(toggle))
     open_now = _ai_positions(user, prop)
     max_open = max(1, min(int(toggle.max_open or 1), max(MAX_OPEN_CHOICES)))
     if len(open_now) >= max_open:
         return {'message': f'{len(open_now)} AI Gold position(s) running: waiting for their take profit or stop loss.', 'opened': None}
-    if _today_count(user, prop) >= MAX_DAILY_MT5:
+    if (toggle.scalp_tf or '15m') not in FAST_TFS and _today_count(user, prop) >= MAX_DAILY_MT5:
         return {'message': f'Daily limit of {MAX_DAILY_MT5} AI Gold trades reached. It starts again tomorrow.', 'opened': None}
     last = Trade.objects.filter(user=user, source=SOURCE, prop=prop).order_by('-date_opened').values_list('date_opened', flat=True).first()
-    if last and timezone.now() - last < COOLDOWN:
+    if last and timezone.now() - last < COOLDOWN and (toggle.scalp_tf or '15m') not in FAST_TFS:
         return {'message': 'Waiting a moment before the next entry.', 'opened': None}
     try:
         mt5.require_market_open(SYMBOL)
@@ -460,6 +460,8 @@ def run_mt5_cycle(user, toggle):
     q = mt5.live_quote(SYMBOL)
     if q is None:
         return {'message': 'No live gold price right now. Waiting.', 'opened': None}
+    if (toggle.scalp_tf or '15m') in FAST_TFS:
+        return _fast_cycle(user, toggle, prop, label, q, open_now)
 
     from . import chart_scanner
     a = chart_scanner.analyse(SYMBOL, STYLE)
@@ -496,9 +498,16 @@ def run_mt5_cycle(user, toggle):
         return {'message': 'Price moved past the stop level since the analysis. Waiting.', 'opened': None}
     tp_plan = Decimal(str(plan['tp1']))
     tp = entry + sgn * min(abs(tp_plan - entry), risk_px * SCALP_RR)
+    return _open_scalp(user, toggle, prop, label, direction, entry, sl, tp, open_now, f"strength {a.get('confidence')}")
+
+
+def _open_scalp(user, toggle, prop, label, direction, entry, sl, tp, open_now, note):
+    """Size by risk and open. Shared by the 15-minute AI and the fast scalper."""
+    from .models import Trade
+    sgn = 1 if direction == 'BUY' else -1
+    risk_px = (entry - sl) * sgn
     spec = mt5.SPECS[SYMBOL]
     sl, tp = sl.quantize(spec.point), tp.quantize(spec.point)
-
     m = mt5.get_metrics(user, prop)
     risk_pct = Decimal(str(toggle.risk_pct or 2))
     room = Decimal(str(m['equity'])) * risk_pct / 100 * MAX_TOTAL_RISK_X - sum((_risk_of(t) for t in open_now), Decimal('0'))
@@ -516,7 +525,91 @@ def run_mt5_cycle(user, toggle):
     risk = risk_per_lot * lots
     return {'opened': position_dict(t),
             'message': (f"Opened {direction} {lots} lots at {entry} · SL {sl} · TP {tp} on {label} "
-                        f"(risk ≈ ${risk:.2f}, {risk_pct}% · strength {a.get('confidence')}).")}
+                        f"(risk ≈ ${risk:.2f}, {risk_pct}% · {note}).")}
+
+
+# ── fast scalper: 1-minute / 5-minute candles, liquidity sweeps, engulfing and rejection candles ──
+FAST_TFS = ('1m', '5m')
+
+
+def _max_hold(toggle):
+    from . import fast_scalp as fs
+    tf = toggle.scalp_tf or '15m'
+    if tf in FAST_TFS:
+        return timedelta(minutes=fs.HOLD[tf] * (1 if tf == '1m' else 5))
+    return SCALP_MAX_HOLD
+TF_CHOICES = ('15m', '5m', '1m')
+
+
+def _today_loss(user, prop):
+    from .models import Trade
+    from django.db.models import Sum
+    start = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    v = Trade.objects.filter(user=user, source=SOURCE, prop=prop, parent__isnull=True, date_closed__gte=start) \
+        .exclude(status='OPEN').aggregate(s=Sum('pnl'))['s'] or 0
+    return -Decimal(str(v)) if v < 0 else Decimal('0')
+
+
+def _fast_cycle(user, toggle, prop, label, q, open_now):
+    from django.core.cache import cache
+    from . import chart_scanner, fast_scalp as fs
+    tf = toggle.scalp_tf
+    if not toggle.fast_ack_at:
+        return {'message': 'Confirm the fast scalper\'s tested results in the settings to start it.', 'opened': None}
+    if _today_count(user, prop) >= fs.MAX_DAILY:
+        return {'message': f'Daily limit of {fs.MAX_DAILY} fast scalps reached. It starts again tomorrow.', 'opened': None}
+    m = mt5.get_metrics(user, prop)
+    one_r = Decimal(str(m['equity'])) * Decimal(str(toggle.risk_pct or 2)) / 100
+    if one_r > 0 and _today_loss(user, prop) >= one_r * fs.DAILY_LOSS_R:
+        return {'message': f'Daily loss stop: {fs.DAILY_LOSS_R} trades\' worth of risk lost today. The fast scalper rests until tomorrow.', 'opened': None}
+    news = news_blackout()
+    if news:
+        return {'message': news, 'opened': None}
+    spread = float(q.ask - q.bid)
+    candles = chart_scanner.candles_for(SYMBOL, tf)['candles']
+    r = fs.read(candles, spread)
+    if not r.get('side'):
+        return {'message': f"{tf} chart: {r.get('why', 'waiting')}. Watching.", 'opened': None}
+    key = f'ag:fast:{user.id}:{getattr(prop, "id", 0)}:{tf}'
+    if cache.get(key) == r['time']:
+        return {'message': f"{r['label']} on the last {tf} candle already traded. Waiting for the next candle.", 'opened': None}
+    direction = r['side']
+    if any(t.direction != direction for t in open_now):
+        return {'message': f'{direction} trigger while the open AI trades are the other way: no hedging, waiting.', 'opened': None}
+    p = r['plan']
+    entry = q.ask if direction == 'BUY' else q.bid
+    sgn = 1 if direction == 'BUY' else -1
+    sl = Decimal(str(round(p['sl'], 2)))
+    risk_px = (entry - sl) * sgn
+    if risk_px <= 0:
+        return {'message': 'Price already went past the stop. Skipped.', 'opened': None}
+    tp = entry + sgn * risk_px * Decimal(str(fs.RR))
+    res = _open_scalp(user, toggle, prop, label, direction, entry, sl, tp, open_now, f"{tf} {r['label'].lower()}")
+    if res.get('opened'):
+        cache.set(key, r['time'], 3600)          # one entry per trigger candle
+    return res
+
+
+def tick_fast():
+    """Background, every ~15 s: only traders on the 1m / 5m fast scalper."""
+    from .models import ClientAIToggle
+    from .membership import can_auto_trade
+    n = 0
+    for tg in ClientAIToggle.objects.filter(is_active=True, scalp_tf__in=FAST_TFS).exclude(book='funded').select_related('user'):
+        try:
+            if can_auto_trade(tg.user) and run_mt5_cycle(tg.user, tg).get('opened'):
+                n += 1
+        except Exception as e:
+            logger.warning(f'AI Gold fast tick for {tg.user_id} failed: {e}')
+    return n
+
+
+def safe_tick_fast():
+    try:
+        return tick_fast()
+    except Exception as e:
+        logger.warning(f'AI Gold fast tick failed: {e}')
+        return 0
 
 
 def tick_all():

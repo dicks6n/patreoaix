@@ -47,7 +47,7 @@ SCAN_SYMBOLS = [
     'EURGBP', 'EURJPY', 'GBPJPY',
     'BTCUSD', 'ETHUSD', 'SOLUSD', 'BNBUSD', 'XRPUSD',
 ]
-CANDLE_TTL = {'5m': 60, '15m': 120, '30m': 240, '1h': 300, '4h': 900, '1d': 1800, '1w': 3600}
+CANDLE_TTL = {'1m': 15, '5m': 30, '15m': 120, '30m': 240, '1h': 300, '4h': 900, '1d': 1800, '1w': 3600}
 BARS = 600                 # history pulled per timeframe
 HORIZON = 20               # bars a trade is given to work out (model label + backtest)
 FEATURES = ['trend', 'ema200', 'macd', 'rsi', 'structure', 'stoch', 'bands', 'pattern', 'levels', 'breakout', 'divergence', 'adx']

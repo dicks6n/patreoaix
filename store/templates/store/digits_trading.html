@@ -265,7 +265,8 @@
     main .bg-gradient-to-r.from-amber-600, main .bg-gradient-to-r.from-amber-500 { background: var(--px-accent) !important; color: var(--px-accent-ink) !important; box-shadow: none !important; }
     /* AI Gold scalper card */
     .ag-ic { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #f5b301; background: rgba(245,179,1,.14); border: 1px solid rgba(245,179,1,.35); }
-    .ag-set { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .ag-set { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 8px; margin-bottom: 10px; }
+    .ag-fast { margin: -2px 0 10px; padding: 8px 10px; border-radius: 9px; font-size: 11px; line-height: 1.4; color: #fca5a5; background: rgba(234,57,67,.10); border: 1px solid rgba(234,57,67,.35); }
     .ag-set label { display: flex; flex-direction: column; gap: 4px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; }
     .ag-set select { height: 34px; border-radius: 9px; padding: 0 8px; font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--px-text); background: var(--px-panel-2); border: 1px solid var(--px-line); min-width: 0; }
     .ag-acct { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-bottom: 8px; }
@@ -427,7 +428,9 @@
                     <label>Account<select id="agBook" onchange="agSave()"><option value="main">Main MT5 account</option></select></label>
                     <label>Risk / trade<select id="agRisk" onchange="agSave()"></select></label>
                     <label>Max open<select id="agMax" onchange="agSave()"></select></label>
+                    <label>Chart<select id="agTf" onchange="agSave()"></select></label>
                 </div>
+                <p id="agFastNote" class="ag-fast relative z-10" hidden></p>
 
                 <div class="ag-acct relative z-10">
                     <div><span>Equity</span><b id="agEquity">—</b></div>
@@ -453,7 +456,7 @@
                     <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">Win %</span><span id="aiGoldWinRate" class="text-sm font-bold text-emerald-400 font-mono">0%</span></div>
                     <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">P&amp;L</span><span id="aiGoldProfit" class="text-sm font-bold text-amber-400 font-mono">$0.00</span></div>
                 </div>
-                <p class="relative z-10 mt-2 text-[9.5px] leading-relaxed text-slate-500">Scalps on the 15-minute chart with the 1-hour trend. Every trade has a stop loss and a quick take profit (up to 1.5× the risk), and closes the moment either is touched, or after 2 hours. Lot size = your risk % of equity at the stop. Several trades only on strong setups. Keeps running when this page is closed. Trading carries risk of loss.</p>
+                <p class="relative z-10 mt-2 text-[9.5px] leading-relaxed text-slate-500">15m: AI setups with the 1-hour trend. 5m / 1m: fast entries on liquidity sweeps, engulfing and rejection candles. Every trade has a stop loss and a 1.5× take profit. Runs when this page is closed. Trading carries risk of loss.</p>
             </div>
 
             <!-- MANUAL TRADE (AMBER) -->
@@ -2203,7 +2206,10 @@
             agFill('agBook', (d.accounts || []).map(a => [a.value, `${a.label} · ${agMoney(a.balance)}`]), d.settings.book);
             agFill('agRisk', (d.choices?.risk || []).map(r => [r, `${r}% of equity`]), d.settings.risk_pct);
             agFill('agMax', (d.choices?.max_open || []).map(n => [n, n === 1 ? '1 trade' : `${n} trades`]), d.settings.max_open);
+            const TF = { '15m': '15m · AI setups', '5m': '5m · fast scalp', '1m': '1m · fast scalp' };
+            agFill('agTf', (d.choices?.scalp_tf || ['15m']).map(t => [t, TF[t] || t]), d.settings.scalp_tf || '15m');
         }
+        if ('fast_note' in d) { const fn = document.getElementById('agFastNote'); fn.hidden = !d.fast_note; fn.textContent = d.fast_note ? '⚠ ' + d.fast_note : ''; }
         const tg = document.getElementById('aiGoldToggle'), badge = document.getElementById('aiGoldStatusBadge');
         if (tg && 'active' in d) { tg.checked = !!d.active; if (d.can_auto_trade === false) tg.disabled = true; }
         if (badge && 'active' in d) { badge.textContent = d.active ? '● Active' : '● Off'; badge.className = d.active ? 'text-emerald-400' : 'text-amber-400'; }
@@ -2229,7 +2235,7 @@
             const pl = document.getElementById('aiGoldProfit');
             pl.textContent = agMoney(d.stats.pnl); pl.className = 'text-sm font-bold font-mono ' + (d.stats.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
         }
-        const msg = d.error || d.message;
+        const msg = d.needs_ack ? '' : (d.error || d.message);
         if (msg && msg !== agLastMsg) {
             agLog(`<div class="py-0.5 ${d.error ? 'text-rose-400' : d.opened ? 'text-amber-400 font-bold' : 'text-slate-500'}">› ${agEsc(msg)}</div>`);
             agLastMsg = msg;
@@ -2241,9 +2247,16 @@
         if (!d || d.success === false) { const tg = document.getElementById('aiGoldToggle'); if (tg) tg.checked = false; }
         agLoop();
     }
-    function agSave() {
-        agCall({ action: 'settings', book: document.getElementById('agBook').value,
-                 risk_pct: document.getElementById('agRisk').value, max_open: document.getElementById('agMax').value });
+    async function agSave(ack) {
+        const body = { action: 'settings', book: document.getElementById('agBook').value, risk_pct: document.getElementById('agRisk').value,
+                       max_open: document.getElementById('agMax').value, scalp_tf: document.getElementById('agTf').value };
+        if (ack) body.ack = true;
+        const d = await agCall(body);
+        if (d && d.needs_ack) {       // the fast scalper: show what it did on past gold before it can trade
+            const tf = document.getElementById('agTf'); tf.blur();
+            if (confirm(`Fast scalper on the ${d.scalp_tf} chart\n\n${d.error}\n\nSwitch to it anyway?`)) return agSave(true);
+            agCall({ action: 'status' });
+        }
     }
     function agLoop() {
         if (agTimer) clearInterval(agTimer);

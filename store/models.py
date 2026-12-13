@@ -836,6 +836,9 @@ class ClientAIToggle(models.Model):
     risk_pct = models.DecimalField(max_digits=4, decimal_places=2, default=Decimal('2.00'),
                                    help_text="% of equity risked at the stop loss per trade")
     max_open = models.PositiveSmallIntegerField(default=3, help_text="AI Gold positions open at the same time")
+    scalp_tf = models.CharField(max_length=4, default='15m',
+                                help_text="15m = AI chart scanner; 5m / 1m = fast scalper on sweeps, engulfing and rejection candles")
+    fast_ack_at = models.DateTimeField(null=True, blank=True, help_text="when the trader confirmed the fast scalper's measured results")
 
     def __str__(self):
         return f"{self.user.username} - Active: {self.is_active}"

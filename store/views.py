@@ -3996,6 +3996,7 @@ def api_ai_gold(request):
     """AI Gold card: status (+ one trading cycle while it is on), toggle on / off, settings (account, risk, max open)."""
     from decimal import Decimal, InvalidOperation
     from . import ai_gold as ag
+    from . import fast_scalp as fsc
     from . import mt5_service as m
     from .membership import can_auto_trade, AUTO_TRADING_MSG
     try:
@@ -4019,8 +4020,15 @@ def api_ai_gold(request):
         risk = min(ag.RISK_CHOICES, key=lambda r: abs(r - risk))
         mx = int(data.get('max_open', toggle.max_open) or 1)
         mx = min(ag.MAX_OPEN_CHOICES, key=lambda x: abs(x - mx))
-        toggle.book, toggle.risk_pct, toggle.max_open = b, risk, mx
-        toggle.save(update_fields=['book', 'risk_pct', 'max_open'])
+        tf = str(data.get('scalp_tf', toggle.scalp_tf) or '15m')
+        if tf not in ag.TF_CHOICES:
+            tf = '15m'
+        if tf in ag.FAST_TFS and tf != toggle.scalp_tf:
+            if not data.get('ack'):                      # the trader sees the tested results before it can trade
+                return JsonResponse({'success': False, 'needs_ack': True, 'scalp_tf': tf, 'error': fsc.measured_text(tf)})
+            toggle.fast_ack_at = timezone.now()
+        toggle.book, toggle.risk_pct, toggle.max_open, toggle.scalp_tf = b, risk, mx, tf
+        toggle.save(update_fields=['book', 'risk_pct', 'max_open', 'scalp_tf', 'fast_ack_at'])
         message = 'Settings saved.'
     elif action == 'toggle':
         on = bool(data.get('on'))
@@ -4068,13 +4076,14 @@ def api_ai_gold(request):
         st = ag.mt5_stats(request.user, prop)
         mt = m.get_metrics(request.user, prop)
         account = {'label': label, 'balance': float(mt['balance']), 'equity': float(mt['equity']), 'free_margin': float(mt['free_margin'])}
-        today = {'count': ag._today_count(request.user, prop), 'max': ag.MAX_DAILY_MT5}
+        today = {'count': ag._today_count(request.user, prop), 'max': fsc.MAX_DAILY if toggle.scalp_tf in ag.FAST_TFS else ag.MAX_DAILY_MT5}
         terminal = '/terminal/' + (f'?book={prop.login}' if prop else '?book=')
     return JsonResponse({
         'success': not error, 'error': error, 'message': message, 'opened': opened,
         'active': toggle.is_active, 'can_auto_trade': can_auto,
-        'settings': {'book': toggle.book, 'risk_pct': float(toggle.risk_pct), 'max_open': toggle.max_open},
-        'choices': {'risk': [float(r) for r in ag.RISK_CHOICES], 'max_open': list(ag.MAX_OPEN_CHOICES)},
+        'settings': {'book': toggle.book, 'risk_pct': float(toggle.risk_pct), 'max_open': toggle.max_open, 'scalp_tf': toggle.scalp_tf},
+        'choices': {'risk': [float(r) for r in ag.RISK_CHOICES], 'max_open': list(ag.MAX_OPEN_CHOICES), 'scalp_tf': list(ag.TF_CHOICES)},
+        'fast_note': fsc.measured_text(toggle.scalp_tf) if toggle.scalp_tf in ag.FAST_TFS else '',
         'accounts': ag.accounts_for(request.user), 'account': account, 'positions': positions, 'recent': recent,
         'stats': st, 'today': today, 'terminal_url': terminal,
         'price': float(mt5_quote_xau().bid) if mt5_quote_xau() else None,

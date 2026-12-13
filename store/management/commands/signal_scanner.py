@@ -37,7 +37,14 @@ class Command(BaseCommand):
                 self.stderr.write(f'Scanner pass failed: {e}')
             if opts['once']:
                 break
-            time.sleep(max(5, opts['interval'] - (time.time() - started)))
+            # between passes: the 1m / 5m gold scalper looks every 15 s (a 1-minute candle is gone in 60)
+            from store import ai_gold
+            end = started + max(5, opts['interval'])
+            while time.time() < end:
+                n = ai_gold.safe_tick_fast()
+                if n:
+                    self.stdout.write(f'   ⚡ fast gold scalps opened: {n}')
+                time.sleep(max(1, min(15, end - time.time())))
 
     def run_pass(self, styles_opt):
         if styles_opt:
