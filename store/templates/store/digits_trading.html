@@ -388,6 +388,58 @@
         .op-head p { display: none; }
         .op-card { padding: 14px; gap: 10px; }
     }
+
+    /* ── AI scanner strip (top) ── */
+    .op-scan { background: var(--px-panel); border: 1px solid var(--px-line); border-radius: 12px; padding: 10px 12px; position: relative; overflow: hidden; }
+    .op-scan::after { content: ''; position: absolute; left: -40%; top: 0; bottom: 0; width: 40%; pointer-events: none;
+        background: linear-gradient(90deg, transparent, rgba(240,185,11,.10), transparent); opacity: 0; }
+    .op-scan:has(#aiScanBtn:disabled) { border-color: rgba(240,185,11,.55); }
+    .op-scan:has(#aiScanBtn:disabled)::after { opacity: 1; animation: opScanSweep 1.1s linear infinite; }
+    @keyframes opScanSweep { to { left: 100%; } }
+    .op-scan-row { display: flex; align-items: center; gap: 10px; }
+    .op-radar { position: relative; width: 34px; height: 34px; flex: none; border-radius: 50%; overflow: hidden;
+        background: radial-gradient(circle, rgba(240,185,11,.18) 0 2px, transparent 3px), repeating-radial-gradient(circle, transparent 0 6px, rgba(240,185,11,.22) 6px 7px), var(--px-panel-2);
+        border: 1px solid rgba(240,185,11,.45); }
+    .op-radar i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(240,185,11,.55), rgba(240,185,11,0) 70deg, transparent 360deg); animation: opRadar 3.2s linear infinite; }
+    .op-radar b { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #f0b90b; top: 8px; left: 21px; box-shadow: 0 0 6px #f0b90b; animation: opBlip 3.2s ease-in-out infinite; }
+    .op-scan:has(#aiScanBtn:disabled) .op-radar i { animation-duration: .8s; }
+    .op-scan:has(#aiScanBtn:disabled) .op-radar { box-shadow: 0 0 0 0 rgba(240,185,11,.5); animation: opRing 1.2s ease-out infinite; }
+    @keyframes opRadar { to { transform: rotate(360deg); } }
+    @keyframes opBlip { 0%, 60%, 100% { opacity: .15; } 70% { opacity: 1; } }
+    @keyframes opRing { to { box-shadow: 0 0 0 10px rgba(240,185,11,0); } }
+    .op-scan-t { min-width: 0; flex: 1; line-height: 1.25; }
+    .op-scan-t strong { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--px-text); }
+    .op-scan-t small { display: block; font-size: 11px; color: var(--px-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .op-scan-badge { font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--px-accent-soft); color: var(--px-accent); border: 0 !important; }
+    .op-scan-badge.on { background: rgba(14,203,129,.14); color: #0ecb81; }
+    .op-scan-btn { position: relative; overflow: hidden; flex: none; height: 38px; padding: 0 16px; border-radius: 9px; border: 0; cursor: pointer;
+        background: #f0b90b; color: #0b0e11; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; transition: transform .15s, box-shadow .2s; }
+    .op-scan-btn:hover { box-shadow: 0 0 0 3px rgba(240,185,11,.25); } .op-scan-btn:active { transform: scale(.97); }
+    .op-scan-ic { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; position: relative; }
+    .op-scan-ic::after { content: ''; position: absolute; width: 5px; height: 2px; background: currentColor; right: -5px; bottom: -3px; transform: rotate(45deg); border-radius: 1px; }
+    .op-scan-btn:disabled { cursor: progress; background: linear-gradient(90deg, #f0b90b 0%, #ffd866 40%, #f0b90b 80%); background-size: 200% 100%; animation: opBtnShine 1s linear infinite; }
+    .op-scan-btn:disabled .op-scan-ic { border-color: rgba(11,14,17,.25); border-top-color: #0b0e11; animation: opRadar .7s linear infinite; }
+    .op-scan-btn:disabled .op-scan-ic::after { display: none; }
+    @keyframes opBtnShine { to { background-position: -200% 0; } }
+    .op-scan-tiles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; margin-top: 9px; }
+    html body .op-scan .scan-tile { padding: 4px 0; border-radius: 6px; font-size: 9px; background: var(--px-panel-2); border: 1px solid var(--px-line); color: var(--px-dim); box-shadow: none;
+        position: relative; overflow: hidden; }
+    html body .op-scan .scan-tile .v { font-size: 9px; margin-top: 1px; }
+    html body .op-scan .scan-tile:not(.live):not(.win)::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(240,185,11,.18), transparent); animation: opTile 1s linear infinite; transform: translateX(-100%); }
+    @keyframes opTile { to { transform: translateX(100%); } }
+    html body .op-scan .scan-tile.live { color: var(--px-text); border-color: rgba(240,185,11,.5); }
+    html body .op-scan .scan-tile.win { color: #0b0e11; background: #f0b90b; border-color: #f0b90b; animation: opWin 1.2s ease-in-out infinite; }
+    html body .op-scan .scan-tile.win .v { color: #0b0e11; }
+    @keyframes opWin { 50% { box-shadow: 0 0 0 3px rgba(240,185,11,.3); } }
+    .op-scan-rec { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--px-line); font-size: 12px; }
+    .op-scan-pick { display: flex; justify-content: space-between; gap: 8px; } .op-scan-pick b { color: var(--px-accent); font-weight: 600; } .op-scan-pick span { color: #0ecb81; font-size: 11px; }
+    .op-scan-why { font-size: 11px; color: var(--px-dim); margin-top: 2px; }
+    .op-scan-all summary { cursor: pointer; font-size: 11px; color: var(--px-accent); margin-top: 4px; }
+    .op-scan-all p { font-size: 10px; color: var(--px-dim); margin: 6px 0 0; }
+    .op-scan-all table td, .op-scan-all table th { padding: 3px 0; }
+    @media (max-width: 1023px) { .op-scan { padding: 8px 10px; } .op-radar { width: 30px; height: 30px; } .op-scan-btn { height: 34px; padding: 0 13px; } .op-scan-tiles { margin-top: 7px; } }
+    @media (max-width: 420px) { .op-scan-t small #aiScanStageSub { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .op-radar i, .op-radar b, .op-scan::after, .op-scan-btn:disabled { animation: none !important; } }
 </style>
 
 <div class="op-page space-y-4 pb-4">
@@ -403,7 +455,28 @@
         </div>
         <div class="flex items-center gap-2">
             <span id="connectionStatus" class="op-conn"><span class="dot"></span><span id="ws-status-text">Connecting...</span></span>
-            <a href="{% url 'ai_gold_page' %}" class="op-link"><i class="fa-solid fa-coins"></i> AI Gold scalper</a>
+            <a href="{% url 'ai_gold_page' %}" class="op-link"><i class="fa-solid fa-coins"></i> AI Gold Basket</a>
+        </div>
+    </div>
+
+    <!-- AI scanner: compact strip at the top -->
+    <div class="op-scan" id="opScan">
+        <div class="op-scan-row">
+            <span class="op-radar" aria-hidden="true"><i></i><b></b></span>
+            <div class="op-scan-t">
+                <strong>AI scanner <span id="aiStatusBadge" class="op-scan-badge">Ready</span></strong>
+                <small><span id="aiScanStageText">10 Volatility indices</span> <span id="aiScanStageSub">· finds the most lopsided one and sets the ticket</span></small>
+            </div>
+            <button onclick="runAIMarketScanner()" id="aiScanBtn" class="op-scan-btn btn-touch"><span class="op-scan-ic"></span><span>Scan</span></button>
+        </div>
+        <div id="aiScanStage" class="hidden"><div class="op-scan-tiles" id="aiScanTiles"></div></div>
+        <div id="aiRecommendationBox" class="hidden op-scan-rec">
+            <div class="op-scan-pick"><b id="recAsset">—</b><span id="recConfidence"></span></div>
+            <div id="recReason" class="op-scan-why"></div>
+            <details class="op-scan-all"><summary>All 10 indices</summary>
+                <div id="aiScanTable"></div>
+                <p>Volatility index ticks come from a random number generator: a digit bias in past ticks does not change the odds of the next one. The scan shows where recent ticks were most lopsided; the win chance stays the fair one shown.</p>
+            </details>
         </div>
     </div>
 
@@ -606,7 +679,7 @@
     </details>
 
     <details class="op-more">
-        <summary><i class="fa-solid fa-chart-simple"></i> Digit analysis <small>recent ticks, digit counts and the market scanner</small></summary>
+        <summary><i class="fa-solid fa-chart-simple"></i> Digit analysis <small>recent ticks and digit counts</small></summary>
         <div class="op-more-in op-ana">
             <!-- DERIV DIGIT ANALYSIS -->
             <div class="digits-card p-4 sm:p-5 space-y-4 relative overflow-hidden" id="dxCard">
@@ -636,43 +709,6 @@
                     <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap">Even/Odd</span><div class="flex gap-1 overflow-hidden" id="dxStripEO"></div></div>
                     <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap" id="dxStripOULabel">Over/Under</span><div class="flex gap-1 overflow-hidden" id="dxStripOU"></div></div>
                     <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap">Rise/Fall</span><div class="flex gap-1 overflow-hidden" id="dxStripRF"></div></div>
-                </div>
-            </div>
-
-            <!-- AI MARKET INTELLIGENCE SCANNER -->
-            <div class="digits-card-blue p-4 sm:p-5 scanner-pulse relative">
-                <div class="flex items-center justify-between gap-3 mb-4 relative z-10">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 text-lg shrink-0">
-                            <i class="fa-solid fa-radar"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Market Intelligence</h3>
-                            <p class="text-[10px] text-slate-400 truncate">Scans all 10 Volatility indices on Deriv</p>
-                        </div>
-                    </div>
-                    <span id="aiStatusBadge" class="text-[9px] bg-amber-500/20 border border-amber-400/30 px-2.5 py-1 rounded-full text-amber-300 font-bold shrink-0">Ready</span>
-                </div>
-
-                <button onclick="runAIMarketScanner()" id="aiScanBtn"
-                    class="btn-touch w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black text-sm py-4 px-4 rounded-xl shadow-lg shadow-amber-500/30 hover:shadow-[0_8px_30px_rgba(217,119,6,0.55)] transition flex items-center justify-center gap-2 mb-3 relative z-10">
-                    <i class="fa-solid fa-radar text-base"></i>
-                    <span>Scan & Calibrate Engine</span>
-                </button>
-
-                <div id="aiScanStage" class="hidden mb-3 relative z-10 space-y-2">
-                    <div class="scan-radar"><div class="label"><span id="aiScanStageText">SCANNING</span><span id="aiScanStageSub" class="text-[9px] text-amber-200/70 mt-1 font-semibold tracking-normal"></span></div></div>
-                    <div class="grid grid-cols-5 gap-1.5" id="aiScanTiles"></div>
-                </div>
-
-                <div id="aiRecommendationBox" class="hidden text-xs bg-slate-900/90 rounded-xl p-3 border border-amber-500/40 space-y-1 relative z-10">
-                    <div class="flex justify-between font-semibold">
-                        <span id="recAsset" class="text-amber-400">—</span>
-                        <span id="recConfidence" class="text-emerald-400"></span>
-                    </div>
-                    <div id="recReason" class="text-[10px] text-slate-300 leading-relaxed"></div>
-                    <div id="aiScanTable" class="pt-2"></div>
-                    <p class="text-[9px] text-slate-500 leading-snug pt-1">Volatility index ticks come from a random number generator: a digit bias in past ticks does not change the odds of the next one. The scan shows where the recent ticks were most lopsided; the win chance stays the fair one shown.</p>
                 </div>
             </div>
 
@@ -1686,15 +1722,15 @@
         const scanBtn = document.getElementById('aiScanBtn');
         const originalContent = scanBtn.innerHTML;
         scanBtn.disabled = true;
-        scanBtn.innerHTML = '<i class="fa-solid fa-radar text-[11px] animate-spin"></i><span>Scanning 10 Volatility indices...</span>';
+        scanBtn.innerHTML = '<span class="op-scan-ic"></span><span>Scanning…</span>';
 
         // radar stage: one tile per index, lit as its ticks arrive
         const stage = document.getElementById('aiScanStage'), tiles = document.getElementById('aiScanTiles');
         const short = s => s.replace('1HZ', '').replace('V', 's').replace('R_', 'V');
         document.getElementById('aiRecommendationBox').classList.add('hidden');
         stage.classList.remove('hidden');
-        document.getElementById('aiScanStageText').textContent = 'SCANNING';
-        document.getElementById('aiScanStageSub').textContent = 'reading 1,000 ticks × 10 indices';
+        document.getElementById('aiScanStageText').textContent = 'Scanning';
+        document.getElementById('aiScanStageSub').textContent = '· reading 1,000 ticks × 10 indices';
         tiles.innerHTML = VOL_SYMBOLS.map(s => `<div class="scan-tile" id="tile-${s}">${short(s)}<span class="v">···</span></div>`).join('');
         let arrived = 0;
         const light = (s, info) => {
@@ -1706,7 +1742,7 @@
             setTimeout(() => {
                 el.classList.add('live');
                 el.querySelector('.v').textContent = `${r.best.strength.toFixed(1)}σ`;
-                document.getElementById('aiScanStageSub').textContent = `${arrived}/10 indices analysed`;
+                document.getElementById('aiScanStageSub').textContent = `· ${arrived}/10 indices read`;
             }, arrived * 110);
         };
         const started = Date.now();
@@ -1740,8 +1776,8 @@
         const top = rows[0], pick = top.best;
         const winTile = document.getElementById('tile-' + top.sym);
         if (winTile) { winTile.classList.add('win'); winTile.querySelector('.v').textContent = `${pick.type}${pick.barrier != null ? ' ' + pick.barrier : ''}`; }
-        document.getElementById('aiScanStageText').textContent = `LOCKED · ${top.name.toUpperCase()}`;
-        document.getElementById('aiScanStageSub').textContent = `${pick.type}${pick.barrier != null ? ' ' + pick.barrier : ''} · lean ${pick.strength.toFixed(1)}σ`;
+        document.getElementById('aiScanStageText').textContent = `Picked ${top.name}`;
+        document.getElementById('aiScanStageSub').textContent = `· ${pick.type}${pick.barrier != null ? ' ' + pick.barrier : ''} · lean ${pick.strength.toFixed(1)}σ`;
 
         // switch to the index with the strongest lean, then set the contract
         if (selectedSymbol !== top.sym) {
@@ -1786,7 +1822,7 @@
         const aiStatusBadge = document.getElementById('aiStatusBadge');
         if (aiStatusBadge) {
             aiStatusBadge.textContent = 'Selected';
-            aiStatusBadge.className = 'text-[9px] bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1 rounded-full text-emerald-300 font-bold shrink-0';
+            aiStatusBadge.className = 'op-scan-badge on';
         }
 
         setTimeout(() => {
