@@ -836,7 +836,7 @@
 
     {% include 'partials/brand.html' %}
     {% block extra_head %}{% endblock %}
-    {% include 'partials/official.html' %}
+    {% block official %}{% include 'partials/official.html' %}{% endblock %}
 </head>
 <body class="min-h-screen flex antialiased selection:bg-amber-400 selection:text-black{% if user.is_authenticated %} space-{{ px_space|default:"trade" }}{% endif %}">
 
