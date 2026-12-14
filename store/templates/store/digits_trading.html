@@ -284,7 +284,7 @@
     .op-digit { text-align: center; padding-left: 14px; border-left: 1px solid var(--px-line); }
     .op-digit h3 { margin: 2px 0 0; font-size: 40px; line-height: 1; font-weight: 700; color: var(--px-accent); }
     .op-sess { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: center; }
-    .op-sess div span { display: block; font-size: 11px; color: var(--px-dim); } .op-sess div b { font-size: 15px; font-weight: 600; color: var(--px-text); }
+    .op-sess div span { display: block; font-size: 11px; color: var(--px-dim); white-space: nowrap; } .op-sess div b { font-size: 15px; font-weight: 600; color: var(--px-text); }
     .op-sess button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--px-line); color: var(--px-dim); background: transparent; }
     .op-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; color: var(--px-accent); background: var(--px-accent-soft); border: 0 !important; }
 
@@ -326,6 +326,68 @@
     .op-ana > #dxCard { grid-row: span 2; }
     @media (max-width: 900px) { .op-ana { grid-template-columns: 1fr; } .op-ana > #dxCard { grid-row: auto; } }
     .op-bot { height: 46px; border-radius: 10px; background: var(--px-up); color: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; }
+
+    /* ── fit on one screen: phones, folds, tablets ─────────────────────── */
+    .op-ticket .relative.min-h-\[220px\] { min-height: 0 !important; }
+    .op-ticket .contract-section { position: static !important; }
+    .op-ticket .contract-section.space-y-3 > * + * { margin-top: 10px !important; }
+    #digitGrid { grid-template-columns: repeat(10, minmax(0, 1fr)) !important; gap: 5px !important; }
+    #barrierGrid { grid-template-columns: repeat(9, minmax(0, 1fr)) !important; gap: 5px !important; }
+    html body .op-ticket .digit-btn { padding: 8px 0 !important; min-height: 0 !important; }
+    html body .op-ticket .digit-btn span[id^="digit-pct"] { font-size: 9px !important; }
+    .op-ticket #sectionEvenOdd .grid.h-\[140px\] { height: 64px !important; }
+    .op-buyrow { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: stretch; }
+    .op-buyrow .op-pay { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 6px 14px; }
+    .op-buyrow .op-pay span { font-size: 11px; } .op-buyrow .op-pay b { font-size: 15px; }
+    .op-buyrow .op-buy { height: 50px; }
+    @media (max-width: 1023px) {
+        .op-page ~ * {}
+        body:has(.op-page) #px-ticker, body:has(.op-page) .px-stabs { display: none !important; }
+        .op-page { padding-bottom: 0 !important; }
+        .op-page.space-y-4 > * + * { margin-top: 10px !important; }
+        .op-head { align-items: center; flex-wrap: nowrap; }
+        .op-head h1 { font-size: 18px; white-space: nowrap; } .op-head p { display: none; }
+        .op-head > div:last-child { flex-shrink: 0; }
+        .op-conn { height: 28px; font-size: 11px; } .op-link { height: 28px; font-size: 11px; padding: 0 10px; }
+        .op-card { padding: 12px; gap: 9px; }
+        .op-market { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; }
+        .op-market > .op-k { display: none; }
+        .op-market select { height: 40px; font-size: 13px; }
+        .op-tick { display: contents; }
+        .op-tick > .min-w-0 { grid-column: 1; grid-row: 2; }
+        .op-tick > .min-w-0 .op-k, .op-asset { display: none !important; }
+        .op-price { font-size: 20px; margin: 0; }
+        .op-digit { grid-column: 2; grid-row: 1 / span 2; border: 1px solid var(--px-line); border-radius: 10px; padding: 6px 14px; background: var(--px-panel-2); display: flex; flex-direction: column; justify-content: center; }
+        .op-digit .op-k { font-size: 10px; } .op-digit h3 { font-size: 34px; }
+        .op-sess { grid-column: 1 / -1; display: flex; gap: 14px; align-items: center; font-size: 12px; }
+        .op-sess div { display: flex; gap: 5px; align-items: baseline; } .op-sess div span { font-size: 11px; } .op-sess div b { font-size: 13px; }
+        .op-sess button { width: 28px; height: 28px; margin-left: auto; }
+        #acctDemoNote { display: none !important; }
+        .op-ticket .acct-btn { padding: 6px 10px; } .op-ticket .acct-btn small { font-size: 10px; }
+        .op-ticket > .op-k { display: none; }
+        .op-ticket button[id^="mainTab"], .op-ticket #btnMatch, .op-ticket #btnDiff, .op-ticket #btnOver, .op-ticket #btnUnder { padding: 7px 0 !important; }
+        .op-ticket .contract-section label { margin-bottom: 4px !important; }
+        .op-ticket input[type=number] { padding-top: 8px !important; padding-bottom: 8px !important; }
+        .op-ticket .grid.grid-cols-2.pt-2 label { margin-bottom: 3px !important; }
+        .op-ticket .grid.grid-cols-5.gap-1\.5.mt-2 { display: none !important; }
+        #tradeStatusMessage { font-size: 12px; }
+        /* the Buy row stays on screen above the bottom bar */
+        .op-buyrow { position: sticky; bottom: calc(var(--px-dock-h, 64px) + var(--px-dock-gap, 10px) + 10px + env(safe-area-inset-bottom)); z-index: 5;
+            background: var(--px-panel); padding-top: 6px; margin-top: -6px; z-index: 40; }
+    }
+    @media (max-width: 400px) { .op-conn { display: none !important; } }
+    @media (min-width: 600px) and (max-width: 899px) {
+        .op-grid { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 10px; }
+        .op-market { grid-template-columns: 1fr; align-content: start; }
+        .op-digit { grid-column: 1; grid-row: auto; flex-direction: row; justify-content: space-between; align-items: center; }
+        .op-tick > .min-w-0 { grid-row: auto; }
+        .op-sess { flex-wrap: wrap; }
+    }
+    @media (min-width: 1024px) and (max-height: 900px) {
+        #px-ticker { display: none !important; }
+        .op-head p { display: none; }
+        .op-card { padding: 14px; gap: 10px; }
+    }
 </style>
 
 <div class="op-page space-y-4 pb-4">
@@ -390,7 +452,7 @@
                 </div>
             </div>
             <div class="op-sess">
-                <div><span>Session P/L</span><b id="sessionPnL">$0.00</b></div>
+                <div><span>P/L</span><b id="sessionPnL">$0.00</b></div>
                 <div><span>Trades</span><b id="sessionTradesCount">0</b></div>
                 <div><span>Win rate</span><b id="sessionWinRate">0%</b></div>
                 <button type="button" onclick="resetSessionStats()" title="Reset session" aria-label="Reset session"><i class="fa-solid fa-rotate-left"></i></button>
@@ -504,8 +566,10 @@
                 </div>
 
 
-            <div class="op-pay"><span>You get back if you win</span><b id="payoutDisplay">5.60 USD</b></div>
-            <button id="buyButton" onclick="executeTrade()" class="op-buy btn-touch">Buy · $5.00</button>
+            <div class="op-buyrow">
+                <div class="op-pay"><span>Payout if you win</span><b id="payoutDisplay">5.60 USD</b></div>
+                <button id="buyButton" onclick="executeTrade()" class="op-buy btn-touch">Buy · $5.00</button>
+            </div>
             <div id="tradeStatusMessage"></div>
         </div>
     </div>
