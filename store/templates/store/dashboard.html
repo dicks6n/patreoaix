@@ -222,7 +222,7 @@
         <!-- Shortcuts: icon + one word (Binance-style grid) -->
         <nav class="px-card db-grid" aria-label="Shortcuts">
             <a href="{% url 'p2p' %}"><i class="fa-solid fa-people-arrows"></i>P2P</a>
-            <a href="{% url 'digits_trading' %}#agCard"><i class="fa-solid fa-bolt"></i>AI Gold</a>
+            <a href="{% url 'ai_gold_page' %}"><i class="fa-solid fa-bolt"></i>AI Gold</a>
             <a href="{% url 'live_signals' %}"><i class="fa-solid fa-signal"></i>Signals</a>
             <a href="{% url 'copy_trading' %}"><i class="fa-solid fa-copy"></i>Copy</a>
             <a href="{% url 'funded' %}"><i class="fa-solid fa-trophy"></i>Funded</a>
@@ -231,7 +231,7 @@
             <a href="{% url 'academy' %}"><i class="fa-solid fa-graduation-cap"></i>Academy</a>
         </nav>
 
-        <a href="{% url 'digits_trading' %}#agCard" class="px-card px-ai lg:hidden" aria-label="AI Gold scalper settings">
+        <a href="{% url 'ai_gold_page' %}" class="px-card px-ai lg:hidden" aria-label="AI Gold scalper settings">
             <span class="px-ai-ic"><i class="fa-solid fa-bolt"></i></span>
             <span class="flex-1 min-w-0">
                 <span class="block text-[14px] font-bold px-strong">AI Gold scalper</span>

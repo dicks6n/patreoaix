@@ -4215,9 +4215,6 @@ def digits_trading(request):
     # Get user profile for subscription status
     user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
     
-    # Get AI toggle status
-    ai_toggle, _ = ClientAIToggle.objects.get_or_create(user=request.user)
-    
     context = {
         'funded_account': funded_account,
         'funded_balance': funded_account.balance,
@@ -4225,12 +4222,22 @@ def digits_trading(request):
         'trading_balance': trading_acc.balance,
         'subscription_tier': user_profile.subscription_tier,
         'is_active_subscription': user_profile.is_active_subscription,
-        'ai_gold_active': ai_toggle.is_active,
     }
     from .membership import is_member
     from .membership import can_auto_trade
     context['can_auto_trade'] = can_auto_trade(request.user)     # Pro / VIP
     return render(request, 'store/digits_trading.html', context)
+
+
+@login_required
+def ai_gold_page(request):
+    """The AI Gold scalper on its own page (it used to share the digits page)."""
+    from .membership import can_auto_trade
+    ai_toggle, _ = ClientAIToggle.objects.get_or_create(user=request.user)
+    return render(request, 'store/ai_gold.html', {
+        'ai_gold_active': ai_toggle.is_active,
+        'can_auto_trade': can_auto_trade(request.user),
+    })
 
 
 @login_required

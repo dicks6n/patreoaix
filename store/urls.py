@@ -244,6 +244,7 @@ urlpatterns = [
 
 
     path('digits_trading/', views.digits_trading, name='digits_trading'),
+    path('ai-gold/', views.ai_gold_page, name='ai_gold_page'),
     path('open-trade/', views.open_trade, name='open_trade'),
     path('trade/execute/', mt5_views.execute_trade, name='execute_trade'),
     path('api/analysis/<int:asset_id>/', members_only(views.ai_analysis_api), name='ai_analysis_api'),

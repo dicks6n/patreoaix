@@ -1,6 +1,6 @@
 {% extends 'base_dashboard.html' %}
 
-{% block title %}AI Signal Generator - PATREOAIX{% endblock %}
+{% block title %}Digit Options - PATREOAIX{% endblock %}
 
 {% block content %}
 <!-- LOADING SPINNER -->
@@ -264,58 +264,92 @@
     }
     main .bg-gradient-to-r.from-amber-600, main .bg-gradient-to-r.from-amber-500 { background: var(--px-accent) !important; color: var(--px-accent-ink) !important; box-shadow: none !important; }
     /* AI Gold scalper card */
-    .ag-ic { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: #f5b301; background: rgba(245,179,1,.14); border: 1px solid rgba(245,179,1,.35); }
-    .ag-set { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 8px; margin-bottom: 10px; }
-    .ag-fast { margin: -2px 0 10px; padding: 8px 10px; border-radius: 9px; font-size: 11px; line-height: 1.4; color: #fca5a5; background: rgba(234,57,67,.10); border: 1px solid rgba(234,57,67,.35); }
-    .ag-set label { display: flex; flex-direction: column; gap: 4px; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; }
-    .ag-set select { height: 34px; border-radius: 9px; padding: 0 8px; font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--px-text); background: var(--px-panel-2); border: 1px solid var(--px-line); min-width: 0; }
-    .ag-acct { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; margin-bottom: 8px; }
-    .ag-acct div { background: rgba(2,6,23,.6); border: 1px solid rgba(30,41,59,.6); border-radius: 9px; padding: 7px 8px; min-width: 0; }
-    .ag-acct span { display: block; font-size: 8.5px; text-transform: uppercase; color: #64748b; font-weight: 800; letter-spacing: .05em; }
-    .ag-acct b { display: block; font: 800 12.5px 'JetBrains Mono', monospace; color: var(--px-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ag-pos { display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
-    .ag-empty { font-size: 11px; color: #64748b; text-align: center; padding: 10px; border: 1px dashed rgba(51,65,85,.7); border-radius: 9px; }
-    .ag-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--px-panel-2); border: 1px solid var(--px-line); font-size: 11px; }
-    .ag-row .sd { font-weight: 900; font-size: 10px; padding: 3px 7px; border-radius: 6px; }
-    .ag-row .sd.BUY { background: rgba(22,199,132,.14); color: #16c784; } .ag-row .sd.SELL { background: rgba(234,57,67,.14); color: #ea3943; }
-    .ag-row .lv { font-family: 'JetBrains Mono', monospace; color: #94a3b8; font-size: 10px; }
-    .ag-row .lv b { color: var(--px-text); }
-    .ag-row .pl { font: 900 12.5px 'JetBrains Mono', monospace; text-align: right; }
-    @media (max-width: 420px) { .ag-set { grid-template-columns: 1fr 1fr; } .ag-set label:first-child { grid-column: 1 / -1; } .ag-acct { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-    /* AI Gold open-trade box (added) */
-    #aiGoldOpenTrade { background: var(--px-panel-2); border: 1px solid var(--px-line); border-radius: 9px; }
+
+    /* ── simple options page ─────────────────────────────────────────── */
+    .op-page { width: 100%; min-width: 0; }
+    .op-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+    .op-head h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--px-text); }
+    .op-head p { margin: 4px 0 0; font-size: 13px; color: var(--px-dim); }
+    .op-conn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px; font-size: 12px; color: var(--px-dim); border: 1px solid var(--px-line); }
+    .op-conn .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--px-up); }
+    .op-link { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--px-accent); background: var(--px-accent-soft); }
+    .op-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; align-items: start; }
+    @media (max-width: 900px) { .op-grid { grid-template-columns: 1fr; } }
+    .op-card { background: var(--px-panel); border: 1px solid var(--px-line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .op-k { display: block; font-size: 12px; font-weight: 500; color: var(--px-dim); text-transform: none !important; letter-spacing: 0 !important; }
+    .op-market select { width: 100%; height: 44px; border-radius: 10px; padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--px-text); background: var(--px-panel-2) !important; border: 1px solid var(--px-line) !important; box-shadow: none !important; }
+    .op-tick { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; border-radius: 10px; background: var(--px-panel-2); border: 1px solid var(--px-line); }
+    .op-asset { display: block; font-size: 13px; color: var(--px-text); margin-top: 2px; }
+    .op-price { margin: 2px 0 0; font-size: 24px; font-weight: 600; color: var(--px-text); letter-spacing: -.01em; }
+    .op-digit { text-align: center; padding-left: 14px; border-left: 1px solid var(--px-line); }
+    .op-digit h3 { margin: 2px 0 0; font-size: 40px; line-height: 1; font-weight: 700; color: var(--px-accent); }
+    .op-sess { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: center; }
+    .op-sess div span { display: block; font-size: 11px; color: var(--px-dim); } .op-sess div b { font-size: 15px; font-weight: 600; color: var(--px-text); }
+    .op-sess button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--px-line); color: var(--px-dim); background: transparent; }
+    .op-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; color: var(--px-accent); background: var(--px-accent-soft); border: 0 !important; }
+
+    /* the ticket: one neutral style for every choice, gold for the picked one */
+    .op-ticket .acct-btn { font-size: 12px; font-weight: 600; text-transform: none; padding: 10px 12px; background: var(--px-panel-2) !important; color: var(--px-text) !important; border: 1px solid var(--px-line) !important; box-shadow: none !important; }
+    .op-ticket .acct-btn small { color: var(--px-dim); font-weight: 500; font-size: 11px; }
+    .op-ticket .acct-btn.on { border-color: var(--px-accent) !important; background: var(--px-accent-soft) !important; }
+    .op-ticket .acct-btn.real.on { border-color: var(--px-down) !important; background: rgba(246,70,93,.10) !important; }
+    .op-ticket .grid.grid-cols-3 { background: var(--px-panel-2) !important; border: 1px solid var(--px-line) !important; border-radius: 10px !important; padding: 4px !important; }
+    .op-ticket .contract-section .flex { background: var(--px-panel-2) !important; border: 1px solid var(--px-line) !important; border-radius: 10px !important; }
+    .op-ticket button[id^="mainTab"], .op-ticket #btnMatch, .op-ticket #btnDiff, .op-ticket #btnOver, .op-ticket #btnUnder {
+        font-size: 13px !important; font-weight: 600 !important; padding: 9px 0 !important; color: var(--px-dim) !important; background: transparent !important; box-shadow: none !important; border-radius: 8px !important; }
+    .op-ticket button[class*="bg-gradient"], .op-ticket button[id^="mainTab"][class*="bg-gradient"], .op-ticket #btnMatch[class*="bg-gradient"], .op-ticket #btnDiff[class*="bg-gradient"],
+    .op-ticket #btnOver[class*="bg-gradient"], .op-ticket #btnUnder[class*="bg-gradient"], .op-ticket #btnEven[class*="bg-gradient"], .op-ticket #btnOdd[class*="bg-gradient"] { background: var(--px-accent) !important; color: var(--px-accent-ink, #181a20) !important; box-shadow: none !important; border-color: var(--px-accent) !important; }
+    .op-ticket #btnEven, .op-ticket #btnOdd { font-size: 15px !important; font-weight: 600 !important; border-radius: 10px !important; box-shadow: none !important; }
+    .op-ticket #btnEven:not([class*="bg-gradient"]), .op-ticket #btnOdd:not([class*="bg-gradient"]) { background: var(--px-panel-2) !important; border-color: var(--px-line) !important; color: var(--px-text) !important; }
+    html body .op-ticket label { font-size: 12px !important; font-weight: 500 !important; color: var(--px-dim) !important; text-transform: none !important; letter-spacing: 0 !important; }
+    html body .op-ticket .digit-btn { background: var(--px-panel-2) !important; border-color: var(--px-line) !important; color: var(--px-text) !important; box-shadow: none !important; border-radius: 10px !important; }
+    html body .op-ticket .digit-btn.digit-selected { background: var(--px-accent) !important; border-color: var(--px-accent) !important; color: #181a20 !important; }
+    html body .op-ticket .digit-btn.digit-selected span { color: #181a20 !important; }
+    .op-ticket input[type=number] { background: var(--px-panel-2) !important; border: 1px solid var(--px-line) !important; color: var(--px-text) !important; box-shadow: none !important; border-radius: 10px !important; font-size: 16px !important; }
+    .op-ticket .dur-btn { background: var(--px-panel-2) !important; border-color: var(--px-line) !important; color: var(--px-text) !important; box-shadow: none !important; }
+    .op-ticket .grid.grid-cols-2.pt-2 { border-top: 0 !important; padding-top: 0 !important; }
+    .op-pay { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 10px; background: var(--px-panel-2); font-size: 13px; color: var(--px-dim); }
+    .op-pay b { font-size: 16px; color: var(--px-up); font-weight: 600; }
+    .op-buy { height: 52px; border-radius: 10px; background: var(--px-accent); color: #181a20; font-size: 16px; font-weight: 600; border: 0; cursor: pointer; }
+    .op-buy:hover { filter: brightness(1.05); } .op-buy:disabled { opacity: .6; }
+    #tradeStatusMessage:empty { display: none; }
+
+    .op-more { background: var(--px-panel); border: 1px solid var(--px-line); border-radius: 12px; }
+    .op-more summary { list-style: none; cursor: pointer; padding: 16px 18px; font-size: 14px; font-weight: 600; color: var(--px-text); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .op-more summary::-webkit-details-marker { display: none; }
+    .op-more summary i { color: var(--px-accent); }
+    .op-more summary small { font-weight: 400; color: var(--px-dim); font-size: 12px; }
+    .op-more summary::after { content: '\f078'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 11px; color: var(--px-dim); margin-left: auto; transition: transform .2s; }
+    .op-more[open] summary::after { transform: rotate(180deg); }
+    .op-more-in { padding: 0 18px 18px; display: grid; gap: 12px; }
+    .op-ana { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+    .op-ana > #dxCard { grid-row: span 2; }
+    @media (max-width: 900px) { .op-ana { grid-template-columns: 1fr; } .op-ana > #dxCard { grid-row: auto; } }
+    .op-bot { height: 46px; border-radius: 10px; background: var(--px-up); color: #fff; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; }
 </style>
 
-<div class="space-y-4 pb-4">
+<div class="op-page space-y-4 pb-4">
 
     <!-- Hidden CSRF Token -->
     <form id="csrf-form" class="hidden">{% csrf_token %}</form>
 
     <!-- HEADER -->
-    <div class="digits-card-amber p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-            <div class="min-w-0">
-                <h1 class="text-lg sm:text-xl font-black tracking-tight text-white flex items-center gap-2">
-                    <span class="text-lg" style="color:#f5b301"><i class="fa-solid fa-coins"></i></span>
-                    PatreoAiX Synthetic Engine
-                </h1>
-                <p class="text-[11px] text-amber-200/70 mt-1 leading-relaxed">
-                    Multi-Strategy Rotation · Live Tick Feed · 88% Profit Retention
-                </p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <span id="connectionStatus" class="inline-flex items-center text-[10px] px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
-                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 mr-2 animate-pulse"></span>
-                    <span id="ws-status-text">Connecting...</span>
-                </span>
-            </div>
+    <div class="op-head">
+        <div>
+            <h1>Digit options</h1>
+            <p>Pick a market, choose what the last digit will do, set your stake and buy.</p>
         </div>
+        <div class="flex items-center gap-2">
+            <span id="connectionStatus" class="op-conn"><span class="dot"></span><span id="ws-status-text">Connecting...</span></span>
+            <a href="{% url 'ai_gold_page' %}" class="op-link"><i class="fa-solid fa-coins"></i> AI Gold scalper</a>
+        </div>
+    </div>
 
-        <!-- Asset + Live Tick -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 relative z-10">
-            <div>
-                <label for="assetSelect" class="text-[10px] font-bold text-amber-200/80 uppercase tracking-wider block mb-1.5">Select Asset</label>
-                <select id="assetSelect" onchange="changeAsset()" class="w-full bg-slate-950/90 border border-amber-800/40 rounded-xl px-3 py-3 text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 focus:shadow-[0_0_20px_rgba(245,158,11,0.25)] cursor-pointer transition">
+    <div class="op-grid">
+        <!-- 1. market + live tick -->
+        <div class="op-card op-market">
+            <label for="assetSelect" class="op-k">Market</label>
+            <select id="assetSelect" onchange="changeAsset()" class="w-full bg-slate-950/90 border border-amber-800/40 rounded-xl px-3 py-3 text-xs font-bold text-slate-100 focus:outline-none focus:border-amber-500 focus:shadow-[0_0_20px_rgba(245,158,11,0.25)] cursor-pointer transition">
                     <optgroup label="Volatility Indices">
                         <option value="R_10">Volatility 10 Index</option>
                         <option value="R_25">Volatility 25 Index</option>
@@ -344,136 +378,32 @@
                         <option value="cryETHUSD">Ethereum (ETH/USD)</option>
                     </optgroup>
                 </select>
+            <div class="op-tick">
+                <div class="min-w-0">
+                    <span class="op-k">Live price <span id="tick-source-badge" class="source-badge src-loading">LOADING</span></span>
+                    <span id="stream-asset" class="op-asset">Volatility 100 Index</span>
+                    <h3 id="stream-price" class="op-price">$----</h3>
+                </div>
+                <div class="op-digit">
+                    <span class="op-k">Last digit</span>
+                    <h3 id="stream-digit" class="digit-hot">-</h3>
+                </div>
             </div>
-
-            <div class="bg-slate-950/80 border border-amber-800/30 rounded-xl p-3 flex items-center justify-between relative overflow-hidden">
-                <div class="absolute inset-0 gold-shine pointer-events-none opacity-30"></div>
-                <div class="min-w-0 relative z-10">
-                    <span class="text-[9px] uppercase font-bold text-amber-200/70 tracking-wider block flex items-center gap-1">
-                        Live Tick
-                        <span id="tick-source-badge" class="source-badge src-loading">LOADING</span>
-                    </span>
-                    <span id="stream-asset" class="text-[11px] font-mono font-bold text-amber-300 block truncate">Volatility 100 Index</span>
-                    <h3 id="stream-price" class="text-lg sm:text-xl font-black text-emerald-400 font-mono mt-0.5 truncate">$----</h3>
-                </div>
-                <div class="text-right pl-3 border-l border-amber-800/40 shrink-0 relative z-10">
-                    <span class="text-[9px] uppercase font-bold text-amber-200/70 tracking-wider block">Last Digit</span>
-                    <h3 id="stream-digit" class="text-3xl sm:text-4xl font-black text-amber-400 font-mono leading-none mt-0.5 digit-hot">-</h3>
-                </div>
+            <div class="op-sess">
+                <div><span>Session P/L</span><b id="sessionPnL">$0.00</b></div>
+                <div><span>Trades</span><b id="sessionTradesCount">0</b></div>
+                <div><span>Win rate</span><b id="sessionWinRate">0%</b></div>
+                <button type="button" onclick="resetSessionStats()" title="Reset session" aria-label="Reset session"><i class="fa-solid fa-rotate-left"></i></button>
             </div>
         </div>
-    </div>
 
-    <!-- MAIN GRID -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-        <!-- LEFT COLUMN -->
-        <div class="lg:col-span-2 space-y-4">
-
-            <!-- DERIV DIGIT ANALYSIS -->
-            <div class="digits-card p-4 sm:p-5 space-y-4 relative overflow-hidden" id="dxCard">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
-                            <i class="fa-solid fa-wave-square text-[11px]"></i> Deriv Digit Analysis
-                        </h3>
-                        <p class="text-[10px] text-slate-400 truncate"><span id="dxSym">Volatility 100 Index</span> · last <span id="dxN">0</span> ticks</p>
-                    </div>
-                    <span class="text-[9px] font-mono text-emerald-400 flex items-center gap-1.5 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE</span>
-                </div>
-
-                <div class="rounded-xl bg-slate-950/70 border border-slate-800/70 p-2">
-                    <svg id="dxChart" viewBox="0 0 640 170" class="w-full h-[150px] sm:h-[170px]" preserveAspectRatio="none"></svg>
-                </div>
-
-                <div class="grid grid-cols-5 sm:grid-cols-10 gap-x-2 gap-y-5 pt-3" id="dxRings"></div>
-
-                <div class="space-y-2">
-                    <div class="dx-split" id="dxEO"></div>
-                    <div class="dx-split" id="dxOU"></div>
-                    <div class="dx-split" id="dxRF"></div>
-                </div>
-
-                <div class="space-y-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-500">
-                    <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap">Even/Odd</span><div class="flex gap-1 overflow-hidden" id="dxStripEO"></div></div>
-                    <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap" id="dxStripOULabel">Over/Under</span><div class="flex gap-1 overflow-hidden" id="dxStripOU"></div></div>
-                    <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap">Rise/Fall</span><div class="flex gap-1 overflow-hidden" id="dxStripRF"></div></div>
-                </div>
+        <!-- 2. the ticket -->
+        <div class="op-card op-ticket">
+            <div class="flex items-center justify-between">
+                <span class="op-k">Trade with</span>
+                <span id="tradeStatusBadge" class="op-badge">Ready</span>
             </div>
-
-            <!-- AI GOLD AUTO-TRADER (store/ai_gold.py: real MT5 positions, closed by the engine at S/L or T/P) -->
-            <div class="digits-card-amber p-4 sm:p-5 relative" id="agCard">
-                <div class="flex items-center justify-between gap-3 mb-3 relative z-10">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="ag-ic"><i class="fa-solid fa-coins"></i></span>
-                        <div class="min-w-0">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Gold Scalper</h3>
-                            <p class="text-[10px] text-slate-400 truncate">Opens &amp; closes XAUUSD trades on your MT5 account</p>
-                        </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                        <input type="checkbox" id="aiGoldToggle" class="sr-only peer" onchange="agToggle(this.checked)" {% if ai_gold_active and can_auto_trade %}checked{% endif %}{% if not can_auto_trade %} disabled{% endif %}>
-                        <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500 peer-checked:shadow-[0_0_20px_rgba(245,158,11,0.5)]"></div>
-                    </label>
-                </div>
-                {% if not can_auto_trade %}
-                <a href="{% url 'subscription_billing' %}" class="relative z-10 flex items-center gap-2.5 mb-3 px-3 py-2.5 rounded-xl text-[11px] border border-amber-500/30 bg-amber-500/10 text-amber-300">
-                    <i class="fa-solid fa-lock"></i>
-                    <span class="flex-1">The AI Gold scalper is for <b>Pro &amp; VIP</b> members (and the free trial).</span>
-                    <span class="font-bold whitespace-nowrap">Upgrade <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
-                </a>
-                {% endif %}
-
-                <div class="ag-set relative z-10">
-                    <label>Account<select id="agBook" onchange="agSave()"><option value="main">Main MT5 account</option></select></label>
-                    <label>Risk / trade<select id="agRisk" onchange="agSave()"></select></label>
-                    <label>Max open<select id="agMax" onchange="agSave()"></select></label>
-                    <label>Chart<select id="agTf" onchange="agSave()"></select></label>
-                </div>
-                <p id="agFastNote" class="ag-fast relative z-10" hidden></p>
-
-                <div class="ag-acct relative z-10">
-                    <div><span>Equity</span><b id="agEquity">—</b></div>
-                    <div><span>Free margin</span><b id="agFree">—</b></div>
-                    <div><span>Status</span><b id="aiGoldStatusBadge" class="{% if ai_gold_active %}text-emerald-400{% else %}text-amber-400{% endif %}">{% if ai_gold_active %}● Active{% else %}● Off{% endif %}</b></div>
-                    <div><span>Today</span><b id="agToday">0</b></div>
-                </div>
-                <div id="xauLivePriceHint" class="text-[10px] font-mono text-amber-400/80 mb-2 relative z-10"><i class="fa-solid fa-satellite-dish text-[9px] mr-1"></i><span id="xauLivePriceValue">Fetching…</span></div>
-
-                <div class="relative z-10 mb-2 flex items-center justify-between">
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Open AI positions <span id="agOpenN" class="text-amber-300">0</span></span>
-                    <a id="agTerminal" href="/terminal/" class="text-[10px] font-bold text-amber-300 hover:underline"><i class="fa-solid fa-mobile-screen"></i> Open in MT5 →</a>
-                </div>
-                <div id="agPositions" class="ag-pos relative z-10"><div class="ag-empty">No open AI trades</div></div>
-
-                <div id="aiGoldTradingLog" class="log-container bg-slate-950/70 rounded-xl p-3 border border-slate-800/60 space-y-1 font-mono text-[10px] my-3 relative z-10">
-                    <div class="text-slate-500 text-center py-3 text-[11px]">Switch AI Gold on to start scalping</div>
-                </div>
-
-                <div class="grid grid-cols-4 gap-2 text-center relative z-10">
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">Trades</span><span id="aiGoldTradeCount" class="text-sm font-bold text-white font-mono">0</span></div>
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">Wins</span><span id="aiGoldWins" class="text-sm font-bold text-emerald-400 font-mono">0</span></div>
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">Win %</span><span id="aiGoldWinRate" class="text-sm font-bold text-emerald-400 font-mono">0%</span></div>
-                    <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/40"><span class="text-[8px] uppercase text-slate-500 block">P&amp;L</span><span id="aiGoldProfit" class="text-sm font-bold text-amber-400 font-mono">$0.00</span></div>
-                </div>
-                <p class="relative z-10 mt-2 text-[9.5px] leading-relaxed text-slate-500">15m: AI setups with the 1-hour trend. 5m / 1m: fast entries on liquidity sweeps, engulfing and rejection candles. Every trade has a stop loss and a 1.5× take profit. Runs when this page is closed. Trading carries risk of loss.</p>
-            </div>
-
-            <!-- MANUAL TRADE (AMBER) -->
-            <div class="digits-card-amber p-4 sm:p-5 space-y-4 relative">
-                <div class="flex items-center justify-between gap-3 mb-1 relative z-10">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-lg" style="color:#f5b301"><i class="fa-solid fa-bolt"></i></span>
-                        <div class="min-w-0">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Manual Trade</h3>
-                            <p class="text-[10px] text-slate-400 truncate">Synthetic Digit Contracts · Instant Settlement</p>
-                        </div>
-                    </div>
-                    <span id="tradeStatusBadge" class="text-[9px] bg-amber-500/20 border border-amber-400/40 px-2.5 py-1 rounded-full text-amber-300 font-bold shrink-0">Ready</span>
-                </div>
-
-                <div class="relative z-10">
-                    <label class="text-[10px] font-bold text-amber-200/80 uppercase tracking-wider block mb-1.5">Trade with</label>
+            <div>
                     <div class="flex gap-2">
                         <button type="button" id="acctSite" class="acct-btn on" onclick="setTradeAccount('site')">
                             <i class="fa-solid fa-wallet mr-1"></i>Site balance
@@ -492,6 +422,8 @@
                     <p id="acctRealWarn" class="real-warn hidden"><i class="fa-solid fa-triangle-exclamation mr-1"></i>REAL MONEY: trades use your real Deriv balance. Each trade asks you to confirm.</p>
                 </div>
 
+
+            <span class="op-k">Contract</span>
                 <div class="grid grid-cols-3 gap-1 bg-slate-950/80 p-1.5 rounded-xl border border-amber-800/40 relative z-10">
                     <button id="mainTabMatches" onclick="switchMainTab('matches')"
                         class="py-2 text-[10px] font-bold rounded-lg bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-[0_4px_15px_rgba(217,119,6,0.35)] transition">
@@ -571,6 +503,17 @@
                     </div>
                 </div>
 
+
+            <div class="op-pay"><span>You get back if you win</span><b id="payoutDisplay">5.60 USD</b></div>
+            <button id="buyButton" onclick="executeTrade()" class="op-buy btn-touch">Buy · $5.00</button>
+            <div id="tradeStatusMessage"></div>
+        </div>
+    </div>
+
+    <!-- 3. extras, folded away -->
+    <details class="op-more">
+        <summary><i class="fa-solid fa-robot"></i> Automated bot <small>trades for you until a session limit is hit</small></summary>
+        <div class="op-more-in">
                 <div class="bg-slate-950/70 border border-amber-800/40 rounded-xl p-3 space-y-3 relative z-10">
                     <span class="text-[10px] font-bold text-amber-200/80 uppercase tracking-wider block flex items-center gap-1.5">
                         <i class="fa-solid fa-shield-halved text-amber-400 text-[10px]"></i>
@@ -590,32 +533,47 @@
                     </div>
                 </div>
 
-                <div class="flex justify-between items-center bg-slate-950/70 rounded-xl px-3 py-2.5 border border-amber-800/40 relative z-10">
-                    <span class="text-[10px] text-amber-200/80 uppercase font-bold">Estimated Payout</span>
-                    <span id="payoutDisplay" class="font-bold text-emerald-400 font-mono text-sm">5.60 USD</span>
-                </div>
 
-                <div class="space-y-2.5 relative z-10">
-                    <button id="buyButton" onclick="executeTrade()"
-                        class="btn-touch w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-black py-3.5 px-4 rounded-xl shadow-lg shadow-amber-500/35 hover:shadow-[0_8px_30px_rgba(217,119,6,0.55)] transition text-sm">
-                        Purchase Contract @ 5.00 USD
-                    </button>
-
-                    <button id="toggleBotBtn" onclick="toggleAutoBot()"
-                        class="btn-touch w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-emerald-500/25 hover:shadow-[0_8px_30px_rgba(34,197,94,0.5)] transition text-xs flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-play text-[10px]"></i>
-                        <span>Start Automated Bot</span>
-                    </button>
-                </div>
-
-                <div id="tradeStatusMessage" class="relative z-10 min-h-[180px]"></div>
-
-            </div>
-
+            <button id="toggleBotBtn" onclick="toggleAutoBot()" class="op-bot btn-touch">
+                <i class="fa-solid fa-play text-[10px]"></i>
+                <span>Start Automated Bot</span>
+            </button>
         </div>
+    </details>
 
-        <!-- RIGHT COLUMN -->
-        <div class="space-y-4">
+    <details class="op-more">
+        <summary><i class="fa-solid fa-chart-simple"></i> Digit analysis <small>recent ticks, digit counts and the market scanner</small></summary>
+        <div class="op-more-in op-ana">
+            <!-- DERIV DIGIT ANALYSIS -->
+            <div class="digits-card p-4 sm:p-5 space-y-4 relative overflow-hidden" id="dxCard">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-wave-square text-[11px]"></i> Deriv Digit Analysis
+                        </h3>
+                        <p class="text-[10px] text-slate-400 truncate"><span id="dxSym">Volatility 100 Index</span> · last <span id="dxN">0</span> ticks</p>
+                    </div>
+                    <span class="text-[9px] font-mono text-emerald-400 flex items-center gap-1.5 shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE</span>
+                </div>
+
+                <div class="rounded-xl bg-slate-950/70 border border-slate-800/70 p-2">
+                    <svg id="dxChart" viewBox="0 0 640 170" class="w-full h-[150px] sm:h-[170px]" preserveAspectRatio="none"></svg>
+                </div>
+
+                <div class="grid grid-cols-5 sm:grid-cols-10 gap-x-2 gap-y-5 pt-3" id="dxRings"></div>
+
+                <div class="space-y-2">
+                    <div class="dx-split" id="dxEO"></div>
+                    <div class="dx-split" id="dxOU"></div>
+                    <div class="dx-split" id="dxRF"></div>
+                </div>
+
+                <div class="space-y-1.5 text-[9px] font-bold uppercase tracking-wider text-slate-500">
+                    <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap">Even/Odd</span><div class="flex gap-1 overflow-hidden" id="dxStripEO"></div></div>
+                    <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap" id="dxStripOULabel">Over/Under</span><div class="flex gap-1 overflow-hidden" id="dxStripOU"></div></div>
+                    <div class="flex items-center gap-2"><span class="w-24 shrink-0 whitespace-nowrap">Rise/Fall</span><div class="flex gap-1 overflow-hidden" id="dxStripRF"></div></div>
+                </div>
+            </div>
 
             <!-- AI MARKET INTELLIGENCE SCANNER -->
             <div class="digits-card-blue p-4 sm:p-5 scanner-pulse relative">
@@ -681,38 +639,8 @@
                 </div>
             </div>
 
-            <!-- Session Stats -->
-            <div class="digits-card p-4 sm:p-5 space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                    <i class="fa-solid fa-bolt text-amber-400 text-[10px]"></i>
-                    Session Summary
-                </h3>
-
-                <div class="space-y-2 text-[11px]">
-                    <div class="flex justify-between items-center py-1.5 border-b border-slate-800/50">
-                        <span class="text-slate-400">Session P&L</span>
-                        <span id="sessionPnL" class="font-black font-mono text-emerald-400">$0.00</span>
-                    </div>
-                    <div class="flex justify-between items-center py-1.5 border-b border-slate-800/50">
-                        <span class="text-slate-400">Trades Placed</span>
-                        <span id="sessionTradesCount" class="font-black font-mono text-white">0</span>
-                    </div>
-                    <div class="flex justify-between items-center py-1.5">
-                        <span class="text-slate-400">Win Rate</span>
-                        <span id="sessionWinRate" class="font-black font-mono text-white">0%</span>
-                    </div>
-                </div>
-
-                <button onclick="resetSessionStats()"
-                    class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/40 hover:shadow-[0_0_15px_rgba(217,119,6,0.2)] text-[10px] font-bold text-slate-400 hover:text-amber-300 transition">
-                    <i class="fa-solid fa-rotate-left text-[9px] mr-1"></i>
-                    Reset Session
-                </button>
-            </div>
-
         </div>
-
-    </div>
+    </details>
 </div>
 
 <script>
@@ -744,16 +672,8 @@
     let isAutoTrading = false;
     let lastTVPrice = 0;
 
-    let aiGoldInterval = null;
-    let isAIGoldActive = document.getElementById('aiGoldToggle')?.checked || false;
-    let aiGoldTradeCount = 0;
-    let aiGoldTotalProfit = 0;
-    let aiGoldWins = 0;
-    let aiGoldLosses = 0;
 
     // ✅ Live XAUUSD price streaming for AI Gold card
-    let aiGoldLivePrice = 0;
-    let aiGoldPriceInterval = null;
 
     const contractTypeSequence = ['DIFF', 'EVEN', 'ODD', 'UNDER', 'OVER'];
     let contractTypeIndex = 0;
@@ -1509,9 +1429,9 @@
 
         const stake = stakeInput.value || 5;
         const acctNow = typeof tradeAccount !== 'undefined' ? tradeAccount : 'site';
-        buyButton.textContent = acctNow === 'real' ? `Purchase on Deriv REAL @ ${parseFloat(stake).toFixed(2)} USD`
-            : acctNow === 'demo' ? `Purchase on Deriv Demo @ ${parseFloat(stake).toFixed(2)} USD`
-            : `Purchase Contract @ ${parseFloat(stake).toFixed(2)} USD`;
+        buyButton.textContent = acctNow === 'real' ? `Buy on Deriv Real · $${parseFloat(stake).toFixed(2)}`
+            : acctNow === 'demo' ? `Buy on Deriv Demo · $${parseFloat(stake).toFixed(2)}`
+            : `Buy · $${parseFloat(stake).toFixed(2)}`;
 
         let multiplier = 1.12;
         if (subType === 'MATCH') multiplier = 9.5;
@@ -1586,32 +1506,6 @@
             toast.style.transition = 'opacity 0.3s';
             setTimeout(() => toast.remove(), 300);
         }, 6000);
-    }
-
-    // ═══════════════════════════════════════════════════════════
-    // AI GOLD — Live XAUUSD Price Streaming
-    // ═══════════════════════════════════════════════════════════
-    async function fetchAIGoldLivePrice() {
-        try {
-            const resp = await fetch('{% url "get_live_prices" %}', {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            const data = await resp.json();
-            if (!data.success || !Array.isArray(data.prices)) return;
-
-            const match = data.prices.find(p => p.symbol === 'XAUUSD');
-            if (match && match.price) {
-                aiGoldLivePrice = parseFloat(match.price);
-                updateAIGoldPriceUI();
-            }
-        } catch (e) {}
-    }
-
-    function updateAIGoldPriceUI() {
-        const valEl = document.getElementById('xauLivePriceValue');
-        if (valEl && aiGoldLivePrice > 0) {
-            valEl.textContent = `XAUUSD $${aiGoldLivePrice.toFixed(2)}`;
-        }
     }
 
     // ==========================================
@@ -2172,105 +2066,12 @@
     }
 
     // ==========================================
-    // AI GOLD SCALPER (api/ai-gold/): real MT5 positions, the engine closes them at S/L or T/P
-    // ==========================================
-    let agTimer = null, agLastMsg = '', agBusy = false;
-    const agEsc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const agMoney = v => (v == null || isNaN(v)) ? '—' : `${v < 0 ? '-' : ''}$${Math.abs(v).toFixed(2)}`;
-    function agLog(html) {
-        const log = document.getElementById('aiGoldTradingLog');
-        if (!log) return;
-        if (/Switch AI Gold on/.test(log.textContent)) log.innerHTML = '';
-        log.insertAdjacentHTML('beforeend', html);
-        while (log.children.length > 40) log.removeChild(log.firstChild);
-        log.scrollTop = log.scrollHeight;
-    }
-    async function agCall(body) {
-        if (agBusy && body.action === 'status') return null;
-        agBusy = true;
-        try {
-            const r = await fetch('{% url "api_ai_gold" %}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() }, body: JSON.stringify(body) });
-            const d = await r.json();
-            agRender(d);
-            return d;
-        } catch (e) { return null; } finally { agBusy = false; }
-    }
-    function agFill(sel, items, val) {
-        const el = document.getElementById(sel);
-        if (!el || el === document.activeElement) return;
-        el.innerHTML = items.map(([v, t]) => `<option value="${v}"${String(v) === String(val) ? ' selected' : ''}>${agEsc(t)}</option>`).join('');
-    }
-    function agRender(d) {
-        if (!d) return;
-        if (d.settings) {
-            agFill('agBook', (d.accounts || []).map(a => [a.value, `${a.label} · ${agMoney(a.balance)}`]), d.settings.book);
-            agFill('agRisk', (d.choices?.risk || []).map(r => [r, `${r}% of equity`]), d.settings.risk_pct);
-            agFill('agMax', (d.choices?.max_open || []).map(n => [n, n === 1 ? '1 trade' : `${n} trades`]), d.settings.max_open);
-            const TF = { '15m': '15m · AI setups', '5m': '5m · fast scalp', '1m': '1m · fast scalp' };
-            agFill('agTf', (d.choices?.scalp_tf || ['15m']).map(t => [t, TF[t] || t]), d.settings.scalp_tf || '15m');
-        }
-        if ('fast_note' in d) { const fn = document.getElementById('agFastNote'); fn.hidden = !d.fast_note; fn.textContent = d.fast_note ? '⚠ ' + d.fast_note : ''; }
-        const tg = document.getElementById('aiGoldToggle'), badge = document.getElementById('aiGoldStatusBadge');
-        if (tg && 'active' in d) { tg.checked = !!d.active; if (d.can_auto_trade === false) tg.disabled = true; }
-        if (badge && 'active' in d) { badge.textContent = d.active ? '● Active' : '● Off'; badge.className = d.active ? 'text-emerald-400' : 'text-amber-400'; }
-        if (d.account) {
-            document.getElementById('agEquity').textContent = agMoney(d.account.equity);
-            document.getElementById('agFree').textContent = d.account.free_margin == null ? '—' : agMoney(d.account.free_margin);
-        }
-        if (d.today) document.getElementById('agToday').textContent = `${d.today.count}/${d.today.max}`;
-        const term = document.getElementById('agTerminal');
-        if (term) { term.style.display = d.terminal_url ? '' : 'none'; if (d.terminal_url) term.href = d.terminal_url; }
-        if (Array.isArray(d.positions)) {
-            document.getElementById('agOpenN').textContent = d.positions.length;
-            document.getElementById('agPositions').innerHTML = d.positions.length ? d.positions.map(p => `
-                <div class="ag-row"><span class="sd ${p.direction}">${p.direction} ${Number(p.lots).toFixed(2)}</span>
-                  <span class="lv">${Number(p.entry).toFixed(2)} → <b>${p.current != null ? Number(p.current).toFixed(2) : '—'}</b> · SL <b>${p.sl != null ? p.sl.toFixed(2) : '—'}</b> · TP <b>${p.tp != null ? p.tp.toFixed(2) : '—'}</b></span>
-                  <span class="pl" style="color:${p.pnl >= 0 ? '#16c784' : '#ea3943'}">${p.pnl >= 0 ? '+' : ''}${agMoney(p.pnl)}</span></div>`).join('')
-                : '<div class="ag-empty">No open AI trades</div>';
-        }
-        if (d.stats) {
-            document.getElementById('aiGoldTradeCount').textContent = d.stats.trades;
-            document.getElementById('aiGoldWins').textContent = d.stats.wins;
-            document.getElementById('aiGoldWinRate').textContent = `${d.stats.win_rate}%`;
-            const pl = document.getElementById('aiGoldProfit');
-            pl.textContent = agMoney(d.stats.pnl); pl.className = 'text-sm font-bold font-mono ' + (d.stats.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
-        }
-        const msg = d.needs_ack ? '' : (d.error || d.message);
-        if (msg && msg !== agLastMsg) {
-            agLog(`<div class="py-0.5 ${d.error ? 'text-rose-400' : d.opened ? 'text-amber-400 font-bold' : 'text-slate-500'}">› ${agEsc(msg)}</div>`);
-            agLastMsg = msg;
-            if (d.opened && typeof showMarketToast === 'function') showMarketToast(msg, 'success');
-        }
-    }
-    async function agToggle(on) {
-        const d = await agCall({ action: 'toggle', on });
-        if (!d || d.success === false) { const tg = document.getElementById('aiGoldToggle'); if (tg) tg.checked = false; }
-        agLoop();
-    }
-    async function agSave(ack) {
-        const body = { action: 'settings', book: document.getElementById('agBook').value, risk_pct: document.getElementById('agRisk').value,
-                       max_open: document.getElementById('agMax').value, scalp_tf: document.getElementById('agTf').value };
-        if (ack) body.ack = true;
-        const d = await agCall(body);
-        if (d && d.needs_ack) {       // the fast scalper: show what it did on past gold before it can trade
-            const tf = document.getElementById('agTf'); tf.blur();
-            if (confirm(`Fast scalper on the ${d.scalp_tf} chart\n\n${d.error}\n\nSwitch to it anyway?`)) return agSave(true);
-            agCall({ action: 'status' });
-        }
-    }
-    function agLoop() {
-        if (agTimer) clearInterval(agTimer);
-        agTimer = setInterval(() => { if (!document.hidden) agCall({ action: 'status' }); }, 5000);   // live P/L + new entries
-    }
-
-    // ==========================================
     // INIT
     // ==========================================
     document.addEventListener('DOMContentLoaded', () => {
         initGrids();
         updateDigitDistributionList();
         updateSessionStats();
-        agCall({ action: 'status' }); agLoop();
 
         // ✅ Deriv tick stream for the initially selected Volatility index
         connectDerivTicks(selectedSymbol);
@@ -2281,11 +2082,6 @@
         serverPollInterval = setInterval(pollServerPrices, 4000);
         pollServerPrices();
 
-        // ✅ AI Gold card live XAUUSD price
-        fetchAIGoldLivePrice();
-        aiGoldPriceInterval = setInterval(() => {
-            if (!document.hidden) fetchAIGoldLivePrice();
-        }, 3000);
 
 
         // ✅ Monitor WS health
