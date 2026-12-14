@@ -624,6 +624,26 @@
     .tr-switch.sm input:checked + span::after { transform: translateX(12px); }
     .btn-edit-row { padding: 6px 8px !important; margin-right: 4px; color: #cbd5e1 !important; }
     #pm-modal .custom-modal-box { overflow: visible; }
+
+/* ── clean look (both themes): flat buttons, readable account picker, chart follows the theme ── */
+html body #buy-btn, html body #sell-btn { background-image: none !important; box-shadow: none !important; border-radius: 10px !important; color: #fff !important; }
+html body #buy-btn { background-color: #0ecb81 !important; } html body #sell-btn { background-color: #f6465d !important; }
+html body #buy-btn:hover, html body #sell-btn:hover { filter: brightness(1.06); }
+html body #buy-btn .font-black, html body #sell-btn .font-black { font-weight: 600 !important; letter-spacing: .04em !important; }
+html body .acct-btn { background: var(--px-panel-2) !important; border: 1px solid var(--px-line) !important; color: var(--px-text) !important; box-shadow: none !important; font-weight: 600; font-size: 11px; }
+html body .acct-btn small { color: var(--px-dim); opacity: 1; font-weight: 500; }
+html body .acct-btn.on { border-color: var(--px-accent) !important; background: var(--px-accent-soft) !important; }
+html body .acct-btn.demo.on { border-color: #22b8cf !important; background: rgba(34, 184, 207, .10) !important; }
+html body .acct-btn.real.on { border-color: var(--px-down) !important; background: var(--px-down-soft) !important; }
+html body .acct-btn:disabled { opacity: .55; }
+html body .positions-toolbar { background: transparent !important; border-bottom: 1px solid var(--px-line) !important; }
+html body #price-source-badge { display: none !important; }
+html body #copy-trade-btn { background-image: none !important; background-color: var(--px-accent) !important; color: var(--px-accent-ink) !important;
+    text-transform: none !important; letter-spacing: 0 !important; box-shadow: none !important; border-radius: 10px !important; }
+html body #copy-trade-btn * { color: inherit; }
+html body #ws-status-badge { background: var(--px-up-soft) !important; border-color: transparent !important; color: var(--px-up) !important; }
+html body #ws-status-badge .bg-emerald-400 { background: var(--px-up) !important; }
+html.light .chart-legend { text-shadow: none; color: var(--px-dim); }
 </style>
 <script>
     window.__INITIAL_PRICES__   = {{ initial_prices_json|js:"{}" }};
@@ -1934,20 +1954,17 @@ async function initLightweightChart() {
 
     lwChart = LightweightCharts.createChart(container, {
         handleScroll: { vertTouchDrag: false },   // phones: up/down swipes over the chart scroll the page
-        layout: { background: { color: chartBg() }, textColor: '#94a3b8' },
-        grid: {
-            vertLines: { color: 'rgba(30, 41, 59, 0.5)' },
-            horzLines: { color: 'rgba(30, 41, 59, 0.5)' },
-        },
-        timeScale: { timeVisible: true, secondsVisible: false, borderColor: 'rgba(217, 119, 6, 0.3)' },
-        rightPriceScale: { borderColor: 'rgba(217, 119, 6, 0.3)' },
+        layout: chartTheme().layout,
+        grid: chartTheme().grid,
+        timeScale: { timeVisible: true, secondsVisible: false, borderColor: chartTheme().timeScale.borderColor },
+        rightPriceScale: { borderColor: chartTheme().rightPriceScale.borderColor },
         crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
     });
 
     lwCandleSeries = lwChart.addCandlestickSeries({
-        upColor: '#10b981', downColor: '#ef4444',
-        borderUpColor: '#10b981', borderDownColor: '#ef4444',
-        wickUpColor: '#10b981', wickDownColor: '#ef4444',
+        upColor: '#0ecb81', downColor: '#f6465d',
+        borderUpColor: '#0ecb81', borderDownColor: '#f6465d',
+        wickUpColor: '#0ecb81', wickDownColor: '#f6465d',
         visible: currentChartType === 'candles',
     });
 
@@ -3651,7 +3668,15 @@ const numOrNull = v => { const n = parseFloat(v); return isFinite(n) && v !== ''
 const numIn = id => { const el = $t(id); return el ? numOrNull(el.value) : null; };
 const fmtMoney = v => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function escapeHtmlT(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
-function chartBg() { return '#0a0e17'; }
+function chartLight() { return document.documentElement.classList.contains('light'); }
+function chartBg() { return chartLight() ? '#ffffff' : '#0b0e11'; }
+function chartTheme() {
+    const l = chartLight(), grid = l ? 'rgba(30, 35, 41, 0.06)' : 'rgba(132, 142, 156, 0.08)', edge = l ? '#e6e8eb' : '#262c34';
+    return { layout: { background: { color: chartBg() }, textColor: l ? '#5e6673' : '#929aa5' },
+             grid: { vertLines: { color: grid }, horzLines: { color: grid } },
+             timeScale: { borderColor: edge }, rightPriceScale: { borderColor: edge } };
+}
+window.addEventListener('themeChanged', () => { try { if (lwChart) lwChart.applyOptions(chartTheme()); } catch (e) {} });
 
 // ── symbols ─────────────────────────────────────────────────
 function fallbackSpec(sym) {
