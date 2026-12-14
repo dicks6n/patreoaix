@@ -14,7 +14,7 @@ SECTIONS = [
     ('markets', 'Markets', 'fa-chart-simple', [
         ('market_overview', 'Signals', ('live_signals',), ''),
         ('digits_trading', 'Options', (), ''),
-        ('ai_gold_page', 'AI Gold', (), ''),
+        ('ai_gold_page', 'AI Gold Basket', (), ''),
         ('free_signals', 'Free feed', (), ''),
         ('public_results', 'Results', (), ''),
         ('price_alerts', 'Alerts', (), ''),

@@ -294,7 +294,7 @@ class Trade(models.Model):
     )
     source = models.CharField(
         max_length=12, blank=True, default='', db_index=True,
-        help_text="Who opened it: '' = the trader, AI_GOLD = the AI Gold auto-trader (shown as the comment in MT5)."
+        help_text="Who opened it: '' = the trader, AI_GOLD = the AI Gold auto-trader, AI_GOLD_LINK = its linked markets (shown as the comment in MT5)."
     )
 
     def __str__(self):
@@ -839,6 +839,7 @@ class ClientAIToggle(models.Model):
     scalp_tf = models.CharField(max_length=4, default='15m',
                                 help_text="15m = AI chart scanner; 5m / 1m = fast scalper on sweeps, engulfing and rejection candles")
     fast_ack_at = models.DateTimeField(null=True, blank=True, help_text="when the trader confirmed the fast scalper's measured results")
+    follow_links = models.BooleanField(default=False, help_text="AI Gold Basket: also trade the markets that historically move with / against gold (store/gold_links.py)")
 
     def __str__(self):
         return f"{self.user.username} - Active: {self.is_active}"

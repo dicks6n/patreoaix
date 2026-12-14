@@ -1,5 +1,5 @@
 {% extends 'base_dashboard.html' %}
-{% block title %}AI Gold Scalper - PATREOAIX{% endblock %}
+{% block title %}AI Gold Basket - PATREOAIX{% endblock %}
 
 {% block content %}
 <style>
@@ -24,13 +24,33 @@
     /* AI Gold open-trade box (added) */
     #aiGoldOpenTrade { background: var(--px-panel-2); border: 1px solid var(--px-line); border-radius: 9px; }
     .agp { max-width: 860px; margin: 0 auto; }
+    .ag-row .sd small { display:block; font-size:9px; opacity:.75; font-weight:600; }
+    .ag-links { margin: 10px 0 12px; padding: 10px; border: 1px solid var(--px-line); border-radius: 10px; background: var(--px-panel-2); }
+    .ag-lk-sw { display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-size:12px; color:var(--px-text); }
+    .ag-lk-sw input { width:18px; height:18px; margin-top:1px; accent-color:#f0b90b; flex:none; }
+    .ag-lk-sw small { display:block; color:var(--px-dim); font-size:10.5px; margin-top:2px; }
+    .ag-lk-tab { margin-top:10px; display:grid; gap:4px; }
+    .ag-lk-h, .ag-lk-r { display:grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1.4fr) 52px 70px; gap:8px; align-items:center; font-size:11px; }
+    .ag-lk-h { color:var(--px-dim); font-size:9.5px; text-transform:uppercase; letter-spacing:.05em; padding:0 6px; }
+    .ag-lk-r { padding:6px; border-radius:8px; opacity:.55; }
+    .ag-lk-r.use { opacity:1; background: rgba(240,185,11,.06); }
+    .ag-lk-r b { color:var(--px-text); font-weight:600; } .ag-lk-r small { color:var(--px-dim); font-size:9.5px; margin-left:4px; }
+    .ag-lk-bar { position:relative; height:16px; background: var(--px-line); border-radius:4px; overflow:hidden; }
+    .ag-lk-bar i { position:absolute; left:0; top:0; bottom:0; opacity:.55; }
+    .ag-lk-bar em { position:relative; font-style:normal; font: 600 10.5px 'PX Mono', monospace; padding-left:6px; line-height:16px; color:var(--px-text); }
+    .ag-lk-r .sd { font-size:10px; font-weight:700; text-align:center; border-radius:5px; padding:2px 0; }
+    .ag-lk-r .sd.BUY { color:#0ecb81; background:rgba(14,203,129,.12); } .ag-lk-r .sd.SELL { color:#f6465d; background:rgba(246,70,93,.12); }
+    .ag-lk-st { font-size:10px; color:var(--px-dim); text-align:right; }
+    .ag-lk-r.live .ag-lk-st { color:#0ecb81; font-weight:600; }
+    .ag-lk-note { margin:8px 0 0; font-size:10px; line-height:1.5; color:var(--px-dim); }
+    @media (max-width:420px) { .ag-lk-h, .ag-lk-r { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) 44px; } .ag-lk-st, .ag-lk-h span:last-child { display:none; } }
     .agp-head h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--px-text); }
     .agp-head p { margin: 4px 0 0; font-size: 13px; color: var(--px-dim); }
 </style>
 <form id="csrf-form" class="hidden">{% csrf_token %}</form>
 <div class="agp space-y-4 pb-4">
     <div class="agp-head flex items-end justify-between gap-3 flex-wrap">
-        <div><h1>AI Gold Scalper</h1><p>Opens and closes gold (XAUUSD) trades on your MT5 account, each with a stop loss and take profit.</p></div>
+        <div><h1>AI Gold Basket</h1><p>Gold leads. When the AI trades gold it can also trade the markets that have moved with or against gold in the past. Every trade has a stop loss and take profit.</p></div>
         <a href="{% url 'digits_trading' %}" class="text-xs font-semibold" style="color:var(--px-accent)">Digit options →</a>
     </div>
             <!-- AI GOLD AUTO-TRADER (store/ai_gold.py: real MT5 positions, closed by the engine at S/L or T/P) -->
@@ -39,8 +59,8 @@
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="ag-ic"><i class="fa-solid fa-coins"></i></span>
                         <div class="min-w-0">
-                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Gold Scalper</h3>
-                            <p class="text-[10px] text-slate-400 truncate">Opens &amp; closes XAUUSD trades on your MT5 account</p>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Gold Basket</h3>
+                            <p class="text-[10px] text-slate-400 truncate">Gold first, plus its linked markets on your MT5 account</p>
                         </div>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer shrink-0">
@@ -51,7 +71,7 @@
                 {% if not can_auto_trade %}
                 <a href="{% url 'subscription_billing' %}" class="relative z-10 flex items-center gap-2.5 mb-3 px-3 py-2.5 rounded-xl text-[11px] border border-amber-500/30 bg-amber-500/10 text-amber-300">
                     <i class="fa-solid fa-lock"></i>
-                    <span class="flex-1">The AI Gold scalper is for <b>Pro &amp; VIP</b> members (and the free trial).</span>
+                    <span class="flex-1">AI Gold Basket is for <b>Pro &amp; VIP</b> members (and the free trial).</span>
                     <span class="font-bold whitespace-nowrap">Upgrade <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
                 </a>
                 {% endif %}
@@ -63,6 +83,12 @@
                     <label>Chart<select id="agTf" onchange="agSave()"></select></label>
                 </div>
                 <p id="agFastNote" class="ag-fast relative z-10" hidden></p>
+
+                <div class="ag-links relative z-10">
+                    <label class="ag-lk-sw"><input type="checkbox" id="agFollow" onchange="agSave()"> <span><b>Also trade linked markets</b><small>When gold gives a trade, open the markets below too, in the direction their history says.</small></span></label>
+                    <div id="agLinks" class="ag-lk-tab"><div class="ag-empty">Measuring links to gold…</div></div>
+                    <p class="ag-lk-note">Measured on daily price moves over about 2 years, re-checked every 12 hours. A market is used only when its link is 0.30 or stronger and the last 90 days agree. Linked trades use half your risk per trade, a stop sized to that market's own volatility, and are skipped when that market's own chart points the other way.</p>
+                </div>
 
                 <div class="ag-acct relative z-10">
                     <div><span>Equity</span><b id="agEquity">—</b></div>
@@ -79,7 +105,7 @@
                 <div id="agPositions" class="ag-pos relative z-10"><div class="ag-empty">No open AI trades</div></div>
 
                 <div id="aiGoldTradingLog" class="log-container bg-slate-950/70 rounded-xl p-3 border border-slate-800/60 space-y-1 font-mono text-[10px] my-3 relative z-10">
-                    <div class="text-slate-500 text-center py-3 text-[11px]">Switch AI Gold on to start scalping</div>
+                    <div class="text-slate-500 text-center py-3 text-[11px]">Switch AI Gold Basket on to start</div>
                 </div>
 
                 <div class="grid grid-cols-4 gap-2 text-center relative z-10">
@@ -134,7 +160,7 @@
     function agLog(html) {
         const log = document.getElementById('aiGoldTradingLog');
         if (!log) return;
-        if (/Switch AI Gold on/.test(log.textContent)) log.innerHTML = '';
+        if (/Switch AI Gold/.test(log.textContent)) log.innerHTML = '';
         log.insertAdjacentHTML('beforeend', html);
         while (log.children.length > 40) log.removeChild(log.firstChild);
         log.scrollTop = log.scrollHeight;
@@ -154,6 +180,23 @@
         if (!el || el === document.activeElement) return;
         el.innerHTML = items.map(([v, t]) => `<option value="${v}"${String(v) === String(val) ? ' selected' : ''}>${agEsc(t)}</option>`).join('');
     }
+    function agPx(v, sym) {
+        const dg = /JPY/.test(sym || '') ? 3 : /^X(AU|PT)/.test(sym || 'XAU') ? 2 : /^XAG/.test(sym || '') ? 3 : 5;
+        return Number(v).toFixed(dg);
+    }
+    function agLinks(rows, on) {
+        const box = document.getElementById('agLinks');
+        if (!box) return;
+        box.innerHTML = rows.length ? `<div class="ag-lk-h"><span>Market</span><span>Link</span><span>Gold BUY →</span><span></span></div>` + rows.map(r => {
+            const w = Math.round(Math.abs(r.corr) * 100), up = r.corr > 0;
+            const side = up ? 'BUY' : 'SELL';
+            return `<div class="ag-lk-r${r.use ? ' use' : ''}${r.use && on ? ' live' : ''}">
+                <span><b>${agEsc(r.name)}</b><small>${agEsc(r.symbol)}</small></span>
+                <span class="ag-lk-bar"><i style="width:${w}%;background:${up ? '#0ecb81' : '#f6465d'}"></i><em>${r.corr > 0 ? '+' : ''}${Number(r.corr).toFixed(2)}</em></span>
+                <span class="sd ${side}">${side}</span>
+                <span class="ag-lk-st">${r.use ? (on ? 'trading' : 'linked') : (r.stable ? 'weak' : 'unstable')}${r.measured ? '' : ' · est.'}</span></div>`;
+        }).join('') : '<div class="ag-empty">Links not available right now</div>';
+    }
     function agRender(d) {
         if (!d) return;
         if (d.settings) {
@@ -163,6 +206,8 @@
             const TF = { '15m': '15m · AI setups', '5m': '5m · fast scalp', '1m': '1m · fast scalp' };
             agFill('agTf', (d.choices?.scalp_tf || ['15m']).map(t => [t, TF[t] || t]), d.settings.scalp_tf || '15m');
         }
+        if (d.settings) { const fl = document.getElementById('agFollow'); if (fl && fl !== document.activeElement) fl.checked = !!d.settings.follow_links; }
+        if (Array.isArray(d.links)) agLinks(d.links, d.settings && d.settings.follow_links);
         if ('fast_note' in d) { const fn = document.getElementById('agFastNote'); fn.hidden = !d.fast_note; fn.textContent = d.fast_note ? '⚠ ' + d.fast_note : ''; }
         const tg = document.getElementById('aiGoldToggle'), badge = document.getElementById('aiGoldStatusBadge');
         if (tg && 'active' in d) { tg.checked = !!d.active; if (d.can_auto_trade === false) tg.disabled = true; }
@@ -177,8 +222,8 @@
         if (Array.isArray(d.positions)) {
             document.getElementById('agOpenN').textContent = d.positions.length;
             document.getElementById('agPositions').innerHTML = d.positions.length ? d.positions.map(p => `
-                <div class="ag-row"><span class="sd ${p.direction}">${p.direction} ${Number(p.lots).toFixed(2)}</span>
-                  <span class="lv">${Number(p.entry).toFixed(2)} → <b>${p.current != null ? Number(p.current).toFixed(2) : '—'}</b> · SL <b>${p.sl != null ? p.sl.toFixed(2) : '—'}</b> · TP <b>${p.tp != null ? p.tp.toFixed(2) : '—'}</b></span>
+                <div class="ag-row"><span class="sd ${p.direction}">${p.direction} ${Number(p.lots).toFixed(2)}<small>${agEsc(p.symbol || 'XAUUSD')}</small></span>
+                  <span class="lv">${agPx(p.entry, p.symbol)} → <b>${p.current != null ? agPx(p.current, p.symbol) : '—'}</b> · SL <b>${p.sl != null ? agPx(p.sl, p.symbol) : '—'}</b> · TP <b>${p.tp != null ? agPx(p.tp, p.symbol) : '—'}</b></span>
                   <span class="pl" style="color:${p.pnl >= 0 ? '#16c784' : '#ea3943'}">${p.pnl >= 0 ? '+' : ''}${agMoney(p.pnl)}</span></div>`).join('')
                 : '<div class="ag-empty">No open AI trades</div>';
         }
@@ -203,7 +248,8 @@
     }
     async function agSave(ack) {
         const body = { action: 'settings', book: document.getElementById('agBook').value, risk_pct: document.getElementById('agRisk').value,
-                       max_open: document.getElementById('agMax').value, scalp_tf: document.getElementById('agTf').value };
+                       max_open: document.getElementById('agMax').value, scalp_tf: document.getElementById('agTf').value,
+                       follow_links: document.getElementById('agFollow').checked };
         if (ack) body.ack = true;
         const d = await agCall(body);
         if (d && d.needs_ack) {       // the fast scalper: show what it did on past gold before it can trade

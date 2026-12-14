@@ -334,14 +334,19 @@ def accounts_for(user):
     return out
 
 
-def _ai_positions(user, prop):
+def _ai_positions(user, prop, sources=None):
     from .models import Trade
-    return list(Trade.objects.filter(user=user, status='OPEN', source=SOURCE, prop=prop).select_related('asset', 'prop'))
+    return list(Trade.objects.filter(user=user, status='OPEN', source__in=sources or (SOURCE,), prop=prop).select_related('asset', 'prop'))
+
+
+def all_sources():
+    from .gold_links import SOURCE as LINK_SOURCE
+    return (SOURCE, LINK_SOURCE)
 
 
 def position_dict(t):
     s = mt5.position_snapshot(t)
-    return {'id': t.id, 'ticket': mt5.ticket_for(t), 'direction': t.direction, 'lots': float(t.stake or 0),
+    return {'id': t.id, 'ticket': mt5.ticket_for(t), 'symbol': t.asset.symbol if t.asset else SYMBOL, 'direction': t.direction, 'lots': float(t.stake or 0),
             'entry': float(t.entry_price or 0), 'current': float(s['current']), 'pnl': float(s['profit']),
             'sl': float(t.stop_loss) if t.stop_loss else None, 'tp': float(t.take_profit) if t.take_profit else None,
             'opened': t.date_opened.isoformat() if t.date_opened else None}
@@ -349,7 +354,8 @@ def position_dict(t):
 
 def closed_dict(t):
     pnl = float(t.pnl or 0)
-    return {'id': t.id, 'ticket': mt5.ticket_for(t), 'direction': t.direction, 'lots': float(t.stake or 0),
+    return {'id': t.id, 'ticket': mt5.ticket_for(t), 'symbol': t.asset.symbol if t.asset else SYMBOL,
+            'direction': t.direction, 'lots': float(t.stake or 0),
             'entry': float(t.entry_price or 0), 'exit': float(t.exit_price or 0), 'profit': pnl,
             'reason': t.close_reason or '', 'status': 'WON' if pnl > 0 else 'LOST',
             'closed': t.date_closed.isoformat() if t.date_closed else None}
@@ -358,7 +364,7 @@ def closed_dict(t):
 def mt5_stats(user, prop):
     from .models import Trade
     from django.db.models import Count, Q, Sum
-    qs = Trade.objects.filter(user=user, source=SOURCE, prop=prop, parent__isnull=True).exclude(status='OPEN')
+    qs = Trade.objects.filter(user=user, source__in=all_sources(), prop=prop, parent__isnull=True).exclude(status='OPEN')
     agg = qs.aggregate(n=Count('id'), w=Count('id', filter=Q(pnl__gt=0)), pnl=Sum('pnl'))
     n, w = agg['n'] or 0, agg['w'] or 0
     return {'trades': n, 'wins': w, 'losses': n - w, 'win_rate': round(w * 100 / n) if n else 0, 'pnl': float(agg['pnl'] or 0)}
@@ -367,12 +373,13 @@ def mt5_stats(user, prop):
 def _risk_of(t):
     if not t.stop_loss:
         return Decimal('0')
-    return abs(mt5.calc_profit(SYMBOL, t.direction, Decimal(str(t.stake)), Decimal(str(t.entry_price)), Decimal(str(t.stop_loss))))
+    sym = t.asset.symbol if getattr(t, 'asset', None) else SYMBOL
+    return abs(mt5.calc_profit(sym, t.direction, Decimal(str(t.stake)), Decimal(str(t.entry_price)), Decimal(str(t.stop_loss))))
 
 
-def size_lots(equity, free_margin, risk_pct, risk_per_lot, margin_per_lot, room):
+def size_lots(equity, free_margin, risk_pct, risk_per_lot, margin_per_lot, room, symbol=SYMBOL):
     """Lots so that the stop loss costs risk_pct % of equity, within free margin (80 %) and the total-risk room."""
-    spec = mt5.SPECS[SYMBOL]
+    spec = mt5.SPECS[symbol]
     step = Decimal(str(getattr(spec, 'volume_step', '0.01') or '0.01'))
     vmin = Decimal(str(getattr(spec, 'volume_min', '0.01') or '0.01'))
     vmax = Decimal(str(getattr(spec, 'volume_max', '100') or '100'))
@@ -390,7 +397,7 @@ def size_lots(equity, free_margin, risk_pct, risk_per_lot, margin_per_lot, room)
 def _close_stale(user, prop, max_hold=SCALP_MAX_HOLD):
     """Scalps that have not reached S/L or T/P after max_hold close at the market."""
     done = []
-    for t in _ai_positions(user, prop):
+    for t in _ai_positions(user, prop, all_sources()):
         if t.date_opened and timezone.now() - t.date_opened >= max_hold:
             try:
                 mt5.close_position(user, t.id, reason='TIME')
@@ -431,7 +438,95 @@ def news_blackout():
 
 
 def run_mt5_cycle(user, toggle):
-    """One look at the market for this trader. Returns {'message', 'opened' (position dict or None)}."""
+    """One look at the market for this trader. Returns {'message', 'opened' (position dict or None), 'linked'}.
+    With the basket on, a new gold trade is followed on the markets that historically move with / against gold."""
+    res = _gold_cycle(user, toggle)
+    res.setdefault('linked', [])
+    g = res.get('opened')
+    if g and getattr(toggle, 'follow_links', False):
+        try:
+            res['linked'] = follow_links(user, toggle, g)
+        except Exception as e:
+            logger.warning(f'AI Gold basket follow for {user.id} failed: {e}')
+        done = [f"{x['direction']} {x['symbol']}" for x in res['linked'] if x.get('opened')]
+        if done:
+            res['message'] = res.get('message', '') + ' Linked: ' + ', '.join(done) + '.'
+    return res
+
+
+def follow_links(user, toggle, gold):
+    """Open the linked markets after gold opened `gold` (position dict). Returns one row per linked market."""
+    from . import chart_scanner, gold_links as gl
+    from .models import Trade
+    prop, label = book_of(user, toggle)
+    if prop == 'funded':
+        return []
+    tf = toggle.scalp_tf or '15m'
+    entry_g, sl_g = Decimal(str(gold['entry'])), Decimal(str(gold['sl'] or 0))
+    if not sl_g:
+        return []
+    k = gl.stop_in_atrs(abs(entry_g - sl_g), tf)
+    risk_pct = Decimal(str(toggle.risk_pct or 2)) * gl.LINK_RISK_SHARE
+    out = []
+    for row in gl.linked():
+        sym = row['symbol']
+        side = gl.side_for(row, gold['direction'])
+        r = {'symbol': sym, 'direction': side, 'corr': row['corr'], 'opened': None}
+        try:
+            if sym not in mt5.SPECS:
+                r['why'] = 'not on this server'
+                out.append(r)
+                continue
+            open_all = _ai_positions(user, prop, all_sources())
+            same = [t for t in open_all if t.asset and t.asset.symbol == sym]
+            if same:
+                r['why'] = 'already has a position' if all(t.direction == side for t in same) else 'open the other way (no hedging)'
+                out.append(r)
+                continue
+            mt5.require_market_open(sym)
+            q = mt5.live_quote(sym)
+            if q is None:
+                r['why'] = 'no live price'
+                out.append(r)
+                continue
+            if tf not in FAST_TFS:
+                a = chart_scanner.analyse(sym, STYLE)
+                if a.get('ok') and a.get('signal') in ('BUY', 'SELL') and a['signal'] != side:
+                    r['why'] = f"its own chart says {a['signal']}"
+                    out.append(r)
+                    continue
+            atr_s = gl.atr(chart_scanner.candles_for(sym, tf)['candles'])
+            if not atr_s:
+                r['why'] = 'not enough chart history'
+                out.append(r)
+                continue
+            spec = mt5.SPECS[sym]
+            entry = q.ask if side == 'BUY' else q.bid
+            sgn = 1 if side == 'BUY' else -1
+            dist = Decimal(str(atr_s * k))
+            sl = (entry - sgn * dist).quantize(spec.point)
+            tp = (entry + sgn * dist * Decimal(str(SCALP_RR))).quantize(spec.point)
+            m = mt5.get_metrics(user, prop)
+            room = Decimal(str(m['equity'])) * Decimal(str(toggle.risk_pct or 2)) / 100 * MAX_TOTAL_RISK_X \
+                - sum((_risk_of(t) for t in open_all), Decimal('0'))
+            risk_per_lot = abs(mt5.calc_profit(sym, side, 1, entry, sl))
+            margin_per_lot = mt5.calc_margin(sym, 1, entry, user=user, prop=prop)
+            lots = size_lots(m['equity'], m['free_margin'], risk_pct, risk_per_lot, margin_per_lot, room, symbol=sym)
+            if lots <= 0:
+                r['why'] = 'no risk room left'
+                out.append(r)
+                continue
+            t = mt5.open_position(user, sym, side, lots, sl=sl, tp=tp, prop=prop)
+            Trade.objects.filter(pk=t.pk).update(source=gl.SOURCE)
+            t.source = gl.SOURCE
+            r['opened'] = position_dict(t)
+        except mt5.TradeError as e:
+            r['why'] = str(e)
+        out.append(r)
+    return out
+
+
+def _gold_cycle(user, toggle):
     from .models import Trade
     try:
         prop, label = book_of(user, toggle)
@@ -510,7 +605,7 @@ def _open_scalp(user, toggle, prop, label, direction, entry, sl, tp, open_now, n
     sl, tp = sl.quantize(spec.point), tp.quantize(spec.point)
     m = mt5.get_metrics(user, prop)
     risk_pct = Decimal(str(toggle.risk_pct or 2))
-    room = Decimal(str(m['equity'])) * risk_pct / 100 * MAX_TOTAL_RISK_X - sum((_risk_of(t) for t in open_now), Decimal('0'))
+    room = Decimal(str(m['equity'])) * risk_pct / 100 * MAX_TOTAL_RISK_X - sum((_risk_of(t) for t in _ai_positions(user, prop, all_sources())), Decimal('0'))
     risk_per_lot = abs(mt5.calc_profit(SYMBOL, direction, 1, entry, sl))
     margin_per_lot = mt5.calc_margin(SYMBOL, 1, entry, user=user, prop=prop)
     lots = size_lots(m['equity'], m['free_margin'], risk_pct, risk_per_lot, margin_per_lot, room)

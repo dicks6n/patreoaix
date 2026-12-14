@@ -4028,7 +4028,9 @@ def api_ai_gold(request):
                 return JsonResponse({'success': False, 'needs_ack': True, 'scalp_tf': tf, 'error': fsc.measured_text(tf)})
             toggle.fast_ack_at = timezone.now()
         toggle.book, toggle.risk_pct, toggle.max_open, toggle.scalp_tf = b, risk, mx, tf
-        toggle.save(update_fields=['book', 'risk_pct', 'max_open', 'scalp_tf', 'fast_ack_at'])
+        if 'follow_links' in data:
+            toggle.follow_links = bool(data.get('follow_links'))
+        toggle.save(update_fields=['book', 'risk_pct', 'max_open', 'scalp_tf', 'fast_ack_at', 'follow_links'])
         message = 'Settings saved.'
     elif action == 'toggle':
         on = bool(data.get('on'))
@@ -4036,7 +4038,8 @@ def api_ai_gold(request):
             return JsonResponse({'success': False, 'members_only': True, 'error': AUTO_TRADING_MSG}, status=403)
         toggle.is_active = on
         toggle.save(update_fields=['is_active'])
-        message = 'AI Gold is ON: it scalps gold on the account below.' if on else 'AI Gold is OFF. Open positions keep their stop loss and take profit.'
+        message = ('AI Gold Basket is ON: it scalps gold' + (' and follows the linked markets' if toggle.follow_links else '') +
+                   ' on the account below.') if on else 'AI Gold Basket is OFF. Open positions keep their stop loss and take profit.'
     if not can_auto and toggle.is_active:
         toggle.is_active = False
         toggle.save(update_fields=['is_active'])
@@ -4045,7 +4048,7 @@ def api_ai_gold(request):
         prop, label = ag.book_of(request.user, toggle)
     except m.TradeError as e:
         prop, label, error = None, 'MT5 trading account', str(e)
-    opened = None
+    opened, linked = None, []
     if prop == 'funded':
         funded, _ = FundedAccount.objects.get_or_create(user=request.user)
         if toggle.is_active and action in ('status', 'toggle') and funded.balance > 0:
@@ -4068,10 +4071,10 @@ def api_ai_gold(request):
         if toggle.is_active and action in ('status', 'toggle') and not error:
             cyc = ag.run_mt5_cycle(request.user, toggle)
             message = message or cyc.get('message', '')
-            opened = cyc.get('opened')
-        positions = [ag.position_dict(t) for t in ag._ai_positions(request.user, prop)]
+            opened, linked = cyc.get('opened'), cyc.get('linked') or []
+        positions = [ag.position_dict(t) for t in ag._ai_positions(request.user, prop, ag.all_sources())]
         from .models import Trade
-        recent = [ag.closed_dict(t) for t in Trade.objects.filter(user=request.user, source=ag.SOURCE, prop=prop, parent__isnull=True)
+        recent = [ag.closed_dict(t) for t in Trade.objects.filter(user=request.user, source__in=ag.all_sources(), prop=prop, parent__isnull=True)
                   .exclude(status='OPEN').order_by('-date_closed')[:10]]
         st = ag.mt5_stats(request.user, prop)
         mt = m.get_metrics(request.user, prop)
@@ -4081,13 +4084,24 @@ def api_ai_gold(request):
     return JsonResponse({
         'success': not error, 'error': error, 'message': message, 'opened': opened,
         'active': toggle.is_active, 'can_auto_trade': can_auto,
-        'settings': {'book': toggle.book, 'risk_pct': float(toggle.risk_pct), 'max_open': toggle.max_open, 'scalp_tf': toggle.scalp_tf},
+        'settings': {'book': toggle.book, 'risk_pct': float(toggle.risk_pct), 'max_open': toggle.max_open, 'scalp_tf': toggle.scalp_tf,
+                     'follow_links': toggle.follow_links},
+        'links': gold_links_rows(), 'linked': linked,
         'choices': {'risk': [float(r) for r in ag.RISK_CHOICES], 'max_open': list(ag.MAX_OPEN_CHOICES), 'scalp_tf': list(ag.TF_CHOICES)},
         'fast_note': fsc.measured_text(toggle.scalp_tf) if toggle.scalp_tf in ag.FAST_TFS else '',
         'accounts': ag.accounts_for(request.user), 'account': account, 'positions': positions, 'recent': recent,
         'stats': st, 'today': today, 'terminal_url': terminal,
         'price': float(mt5_quote_xau().bid) if mt5_quote_xau() else None,
     })
+
+
+def gold_links_rows():
+    from . import gold_links
+    try:
+        return gold_links.table()
+    except Exception as e:
+        logger.warning(f'gold links table: {e}')
+        return []
 
 
 def execute_funded_gold_trades(user, funded_account, ai_toggle=None):
