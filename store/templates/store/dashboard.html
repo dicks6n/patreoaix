@@ -224,6 +224,50 @@
         .hm-card { flex-basis: 320px; }
     }
     @media (max-width: 380px) { .hm-total-v { font-size: 27px; } .hm-act i { width: 50px; height: 50px; } .hm-art { width: 76px; } .hm-art i { left: 18px; } }
+
+    /* ═══ BASE: spotlight tiles + market list ═══ */
+    .mb-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    html body .mb-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px 14px 0; border-radius: 16px !important; min-height: 168px; overflow: hidden;
+        background: var(--px-panel) !important; border: 1px solid var(--px-line); color: var(--px-text); cursor: pointer; transition: border-color .15s; }
+    .mb-tile:hover { border-color: color-mix(in srgb, var(--px-accent) 50%, var(--px-line)); }
+    .mb-t-h { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--px-dim); min-width: 0; width: 100%; }
+    .mb-t-h small { margin-left: auto; font-size: 10.5px; font-weight: 500; color: var(--px-mute); white-space: nowrap; }
+    .mb-tile > b { font-size: 22px; font-weight: 600; margin-top: 10px; color: var(--px-text); }
+    .mb-t-c { font-size: 13px; font-weight: 600; }
+    .mb-spark { display: block; width: calc(100% + 28px); margin: auto -14px 0; height: 54px; }
+    .mb-ic { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; }
+    .mb-mk { overflow: hidden; border-radius: 16px !important; }
+    .mb-tabs { display: flex; gap: 20px; padding: 14px 16px 4px; overflow-x: auto; scrollbar-width: none; }
+    .mb-tabs::-webkit-scrollbar, .mb-sub::-webkit-scrollbar { display: none; }
+    .mb-tabs button { flex: none; font-size: 16px; font-weight: 600; color: var(--px-mute); padding: 4px 0; position: relative; }
+    .mb-tabs button.on { color: var(--px-text); }
+    .mb-tabs button.on::after { content: ''; position: absolute; left: 30%; right: 30%; bottom: -2px; height: 3px; border-radius: 2px; background: var(--px-accent); }
+    .mb-sub { display: flex; gap: 18px; padding: 8px 16px 6px; overflow-x: auto; scrollbar-width: none; }
+    .mb-sub button { flex: none; font-size: 13.5px; font-weight: 500; color: var(--px-dim); padding: 3px 0; }
+    .mb-sub button.on { color: var(--px-text); font-weight: 600; }
+    .mb-head, .mb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 96px; gap: 12px; align-items: center; }
+    .mb-head { padding: 8px 16px 4px; font-size: 12px; color: var(--px-mute); }
+    .mb-head span:not(:first-child) { text-align: right; }
+    .mb-row { grid-template-columns: 18px 34px minmax(0, 1fr) auto 96px; padding: 11px 16px; cursor: pointer; transition: background-color .1s; }
+    .mb-head { grid-template-columns: minmax(0, 1fr) auto 96px; padding-left: 80px; }
+    .mb-row:hover, .mb-row:focus-visible { background: var(--px-hover); outline: none; }
+    .mb-star { font-size: 15px; line-height: 1; color: var(--px-mute); width: 18px; }
+    .mb-star.on { color: var(--px-accent); }
+    .mb-row .mb-ic { width: 34px; height: 34px; font-size: 10px; }
+    .mb-nm { min-width: 0; } .mb-nm b, .mb-px b { display: block; font-size: 15px; font-weight: 600; color: var(--px-text); }
+    .mb-nm small, .mb-px small { display: block; font-size: 12px; color: var(--px-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mb-px { text-align: right; }
+    .mb-pill { display: block; text-align: center; padding: 8px 0; border-radius: 8px; font-size: 14px; font-weight: 600; color: #fff; background: var(--px-panel-2); }
+    .mb-pill.up { background: var(--px-up); } .mb-pill.down { background: var(--px-down); } .mb-pill.flat { color: var(--px-dim); }
+    .mb-more { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 13px; font-size: 13px; font-weight: 600; color: var(--px-accent); border-top: 1px solid var(--px-line); }
+    .mb-more i { font-size: 10px; }
+    .mb-base { display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 1024px) {
+        .mb-base { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 20px; align-items: start; }
+        .mb-tiles { grid-template-columns: 1fr; position: sticky; top: 76px; }
+        .mb-list { max-height: 560px; overflow-y: auto; }
+    }
+    @media (max-width: 380px) { .mb-row { grid-template-columns: 16px 30px minmax(0, 1fr) auto 80px; gap: 8px; padding: 10px 12px; } .mb-head { grid-template-columns: minmax(0, 1fr) auto 80px; padding-left: 66px; gap: 8px; } .mb-pill { font-size: 13px; } }
 </style>
 {% endblock %}
 
@@ -389,6 +433,36 @@
         </section>
     </div>
 
+    <!-- ═══ BASE · spotlight tiles + market list ═══ -->
+    <div class="mb-base">
+    <div class="mb-tiles">
+        <button type="button" class="mb-tile" id="mb-t1" data-s="" onclick="this.dataset.s&&pxShowChart(this.dataset.s)">
+            <span class="mb-t-h"><span class="mb-ic" data-ic></span><span data-n>Top gainer</span><small data-k>24h</small></span>
+            <b class="px-num" data-p>—</b><span class="mb-t-c px-num" data-c>—</span>
+            <span class="mb-spark" data-sp></span>
+        </button>
+        <button type="button" class="mb-tile" id="mb-t2" data-s="XAUUSD" onclick="pxShowChart('XAUUSD')">
+            <span class="mb-t-h"><span class="mb-ic k-metal">XAU</span><span>Gold</span><small>XAUUSD</small></span>
+            <b class="px-num" data-p>—</b><span class="mb-t-c px-num" data-c>—</span>
+            <span class="mb-spark" data-sp></span>
+        </button>
+    </div>
+
+    <section class="px-card mb-mk">
+        <div class="mb-tabs" id="mb-tabs" role="tablist">
+            <button data-t="fav">Favorites</button><button data-t="hot" class="on">Hot</button><button data-t="up">Gainers</button><button data-t="down">Losers</button><button data-t="all">All</button>
+        </div>
+        <div class="mb-sub" id="px-mk-seg">
+            <button data-k="all" class="on">All</button><button data-k="forex">Forex</button><button data-k="metal">Metals</button><button data-k="crypto">Crypto</button><button data-k="energy">Energy</button>
+        </div>
+        <div class="mb-head"><span>Name</span><span>Last price</span><span>24h chg%</span></div>
+        <div id="px-markets" class="mb-list">
+            <div class="p-4 space-y-3"><div class="px-skel h-8"></div><div class="px-skel h-8"></div><div class="px-skel h-8"></div></div>
+        </div>
+        <a href="{% url 'market_overview' %}" class="mb-more">View all markets <i class="fa-solid fa-chevron-right"></i></a>
+    </section>
+    </div>
+
     <!-- ═══ ROW 2 · CHART + MOVERS / SESSIONS ═══ -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
 
@@ -446,36 +520,6 @@
             </section>
         </div>
     </div>
-
-    <!-- ═══ ROW 3 · MARKETS ═══ -->
-    <section class="px-card overflow-hidden">
-        <div class="px-card-h flex-wrap">
-            <span class="px-card-t"><i class="fa-solid fa-list px-muted text-[12px]"></i>Markets</span>
-            <div class="px-seg overflow-x-auto no-scrollbar max-w-full" id="px-mk-seg">
-                <button data-k="all" class="on">All</button><button data-k="forex">Forex</button><button data-k="metal">Metals</button><button data-k="energy">Energy</button><button data-k="crypto">Crypto</button>
-            </div>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="px-table">
-                <thead>
-                    <tr>
-                        <th>Instrument</th>
-                        <th>Bid</th>
-                        <th class="hidden sm:table-cell">Ask</th>
-                        <th class="hidden md:table-cell">Spread</th>
-                        <th>24h</th>
-                        <th class="hidden lg:table-cell">24h range</th>
-                        <th class="hidden md:table-cell" style="text-align:center">Last 24h</th>
-                        <th class="hidden xl:table-cell">Source</th>
-                        <th class="hidden sm:table-cell"></th>
-                    </tr>
-                </thead>
-                <tbody id="px-markets">
-                    <tr><td colspan="9"><div class="px-skel h-6 my-1"></div><div class="px-skel h-6 my-2"></div><div class="px-skel h-6 my-1"></div></td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
 
     <!-- ═══ ROW 4 · POSITIONS + HISTORY ═══ -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
@@ -908,38 +952,53 @@
         $('px-chart').scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
-    // ── markets table ────────────────────────────────
-    let mkKind = 'all';
+    // ── market list (Favorites / Hot / Gainers / Losers / All) + spotlight tiles ──
+    let mkKind = 'all', mkTab = 'hot';
     const prevBid = {};
-    function spark(values, up) {
-        if (!values || values.length < 2) return '<span class="px-muted">—</span>';
-        const w = 96, h = 28, mn = Math.min(...values), mx = Math.max(...values), r = mx - mn || 1;
-        const pts = values.map((v, i) => `${(i / (values.length - 1) * w).toFixed(1)},${(h - 2 - (v - mn) / r * (h - 4)).toFixed(1)}`).join(' ');
-        const c = up ? 'var(--px-up)' : 'var(--px-down)';
-        return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${c}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/></svg>`;
+    let favs = []; try { favs = JSON.parse(localStorage.getItem('px-favs') || '[]'); } catch (e) {}
+    if (!Array.isArray(favs)) favs = [];
+    try { mkTab = localStorage.getItem('px-mk-tab') || (favs.length ? 'fav' : 'hot'); } catch (e) {}
+    function spark(values, up, w = 96, h = 28, fill = false) {
+        if (!values || values.length < 2) return '';
+        const mn = Math.min(...values), mx = Math.max(...values), r = mx - mn || 1;
+        const xy = values.map((v, i) => [(i / (values.length - 1) * w).toFixed(1), (h - 2 - (v - mn) / r * (h - 4)).toFixed(1)]);
+        const pts = xy.map(p => p.join(',')).join(' ');
+        const c = up ? 'var(--px-up)' : 'var(--px-down)', id = 'g' + Math.random().toString(36).slice(2, 7);
+        const area = fill ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#${id})" points="0,${h} ${pts} ${w},${h}"/>` : '';
+        return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${area}<polyline fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${pts}"/></svg>`;
     }
+    function mkRows() {
+        let rows = ORDER.filter(s => mkKind === 'all' || PX.kind(s) === mkKind);
+        const ch = s => PX.change(s);
+        if (mkTab === 'fav') rows = rows.filter(s => favs.includes(s));
+        else if (mkTab === 'hot') rows = rows.slice().sort((a, b) => Math.abs(ch(b) ?? 0) - Math.abs(ch(a) ?? 0));
+        else if (mkTab === 'up') rows = rows.filter(s => (ch(s) ?? 0) > 0).sort((a, b) => ch(b) - ch(a));
+        else if (mkTab === 'down') rows = rows.filter(s => (ch(s) ?? 0) < 0).sort((a, b) => ch(a) - ch(b));
+        return rows;
+    }
+    let mkSig = '';
     function buildMarkets() {
-        const rows = ORDER.filter(s => mkKind === 'all' || PX.kind(s) === mkKind);
-        $('px-markets').innerHTML = rows.map(s => `
-            <tr class="clickable" data-s="${s}">
-                <td><div class="px-sym"><span class="px-sym-ic k-${PX.kind(s)}">${abbr(s)}</span>
-                    <div class="leading-tight"><p class="font-semibold px-strong">${s}</p><p class="text-[11px] px-muted">${PX.name(s)}</p></div></div></td>
-                <td class="px-num" data-f="bid">—</td>
-                <td class="px-num hidden sm:table-cell" data-f="ask">—</td>
-                <td class="px-num px-dim hidden md:table-cell" data-f="spr">—</td>
-                <td><span class="px-chg px-num px-flat" data-f="chg">—</span></td>
-                <td class="hidden lg:table-cell" data-f="rng"></td>
-                <td class="hidden md:table-cell" style="text-align:center" data-f="spk"></td>
-                <td class="hidden xl:table-cell text-[11px] px-muted" data-f="src">—</td>
-                <td class="hidden sm:table-cell"><a href="{% url 'trade' %}" class="px-btn px-btn-ghost xs" onclick="event.stopPropagation()">Trade</a></td>
-            </tr>`).join('');
-        $('px-markets').querySelectorAll('tr[data-s]').forEach(tr => tr.addEventListener('click', () => pxShowChart(tr.dataset.s)));
+        const rows = mkRows();
+        mkSig = mkTab + mkKind + rows.join(',');
+        const empty = mkTab === 'fav' ? 'Tap the ☆ on any market to add it to Favorites.' : 'No markets here right now.';
+        $('px-markets').innerHTML = rows.length ? rows.map(s => `
+            <div class="mb-row" data-s="${s}" role="button" tabindex="0">
+                <button type="button" class="mb-star${favs.includes(s) ? ' on' : ''}" data-fav="${s}" aria-label="Favorite ${s}">${favs.includes(s) ? '★' : '☆'}</button>
+                <span class="mb-ic k-${PX.kind(s)}">${abbr(s)}</span>
+                <span class="mb-nm"><b>${s}</b><small>${PX.name(s)}</small></span>
+                <span class="mb-px"><b class="px-num" data-f="bid">—</b><small class="px-num" data-f="spr">—</small></span>
+                <span class="mb-pill px-num" data-f="chg">—</span>
+            </div>`).join('') : `<div class="px-empty">${empty}</div>`;
         updateMarkets(true);
     }
     function updateMarkets(full) {
-        $('px-markets').querySelectorAll('tr[data-s]').forEach(tr => {
-            const s = tr.dataset.s, q = PX.quotes[s], o = PX.overview[s];
-            const f = n => tr.querySelector(`[data-f="${n}"]`);
+        if (mkTab === 'hot' || mkTab === 'up' || mkTab === 'down') {
+            const sig = mkTab + mkKind + mkRows().join(',');
+            if (sig !== mkSig) { buildMarkets(); return; }      // order changed: rebuild (cheap, ≤ 19 rows)
+        }
+        $('px-markets').querySelectorAll('.mb-row[data-s]').forEach(row => {
+            const s = row.dataset.s, q = PX.quotes[s];
+            const f = n => row.querySelector(`[data-f="${n}"]`);
             if (q) {
                 const bidEl = f('bid');
                 if (prevBid[s] != null && q.bid !== prevBid[s]) {
@@ -948,28 +1007,61 @@
                 }
                 prevBid[s] = q.bid;
                 bidEl.textContent = PX.fmt(s, q.bid);
-                f('ask').textContent = PX.fmt(s, q.ask);
-                f('spr').textContent = Math.round((q.ask - q.bid) * Math.pow(10, PX.digits(s)));
+                f('spr').textContent = 'Spread ' + Math.round((q.ask - q.bid) * Math.pow(10, PX.digits(s)));
             }
             const ch = PX.change(s), c = f('chg');
             c.textContent = ch == null ? '—' : PX.pct(ch);
-            c.className = 'px-chg px-num ' + PX.tone(ch);
-            if (o && o.high && o.low) {
-                const last = q ? q.bid : o.prev_close;
-                const hi = Math.max(o.high, last), lo = Math.min(o.low, last);
-                const pos = hi > lo ? (last - lo) / (hi - lo) * 100 : 50;
-                f('rng').innerHTML = `<div class="inline-flex items-center gap-2 text-[11px] px-num px-muted"><span>${PX.fmt(s, lo)}</span><span class="px-range"><span style="left:${pos.toFixed(1)}%"></span></span><span>${PX.fmt(s, hi)}</span></div>`;
-            }
-            if (full && o) {
-                f('spk').innerHTML = spark(o.spark, (ch == null ? o.change_pct : ch) >= 0);
-                f('src').textContent = o.source || '—';
-            }
+            c.className = 'mb-pill px-num ' + (ch == null || Math.abs(ch) < 0.005 ? 'flat' : ch > 0 ? 'up' : 'down');
         });
+        renderTiles();
     }
+    function tile(el, s) {
+        const q = PX.quotes[s], o = PX.overview[s], ch = PX.change(s);
+        el.dataset.s = s;
+        el.querySelector('[data-p]').textContent = q ? PX.fmt(s, q.bid) : (o && o.prev_close ? PX.fmt(s, o.prev_close) : '—');
+        const c = el.querySelector('[data-c]');
+        c.textContent = ch == null ? '—' : (ch >= 0 ? '▲ ' : '▼ ') + PX.pct(Math.abs(ch)).replace('+', '');
+        c.className = 'mb-t-c px-num ' + PX.tone(ch);
+        if (o && o.spark) el.querySelector('[data-sp]').innerHTML = spark(o.spark, (ch ?? o.change_pct ?? 0) >= 0, 160, 54, true);
+    }
+    function renderTiles() {
+        const best = ORDER.filter(s => s !== 'XAUUSD' && PX.change(s) != null).sort((a, b) => PX.change(b) - PX.change(a))[0];
+        const t1 = $('mb-t1');
+        if (best) {
+            const up = PX.change(best) >= 0;
+            t1.querySelector('[data-ic]').className = 'mb-ic k-' + PX.kind(best);
+            t1.querySelector('[data-ic]').textContent = abbr(best);
+            t1.querySelector('[data-n]').textContent = best;
+            t1.querySelector('[data-k]').textContent = up ? 'Top gainer' : 'Least down';
+            tile(t1, best);
+        }
+        tile($('mb-t2'), 'XAUUSD');
+    }
+    $('px-markets').addEventListener('click', e => {
+        const st = e.target.closest('[data-fav]');
+        if (st) {
+            e.stopPropagation();
+            const s = st.dataset.fav;
+            favs = favs.includes(s) ? favs.filter(x => x !== s) : favs.concat(s);
+            try { localStorage.setItem('px-favs', JSON.stringify(favs)); } catch (err) {}
+            if (mkTab === 'fav') buildMarkets(); else { st.classList.toggle('on', favs.includes(s)); st.textContent = favs.includes(s) ? '★' : '☆'; }
+            return;
+        }
+        const row = e.target.closest('.mb-row[data-s]');
+        if (row) pxShowChart(row.dataset.s);
+    });
+    $('px-markets').addEventListener('keydown', e => { const row = e.target.closest('.mb-row'); if (row && e.key === 'Enter') pxShowChart(row.dataset.s); });
     $('px-mk-seg').addEventListener('click', e => {
         const b = e.target.closest('button[data-k]'); if (!b) return;
         $('px-mk-seg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
         mkKind = b.dataset.k; buildMarkets();
+    });
+    $('mb-tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.t === mkTab));
+    $('mb-tabs').addEventListener('click', e => {
+        const b = e.target.closest('button[data-t]'); if (!b) return;
+        $('mb-tabs').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+        mkTab = b.dataset.t; try { localStorage.setItem('px-mk-tab', mkTab); } catch (err) {}
+        buildMarkets();
     });
 
     // ── top movers ───────────────────────────────────
