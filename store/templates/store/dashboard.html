@@ -172,6 +172,14 @@
     .xm-inner { display: grid; transition: transform .7s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
     .xm-flip.on .xm-inner { transform: rotateY(180deg); }
     .xm-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    /* iPhone Safari ignores backface-visibility for layered children, so the hidden side also turns invisible
+       halfway through the turn (the moment the card is edge-on) */
+    .xm-inner { -webkit-transform-style: preserve-3d; }
+    .xm-face { transform: translateZ(1px); visibility: visible; transition: visibility 0s linear .32s; }
+    html body .xm-back { transform: rotateY(180deg) translateZ(1px); visibility: hidden; }
+    .xm-flip.on .xm-acct { visibility: hidden; }
+    .xm-flip.on .xm-back { visibility: visible !important; }
+    @media (prefers-reduced-motion: reduce) { .xm-face { transition: none; } }
     .xm-acct { cursor: pointer; }
     .xm-acct .xm-btns { margin-top: auto; }
     html body .xm-back { transform: rotateY(180deg); display: flex; flex-direction: column; border-radius: 22px !important; padding: 14px 18px 12px; cursor: pointer;
