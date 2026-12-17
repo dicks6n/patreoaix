@@ -24,6 +24,26 @@
     const FIB_C = { 0: '#94a3b8', 0.236: '#f6465d', 0.382: '#ff9800', 0.5: '#0ecb81', 0.618: '#22d3ee', 0.786: '#2962ff', 1: '#94a3b8', 1.618: '#a855f7', 2.618: '#f6465d' };
     const EMOJI = ['🚀', '🔥', '💰', '🎯', '⚠️', '✅', '❌', '⭐', '📈', '📉', '👍', '👎', '🐂', '🐻', '💎', '⏰'];
 
+    // ── emoji picker catalogue (category tabs like a phone keyboard) ──
+    const EMO_CATS = [
+        ['smile', 'Smileys & people', '😀 😃 😄 😁 😆 😅 😂 🤣 🥲 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🫢 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 🫶 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 🧠 👀 👁️ 👅 👄 🫦 👶 🧒 👦 👧 🧑 👱 👨 🧔 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🙇 🤦 🤷 👮 🕵️ 💂 👷 🤴 👸 🧑‍💼 👨‍💻 👩‍💻 🦸 🦹 🧙 🧛 🧟 🏃 💃 🕺 🧘'],
+        ['animal', 'Animals & nature', '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐒 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🪱 🐛 🦋 🐌 🐞 🐜 🦂 🐢 🐍 🦎 🦖 🦕 🐙 🦑 🦐 🦞 🦀 🐡 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐆 🦓 🦍 🐘 🦛 🦏 🐪 🐫 🦒 🦘 🐃 🐂 🐄 🐎 🐖 🐏 🐑 🦙 🐐 🦌 🐕 🐩 🐈 🐓 🦃 🦚 🦜 🦢 🕊️ 🐇 🦝 🦨 🦡 🦫 🦦 🦥 🐁 🐀 🐿️ 🦔 🐾 🐉 🐲 🌵 🎄 🌲 🌳 🌴 🌱 🌿 ☘️ 🍀 🎍 🍃 🍂 🍁 🍄 🌾 💐 🌷 🌹 🥀 🌺 🌸 🌼 🌻 🌞 🌝 🌛 🌜 🌚 🌕 🌖 🌗 🌘 🌑 🌒 🌓 🌔 🌙 🌎 🌍 🌏 🪐 💫 ⭐ 🌟 ✨ ⚡ ☄️ 💥 🔥 🌪️ 🌈 ☀️ 🌤️ ⛅ 🌥️ ☁️ 🌦️ 🌧️ ⛈️ 🌩️ 🌨️ ❄️ ☃️ ⛄ 🌬️ 💨 💧 💦 ☔ ☂️ 🌊'],
+        ['food', 'Food & drink', '🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🧄 🧅 🥔 🍠 🥐 🥯 🍞 🥖 🥨 🧀 🥚 🍳 🧈 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🥙 🧆 🌮 🌯 🥗 🥘 🥫 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍘 🍥 🥠 🥮 🍢 🍡 🍧 🍨 🍦 🥧 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🌰 🥜 🍯 🥛 🍼 ☕ 🍵 🧃 🥤 🧋 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🧉 🍾 🧊 🥄 🍴 🍽️ 🥣 🥡 🥢 🧂'],
+        ['ball', 'Activity', '⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🪀 🏓 🏸 🏒 🏑 🥍 🏏 🪃 🥅 ⛳ 🪁 🏹 🎣 🤿 🥊 🥋 🎽 🛹 🛼 🛷 ⛸️ 🥌 🎿 ⛷️ 🏂 🪂 🏋️ 🤼 🤸 ⛹️ 🤺 🤾 🏌️ 🏇 🧘 🏄 🏊 🤽 🚣 🧗 🚵 🚴 🏆 🥇 🥈 🥉 🏅 🎖️ 🏵️ 🎗️ 🎫 🎟️ 🎪 🤹 🎭 🩰 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🪘 🎷 🎺 🪗 🎸 🪕 🎻 🎲 ♟️ 🎯 🎳 🎮 🎰 🧩'],
+        ['travel', 'Travel & places', '🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🦯 🦽 🦼 🛴 🚲 🛵 🏍️ 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚟 🚃 🚋 🚞 🚝 🚄 🚅 🚈 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 💺 🛰️ 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥️ 🛳️ ⛴️ 🚢 ⚓ 🪝 ⛽ 🚧 🚦 🚥 🚏 🗺️ 🗿 🗽 🗼 🏰 🏯 🏟️ 🎡 🎢 🎠 ⛲ ⛱️ 🏖️ 🏝️ 🏜️ 🌋 ⛰️ 🏔️ 🗻 🏕️ ⛺ 🛖 🏠 🏡 🏘️ 🏚️ 🏗️ 🏭 🏢 🏬 🏣 🏤 🏥 🏦 🏨 🏪 🏫 🏩 💒 🏛️ ⛪ 🕌 🕍 🛕 🕋 ⛩️ 🗾 🎑 🏞️ 🌅 🌄 🌠 🎇 🎆 🌇 🌆 🏙️ 🌃 🌌 🌉 🌁'],
+        ['bulb', 'Objects', '⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🖲️ 🕹️ 🗜️ 💽 💾 💿 📀 📼 📷 📸 📹 🎥 📽️ 🎞️ 📞 ☎️ 📟 📠 📺 📻 🎙️ 🎚️ 🎛️ 🧭 ⏱️ ⏲️ ⏰ 🕰️ ⌛ ⏳ 📡 🔋 🔌 💡 🔦 🕯️ 🪔 🧯 🛢️ 💸 💵 💴 💶 💷 🪙 💰 💳 💎 ⚖️ 🪜 🧰 🪛 🔧 🔨 ⚒️ 🛠️ ⛏️ 🪚 🔩 ⚙️ 🪤 🧱 ⛓️ 🧲 🔫 💣 🧨 🪓 🔪 🗡️ ⚔️ 🛡️ 🚬 ⚰️ 🪦 ⚱️ 🏺 🔮 📿 🧿 💈 ⚗️ 🔭 🔬 🕳️ 🩹 🩺 💊 💉 🩸 🧬 🦠 🧫 🧪 🌡️ 🧹 🧺 🧻 🚽 🚰 🚿 🛁 🧼 🪥 🪒 🧽 🪣 🧴 🛎️ 🔑 🗝️ 🚪 🪑 🛋️ 🛏️ 🧸 🪆 🖼️ 🪞 🪟 🛍️ 🛒 🎁 🎈 🎏 🎀 🪄 🪅 🎊 🎉 🎎 🏮 🎐 🧧 ✉️ 📩 📨 📧 💌 📥 📤 📦 🏷️ 🪧 📪 📫 📬 📭 📮 📯 📜 📃 📄 📑 🧾 📊 📈 📉 🗒️ 🗓️ 📆 📅 🗑️ 📇 🗃️ 🗳️ 🗄️ 📋 📁 📂 🗂️ 🗞️ 📰 📓 📔 📒 📕 📗 📘 📙 📚 📖 🔖 🧷 🔗 📎 🖇️ 📐 📏 🧮 📌 📍 ✂️ 🖊️ 🖋️ ✒️ 🖌️ 🖍️ 📝 ✏️ 🔍 🔎 🔏 🔐 🔒 🔓'],
+        ['heart', 'Symbols', '❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ ☦️ 🛐 ⛎ ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ 🉑 ☢️ ☣️ 📴 📳 🈶 🈚 🆚 💮 🉐 ㊙️ ㊗️ 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 📛 🚫 💯 💢 ♨️ 🚷 🚯 🚳 🚱 🔞 📵 🚭 ❗ ❕ ❓ ❔ ‼️ ⁉️ 🔅 🔆 〽️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ 🈯 💹 ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🛗 🈳 🈂️ 🛂 🛃 🛄 🛅 🚹 🚺 🚼 ⚧️ 🚻 🚮 🎦 📶 🈁 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔢 #️⃣ *️⃣ ⏏️ ▶️ ⏸️ ⏯️ ⏹️ ⏺️ ⏭️ ⏮️ ⏩ ⏪ ⏫ ⏬ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↪️ ↩️ ⤴️ ⤵️ 🔀 🔁 🔂 🔄 🔃 🎵 🎶 ➕ ➖ ➗ ✖️ 🟰 ♾️ 💲 💱 ™️ ©️ ®️ 〰️ ➰ ➿ 🔚 🔙 🔛 🔝 🔜 ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟤 🔺 🔻 🔸 🔹 🔶 🔷 🔳 🔲 ▪️ ▫️ ◾ ◽ ◼️ ◻️ 🟥 🟧 🟨 🟩 🟦 🟪 ⬛ ⬜ 🟫 🔈 🔇 🔉 🔊 🔔 🔕 📣 📢 💬 💭 🗯️ ♠️ ♣️ ♥️ ♦️ 🃏 🎴 🀄 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛'],
+        ['flag', 'Flags', '🏁 🚩 🎌 🏴 🏳️ 🏳️‍🌈 🏴‍☠️ 🇺🇳 🇪🇺 🇺🇸 🇬🇧 🇯🇵 🇨🇳 🇨🇭 🇨🇦 🇦🇺 🇳🇿 🇩🇪 🇫🇷 🇮🇹 🇪🇸 🇳🇱 🇸🇪 🇳🇴 🇩🇰 🇷🇺 🇮🇳 🇸🇬 🇭🇰 🇰🇷 🇧🇷 🇲🇽 🇦🇷 🇿🇦 🇳🇬 🇰🇪 🇺🇬 🇹🇿 🇷🇼 🇬🇭 🇪🇹 🇪🇬 🇲🇦 🇿🇲 🇿🇼 🇸🇦 🇦🇪 🇶🇦 🇹🇷 🇮🇱 🇵🇰 🇧🇩 🇮🇩 🇲🇾 🇹🇭 🇵🇭 🇻🇳 🇵🇱 🇵🇹 🇮🇪 🇧🇪 🇦🇹 🇫🇮 🇬🇷 🇺🇦 🇨🇱 🇨🇴 🇵🇪'],
+    ].map(([icon, name, list]) => ({ icon, name, list: list.split(' ').filter(Boolean) }));
+    const STICKERS = [
+        ['buy', 'BUY', '#0ecb81', '#fff'], ['sell', 'SELL', '#f6465d', '#fff'], ['tp', 'TP ✓', '#0ecb81', '#fff'], ['sl', 'SL ✕', '#f6465d', '#fff'],
+        ['entry', 'Entry', '#2962ff', '#fff'], ['exit', 'Exit', '#a855f7', '#fff'], ['bull', 'Bullish 🐂', '#0ecb81', '#fff'], ['bear', 'Bearish 🐻', '#f6465d', '#fff'],
+        ['breakout', 'Breakout 💥', '#f0b90b', '#1a1300'], ['support', 'Support', '#22d3ee', '#04232a'], ['resist', 'Resistance', '#ff9800', '#1f1200'], ['liq', 'Liquidity 💧', '#2962ff', '#fff'],
+        ['moon', 'To the moon 🚀', '#a855f7', '#fff'], ['hodl', 'HODL 💎', '#22d3ee', '#04232a'], ['news', 'News ⚠️', '#f0b90b', '#1a1300'], ['trap', 'Trap 🪤', '#f6465d', '#fff'],
+        ['fomo', 'FOMO 😱', '#ff9800', '#1f1200'], ['target', 'Target 🎯', '#0ecb81', '#fff'], ['wait', 'Wait ⏳', '#64748b', '#fff'], ['gold', 'GOLD 🥇', '#f0b90b', '#1a1300'],
+    ].map(([id, text, bg, fg]) => ({ id, text, bg, fg }));
+    const ICONS = ['aup', 'adown', 'aleft', 'aright', 'check', 'xmark', 'star', 'bell', 'flag', 'pin', 'lock', 'unlock', 'eye', 'info', 'warn', 'dollar', 'clock', 'fire', 'bolt', 'heart', 'thumb', 'thumbdn', 'target', 'trend', 'long', 'short', 'note', 'comment', 'zoom', 'magnet'];
+
     // ── tiny SVG icons (stroke = currentColor) ──
     const I = {
         cursor: 'M12 3v6M12 15v6M3 12h6M15 12h6',
@@ -111,6 +131,24 @@
         copy: 'M8 8h12v12H8zM4 16V4h12',
         width: 'M4 6h16M4 12h16M4 18h16',
         textedit: 'M5 5h14M12 5v15',
+        smile: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 14c1 2 7 2 8 0M9 9h.01M15 9h.01',
+        animal: 'M7 14c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5zM5 9a1.5 2 0 1 0 .01 0M19 9a1.5 2 0 1 0 .01 0M9 5a1.5 2 0 1 0 .01 0M15 5a1.5 2 0 1 0 .01 0',
+        food: 'M4 10h16a8 8 0 0 1-16 0zM4 18h16M8 6c0-2 2-2 2-4M13 6c0-2 2-2 2-4',
+        ball: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8',
+        travel: 'M5 19l3-6 6-6c2-2 5-3 6-3 0 1-1 4-3 6l-6 6zM9 13l-4-1 3-3 3 .5M11 15l1 4 3-3-.5-3',
+        bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z',
+        heart: 'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',
+        check: 'M5 12l5 5 9-10', xmark: 'M6 6l12 12M18 6L6 18',
+        bell: 'M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4zM10 20a2 2 0 0 0 4 0',
+        info: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v6M12 7.5v.01',
+        warn: 'M12 3l10 18H2zM12 10v5M12 18v.01',
+        dollar: 'M12 3v18M16 7a4 3 0 0 0-4-2c-2.5 0-4 1.3-4 3s1.5 2.5 4 3 4 1.5 4 3-1.5 3-4 3a4 3 0 0 1-4-2',
+        clock: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7v5l3 2',
+        fire: 'M12 21c-4 0-6-3-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 2 2.5 4 2.5 7 0 3-2 6-6 6z',
+        bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+        thumb: 'M7 10v10H4V10zM7 10l4-7c1.5 0 2.5 1 2 3l-1 4h6a2 2 0 0 1 2 2l-2 6a2 2 0 0 1-2 2H7',
+        thumbdn: 'M7 14V4H4v10zM7 14l4 7c1.5 0 2.5-1 2-3l-1-4h6a2 2 0 0 0 2-2l-2-6a2 2 0 0 0-2-2H7',
+        target: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
         chevl: 'M15 6l-6 6 6 6', chevr: 'M9 6l6 6-6 6', close: 'M6 6l12 12M18 6L6 18',
     };
     const svg = (k, s = 20) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k] || I.trend}"/></svg>`;
@@ -139,7 +177,7 @@
             ['Shapes', ['rect', 'rrect', 'path', 'circle', 'ellipse', 'polyline', 'triangle']]] },
         { id: 'txt', icon: 'text', title: 'Text & notes', cats: [
             ['Text & notes', ['text', 'atext', 'note', 'pnote', 'pin', 'callout', 'comment', 'plabel', 'signpost', 'flag']]] },
-        { id: 'emo', icon: 'emoji', title: 'Icons', cats: [['Icons', EMOJI.map(e => 'emo:' + e)]] },
+        { id: 'emo', icon: 'emoji', title: 'Emojis, stickers & icons', cats: [['Icons', ['emoji', 'sticker', 'icon']]] },
     ];
 
     // geometry helpers
@@ -520,6 +558,26 @@
         E.fillPoly([{ x, y: y - 28 }, { x: x + 18, y: y - 28 }, { x: x + 13, y: y - 22 }, { x: x + 18, y: y - 16 }, { x, y: y - 16 }], 0.95);
         E.hitRect(x - 4, y - 30, 24, 30);
     });
+    const EMO_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif';
+    const emoSize = D => 16 + (D.w || 2) * 6;
+    tool('emoji', 'Emoji', 'smile', 1, (E, P, d, D) => {
+        const z = emoSize(D);
+        E.c.font = `${z}px ${EMO_FONT}`; E.c.textAlign = 'center'; E.c.textBaseline = 'middle';
+        E.c.fillText(D.glyph || '🙂', P[0].x, P[0].y); E.hitRect(P[0].x - z / 2 - 2, P[0].y - z / 2 - 2, z + 4, z + 4);
+    }, { pick: true });
+    tool('sticker', 'Sticker', 'comment', 1, (E, P, d, D) => {
+        const S = STICKERS.find(x => x.id === D.sticker) || STICKERS[0], z = 8 + (D.w || 2) * 3;
+        E.c.save(); E.c.shadowColor = 'rgba(0,0,0,.35)'; E.c.shadowBlur = 8; E.c.shadowOffsetY = 2;
+        E.text(S.text, P[0].x, P[0].y, { align: 'center', box: true, size: z, fill: D.color || S.bg, color: S.fg, radius: z, hitBox: true });
+        E.c.restore();
+    }, { pick: true });
+    tool('icon', 'Icon', 'star', 1, (E, P, d, D) => {
+        const z = 14 + (D.w || 2) * 6, k = z / 24, c = E.c;
+        c.save(); c.translate(P[0].x - z / 2, P[0].y - z / 2); c.scale(k, k);
+        c.strokeStyle = E.color; c.lineWidth = 2; c.lineCap = 'round'; c.lineJoin = 'round';
+        try { c.stroke(new Path2D(I[D.icon] || I.star)); } catch (e) {}
+        c.restore(); E.hitRect(P[0].x - z / 2, P[0].y - z / 2, z, z);
+    }, { pick: true });
     EMOJI.forEach(em => tool('emo:' + em, em, 'emoji', 1, (E, P) => {
         E.c.font = '26px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; E.c.textAlign = 'center'; E.c.textBaseline = 'middle';
         E.c.fillText(em, P[0].x, P[0].y); E.hitRect(P[0].x - 15, P[0].y - 15, 30, 30);
@@ -552,10 +610,30 @@
     .pxd-emo{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px 10px 8px}
     .pxd-emo button{font-size:24px;height:44px;border-radius:9px;background:none;border:0;cursor:pointer}.pxd-emo button:hover{background:var(--px-hover,rgba(255,255,255,.06))}
     .pxd-scrim{display:none}
+    .pxd-menu.emo{display:flex;flex-direction:column;width:360px;height:440px;padding:0;overflow:hidden}
+    .pxd-pk-cats{flex:none;display:flex;justify-content:space-around;gap:2px;padding:6px 6px 0;border-bottom:1px solid var(--px-line,#262c34);overflow-x:auto;scrollbar-width:none}
+    .pxd-pk-cats button{flex:1 0 34px;height:42px;display:grid;place-items:center;color:var(--px-dim,#929aa5);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer}
+    .pxd-pk-cats button.on{color:var(--px-text,#eaecef);border-bottom-color:#2962ff}
+    .pxd-pk-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 8px 8px}
+    .pxd-pk-body h6{margin:12px 6px 6px}
+    .pxd-pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px}
+    .pxd-pk-grid button{height:42px;font-size:27px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;background:none;border:0;border-radius:10px;cursor:pointer;color:var(--px-text,#eaecef);display:grid;place-items:center}
+    .pxd-pk-grid button:hover{background:var(--px-hover,rgba(255,255,255,.06))}.pxd-pk-grid button:active{transform:scale(.9)}
+    .pxd-pk-grid.ic{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}.pxd-pk-grid.ic button{height:48px}
+    .pxd-pk-stk{display:flex;flex-wrap:wrap;gap:8px;padding:2px 4px}
+    .pxd-pk-stk button{background:none;border:0;padding:2px;cursor:pointer}.pxd-pk-stk button:active{transform:scale(.95)}
+    .pxd-stk{display:inline-block;padding:7px 14px;border-radius:999px;font:700 13px/1.2 'PX Sans',system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap}
+    .pxd-stk.mini{padding:2px 4px;font-size:8px;border-radius:5px;box-shadow:none}
+    .pxd-em{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+    .pxd-pk-tabs{flex:none;display:flex;justify-content:center;gap:26px;border-top:1px solid var(--px-line,#262c34);padding:0 0 env(safe-area-inset-bottom)}
+    .pxd-pk-tabs button{height:46px;padding:0 4px;font-size:15px;font-weight:500;color:var(--px-text,#eaecef);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer}
+    .pxd-pk-tabs button.on{color:#2962ff;border-bottom-color:#2962ff}
     @media (max-width:767px){
       .pxd-scrim{display:block;position:fixed;inset:0;z-index:139;background:rgba(0,0,0,.5)}
       .pxd-menu{position:fixed;left:0;right:0;top:auto;bottom:0;width:auto;max-height:72vh;z-index:140;border-radius:18px 18px 0 0;padding:4px 0 calc(10px + env(safe-area-inset-bottom));animation:pxdUp .2s ease-out}
       .pxd-it{padding:11px 18px;font-size:16px}
+      .pxd-menu.emo{width:auto;height:74vh;max-height:74vh;padding:0}
+      .pxd-pk-grid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
     }
     .pxd-fav[hidden],.pxd-sel[hidden],.pxd-hint[hidden],.pxd-q[hidden]{display:none!important}
     .pxd-sel .sw{flex:none}
@@ -582,7 +660,7 @@
     .pxd-sel .pxd-b{width:32px;height:32px}
     .pxd-sel .wd{font:600 11px 'PX Mono',monospace;width:32px}
     .pxd-hint{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:25;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(41,98,255,.95);color:#fff;white-space:nowrap;display:flex;gap:10px;align-items:center}
-    .pxd-hint button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:999px;padding:2px 10px;font:inherit;cursor:pointer}
+    .pxd-hint{pointer-events:none;max-width:calc(100% - 56px);overflow:hidden;text-overflow:ellipsis}.pxd-hint span{overflow:hidden;text-overflow:ellipsis}.pxd-hint button{pointer-events:auto;background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:999px;padding:2px 10px;font:inherit;cursor:pointer}
     `;
 
     function mount(o) {
@@ -593,7 +671,7 @@
             tool: null, cursor: 'cross', draft: null, sel: null, hover: null, drag: null,
             magnet: !!LS('magnet'), stay: !!LS('stay'), lockAll: false, hidden: false,
             favs: LS('favs') || ['trend', 'hline', 'fibret', 'rect'], last: LS('last') || {}, rail: LS('rail') !== false,
-            list: [], sym: null, undo: [], redo: [], dirty: true, sig: '', temp: null,
+            list: [], sym: null, lastPick: LS('lastPick') || { k: 'emoji', v: '😀' }, recent: LS('recentEmo') || [], pickTab: 'emoji', pending: null, undo: [], redo: [], dirty: true, sig: '', temp: null,
         };
 
         // ── DOM ──
@@ -618,8 +696,10 @@
             const g = GROUPS.map(G => {
                 const lastId = st.last[G.id] || G.cats[0][1][0], t = T[lastId];
                 const on = st.tool && G.cats.some(c => c[1].includes(st.tool));
-                const ic = t && t.glyph ? `<span style="font-size:19px">${t.glyph}</span>` : svg(t ? t.icon : G.icon);
-                return `<button type="button" class="pxd-b grp${on ? ' on' : ''}" data-g="${G.id}" title="${G.title}" aria-label="${G.title}">${ic}</button>`;
+                const pk = G.id === 'emo' ? st.lastPick : null;
+                const ic = pk ? pickIcon(pk, 19) : t && t.glyph ? `<span style="font-size:19px">${t.glyph}</span>` : svg(t ? t.icon : G.icon);
+                const on2 = G.id === 'emo' ? ['emoji', 'sticker', 'icon'].includes(st.tool) || (st.tool || '').startsWith('emo:') : on;
+                return `<button type="button" class="pxd-b grp${on2 ? ' on' : ''}" data-g="${G.id}" title="${G.title}" aria-label="${G.title}">${ic}</button>`;
             }).join('');
             rail.innerHTML =
                 `<button type="button" class="pxd-b${!st.tool ? ' on' : ''}" data-cur="1" title="Cursor: ${st.cursor === 'erase' ? 'eraser' : st.cursor === 'arrow' ? 'arrow' : 'cross'}" aria-label="Cursor">${svg(st.cursor === 'erase' ? 'eraser' : st.cursor === 'arrow' ? 'arrowcur' : 'cursor')}</button>` + g +
@@ -655,6 +735,8 @@
             if (gid === 'cur') {
                 menu.innerHTML = '<h6>Cursors</h6>' + [['cross', 'Cross', 'cursor'], ['arrow', 'Arrow', 'arrowcur'], ['erase', 'Eraser', 'eraser']].map(([k, n, ic]) =>
                     `<button type="button" class="pxd-it${st.cursor === k ? ' on' : ''}" data-cur="${k}">${svg(ic, 22)}<span class="nm">${n}</span></button>`).join('');
+            } else if (gid === 'emo') {
+                menu.classList.add('emo'); renderPicker();
             } else {
                 const G = GROUPS.find(x => x.id === gid);
                 menu.innerHTML = G.cats.map(([cat, ids], i) => (i ? '<hr>' : '') + `<h6>${cat}</h6>` + (gid === 'emo'
@@ -674,9 +756,59 @@
                 }
                 const c = e.target.closest('[data-cur]');
                 if (c) { st.cursor = c.dataset.cur; setTool(null); closeMenu(); return; }
+                const tab = e.target.closest('[data-ptab]');
+                if (tab) { e.stopPropagation(); st.pickTab = tab.dataset.ptab; renderPicker(); return; }
+                const cat = e.target.closest('[data-pcat]');
+                if (cat) {
+                    e.stopPropagation();
+                    const body = menu.querySelector('.pxd-pk-body'), sec = menu.querySelector(`[data-sec="${cat.dataset.pcat}"]`);
+                    if (body && sec) body.scrollTo({ top: sec.offsetTop - body.offsetTop, behavior: 'smooth' });
+                    return;
+                }
+                const pk = e.target.closest('[data-pk]');
+                if (pk) {
+                    const [k, ...rest] = pk.dataset.pk.split(':'), v = rest.join(':');
+                    st.lastPick = { k, v }; LS('lastPick', st.lastPick);
+                    if (k === 'emoji') { st.recent = [v].concat(st.recent.filter(x => x !== v)).slice(0, 22); LS('recentEmo', st.recent); }
+                    setTool(k, k === 'emoji' ? { glyph: v } : k === 'sticker' ? { sticker: v } : { icon: v });
+                    closeMenu(); return;
+                }
                 const t = e.target.closest('[data-t]');
                 if (t) { st.last[gid] = t.dataset.t; LS('last', st.last); setTool(t.dataset.t); closeMenu(); }
             });
+        }
+        function pickIcon(pk, z) {
+            if (pk.k === 'emoji') return `<span class="pxd-em" style="font-size:${z}px">${pk.v}</span>`;
+            if (pk.k === 'sticker') { const S = STICKERS.find(x => x.id === pk.v) || STICKERS[0]; return `<span class="pxd-stk mini" style="background:${S.bg};color:${S.fg}">${S.text.split(' ')[0]}</span>`; }
+            return svg(pk.v, z);
+        }
+        function renderPicker() {
+            if (!menu) return;
+            const tab = st.pickTab, cats = EMO_CATS;
+            let head = '', body = '';
+            if (tab === 'emoji') {
+                head = '<div class="pxd-pk-cats">' + (st.recent.length ? `<button type="button" data-pcat="recent" title="Recently used">${svg('clock', 22)}</button>` : '') +
+                    cats.map((c, i) => `<button type="button" data-pcat="${i}" title="${c.name}">${svg(c.icon, 22)}</button>`).join('') + '</div>';
+                const sec = (id, name, list) => `<section data-sec="${id}"><h6>${name}</h6><div class="pxd-pk-grid">` +
+                    list.map(g => `<button type="button" data-pk="emoji:${g}" aria-label="${g}">${g}</button>`).join('') + '</div></section>';
+                body = (st.recent.length ? sec('recent', 'Recently used', st.recent) : '') + cats.map((c, i) => sec(i, c.name, c.list)).join('');
+            } else if (tab === 'sticker') {
+                body = '<section><h6>Trading stickers</h6><div class="pxd-pk-stk">' +
+                    STICKERS.map(S => `<button type="button" data-pk="sticker:${S.id}"><span class="pxd-stk" style="background:${S.bg};color:${S.fg}">${S.text}</span></button>`).join('') + '</div></section>';
+            } else {
+                body = '<section><h6>Icons</h6><div class="pxd-pk-grid ic">' +
+                    ICONS.map(k => `<button type="button" data-pk="icon:${k}" aria-label="${k}">${svg(k, 26)}</button>`).join('') + '</div></section>';
+            }
+            menu.innerHTML = head + `<div class="pxd-pk-body">${body}</div>` +
+                '<div class="pxd-pk-tabs">' + [['emoji', 'Emojis'], ['sticker', 'Stickers'], ['icon', 'Icons']].map(([k, n]) =>
+                    `<button type="button" data-ptab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('') + '</div>';
+            const b = menu.querySelector('.pxd-pk-body'), tabs = [...menu.querySelectorAll('[data-pcat]')];
+            const mark = () => {
+                const secs = [...b.querySelectorAll('[data-sec]')]; let on = secs[0];
+                secs.forEach(s => { if (s.offsetTop - b.offsetTop <= b.scrollTop + 8) on = s; });
+                tabs.forEach(t => t.classList.toggle('on', on && t.dataset.pcat === on.dataset.sec));
+            };
+            if (tabs.length) { b.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true }); requestAnimationFrame(mark); }
         }
         let pressT = 0;
         rail.addEventListener('pointerdown', () => { pressT = Date.now(); });
@@ -704,8 +836,8 @@
         fav.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) setTool(st.tool === b.dataset.k ? null : b.dataset.k); });
         handle.addEventListener('click', () => { st.rail = !st.rail; LS('rail', st.rail); closeMenu(); renderRail(); st.dirty = true; });
 
-        function setTool(k) {
-            st.tool = k; st.draft = null; showHint();
+        function setTool(k, payload) {
+            st.tool = k; st.draft = null; st.pending = k && payload ? payload : (k && T[k] && T[k].pick ? st.pending : null); showHint();
             if (k) select(null);
             cv.classList.toggle('act', !!k || st.cursor === 'erase');
             cv.classList.toggle('erase', !k && st.cursor === 'erase');
@@ -1044,7 +1176,7 @@
             if (t.n === 0) { st.draft = { id: uid(), type: st.tool, pts: [pt], color: null, w: 2 }; st.dirty = true; return; }
             if (!st.draft) {
                 st.temp = null;
-                st.draft = { id: uid(), type: st.tool, pts: t.n === 1 ? [pt] : [pt, Object.assign({}, pt)], w: 2 };
+                st.draft = Object.assign({ id: uid(), type: st.tool, pts: t.n === 1 ? [pt] : [pt, Object.assign({}, pt)], w: 2 }, st.pending || {});
             } else {
                 const now = Date.now();
                 if (t.n === -1 && (now - lastTap < 350 || (st.draft.pts.length > 2 && dist(q, toScreen(st.draft)[0]) < 12))) { st.draft.pts.pop(); finish(); lastTap = 0; return; }
