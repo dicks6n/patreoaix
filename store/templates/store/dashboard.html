@@ -167,6 +167,27 @@
     .xm-det dl > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--px-line); font-size: 14px; }
     .xm-det dl > div:first-child { border-top: 0; }
     .xm-det dt { color: var(--px-dim); } .xm-det dd { margin: 0; color: var(--px-text); font-weight: 600; }
+    /* the card turns over: front = balance, back = account details */
+    .xm-flip { perspective: 1400px; }
+    .xm-inner { display: grid; transition: transform .7s cubic-bezier(.3,.7,.2,1); transform-style: preserve-3d; }
+    .xm-flip.on .xm-inner { transform: rotateY(180deg); }
+    .xm-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .xm-acct { cursor: pointer; }
+    .xm-acct .xm-btns { margin-top: auto; }
+    html body .xm-back { transform: rotateY(180deg); display: flex; flex-direction: column; border-radius: 22px !important; padding: 14px 18px 12px; cursor: pointer;
+        background: radial-gradient(120% 90% at 0% 0%, rgba(240,185,11,.16), transparent 55%), linear-gradient(160deg, #1d1704, #0d0f12 70%) !important; border: 1px solid rgba(240,185,11,.45) !important; color: #f5f1e6; }
+    html.light body .xm-back { background: radial-gradient(120% 90% at 0% 0%, rgba(240,185,11,.22), transparent 55%), linear-gradient(160deg, #fff8e1, #ffffff 70%) !important; color: #1a1300; }
+    .xm-back .xm-det-h b { color: inherit; } .xm-back-l { font-size: 12px; opacity: .7; }
+    .xm-back dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; margin-top: 6px; }
+    .xm-back dl > div { flex-direction: column; align-items: flex-start; gap: 0; padding: 5px 0; font-size: 13px; border-top: 1px solid rgba(240,185,11,.18) !important; }
+    .xm-back dl > div:nth-child(-n+2) { border-top: 0 !important; }
+    .xm-back dt { color: inherit; opacity: .65; font-size: 12px; } .xm-back dd { color: inherit; font-size: 14.5px; }
+    .xm-back-f { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; }
+    .xm-back-f a { font-size: 13px; font-weight: 600; color: #f0b90b; } html.light .xm-back-f a { color: #8a5a00; }
+    .xm-turn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.16); color: inherit; position: relative; z-index: 1; align-self: flex-end; }
+    .xm-turn.back { background: rgba(240,185,11,.16); }
+    .xm-turn:hover { filter: brightness(1.1); } .xm-acct > .xm-turn { margin-top: -4px; }
+    @media (prefers-reduced-motion: reduce) { .xm-inner { transition: none; } }
     @media (max-width: 380px) { .xm-bal span { font-size: 29px; } }
     .hm-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 520px; width: 100%; margin: 0 auto; }
     .hm-act { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--px-text); background: none; border: 0; cursor: pointer; }
@@ -211,9 +232,8 @@
     .hm-art i { position: absolute; left: 30px; top: 12px; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; background: var(--px-text); color: var(--px-panel); transform: rotate(-8deg); box-shadow: 0 8px 18px rgba(0,0,0,.25); }
     .hm-count { position: absolute; right: 10px; bottom: 10px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--px-panel); border: 1px solid var(--px-line); color: var(--px-dim); }
     @media (min-width: 1024px) {
-        .hm { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "total total" "card det" "acts det"; align-items: start; column-gap: 16px; }
-        .hm-total { grid-area: total; text-align: left; } .xm-acct { grid-area: card; } .xm-det { grid-area: det; align-self: stretch; }
-        .xm-det dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; } .xm-det dl > div:nth-child(2) { border-top: 0; }
+        .hm { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "total total" "card acts"; align-items: center; column-gap: 28px; }
+        .hm-total { grid-area: total; text-align: left; } .xm-flip { grid-area: card; }
         .hm-acts { grid-area: acts; margin: 0; max-width: none; }
     }
     @media (max-width: 380px) { .hm-total-v { font-size: 27px; } .hm-act i { width: 50px; height: 50px; } .hm-art { width: 76px; } .hm-art i { left: 18px; } }
@@ -290,7 +310,9 @@
         </div>
 
         <!-- one big account card: pick an account, see its balance, manage or deposit -->
-        <div class="xm-acct" id="xm-acct">
+        <div class="xm-flip" id="xm-flip">
+        <div class="xm-inner">
+        <div class="xm-acct xm-face" id="xm-acct">
             <div class="xm-top">
                 <label class="xm-pick">
                     <span id="xm-pick-l" class="px-num">{% with a=home_accounts.0 %}{{ a.type }} #{{ a.login }}{% endwith %}</span><i class="fa-solid fa-chevron-down"></i>
@@ -310,10 +332,11 @@
                 <a href="{% url 'trading_accounts' %}" id="xm-manage">Manage</a>
                 <a href="{% url 'funding_deposit' %}">Deposit</a>
             </div>
+            <button type="button" class="xm-turn" data-flip aria-label="Show account details"><i class="fa-solid fa-rotate"></i><span>Details</span></button>
         </div>
 
-        <div class="xm-det" aria-labelledby="xm-det-h">
-            <div class="xm-det-h"><b id="xm-det-h">Account details</b><a href="{% url 'trading_accounts' %}" id="xm-det-more" class="hm-go">All accounts <i class="fa-solid fa-chevron-right"></i></a></div>
+        <div class="xm-det xm-face xm-back" aria-labelledby="xm-det-h">
+            <div class="xm-det-h"><b id="xm-det-h">Account details</b><span id="xm-back-l" class="xm-back-l px-num"></span></div>
             <dl>
                 <div><dt>Unrealized P/L</dt><dd id="px-float" class="px-num">—</dd></div>
                 <div><dt>Balance</dt><dd id="xm-d-bal" class="px-num" data-balance>—</dd></div>
@@ -324,6 +347,12 @@
                 <div><dt>Credit</dt><dd id="xm-d-credit" class="px-num">—</dd></div>
                 <div><dt>Leverage</dt><dd id="xm-d-lev" class="px-num">—</dd></div>
             </dl>
+            <div class="xm-back-f">
+                <a href="{% url 'trading_accounts' %}" id="xm-det-more">All accounts <i class="fa-solid fa-chevron-right"></i></a>
+                <button type="button" class="xm-turn back" data-flip aria-label="Back to the card"><i class="fa-solid fa-rotate-left"></i><span>Card</span></button>
+            </div>
+        </div>
+        </div>
         </div>
         {{ home_accounts|json_script:"xm-accounts" }}
 
@@ -756,6 +785,7 @@
         $('xm-pick-l').textContent = `${a.type} #${a.login}`;
         $('xm-kind').textContent = a.kind; $('xm-type').textContent = a.type;
         $('xm-manage').href = a.url; $('xm-det-more').href = a.url;
+        $('xm-back-l').textContent = `${a.kind} · #${a.login}`;
         const bal = m ? m.balance : num(a.balance), eq = m ? m.equity : (a.main ? null : num(a.balance));
         setT('xm-bal', PX.money(m ? m.equity : bal));
         const cr = num(a.credit) || 0;
@@ -780,6 +810,21 @@
         xmRender();
     });
     xmRender();
+
+    // tap the card (or Details / Card) to turn it over: the back shows the account details
+    const xmFlip = $('xm-flip'), xmBack = xmFlip.querySelector('.xm-back');
+    function xmTurn(on) {
+        xmFlip.classList.toggle('on', on);
+        $('xm-acct').setAttribute('aria-hidden', on ? 'true' : 'false');
+        xmBack.setAttribute('aria-hidden', on ? 'false' : 'true');
+        $('xm-acct').querySelectorAll('a, button, select').forEach(el => el.tabIndex = on ? -1 : 0);
+        xmBack.querySelectorAll('a, button').forEach(el => el.tabIndex = on ? 0 : -1);
+    }
+    xmFlip.addEventListener('click', e => {
+        if (e.target.closest('a, select, label, button:not([data-flip])')) return;
+        xmTurn(!xmFlip.classList.contains('on'));
+    });
+    xmTurn(false);
     const promo = $('hm-promo');
     if (promo) {
         const n = promo.children.length, cnt = $('hm-count');
