@@ -176,14 +176,27 @@
     .xm-acct .xm-btns { margin-top: auto; }
     html body .xm-back { transform: rotateY(180deg); display: flex; flex-direction: column; border-radius: 22px !important; padding: 14px 18px 12px; cursor: pointer;
         background: radial-gradient(120% 90% at 0% 0%, rgba(240,185,11,.16), transparent 55%), linear-gradient(160deg, #1d1704, #0d0f12 70%) !important; border: 1px solid rgba(240,185,11,.45) !important; color: #f5f1e6; }
-    html.light body .xm-back { background: radial-gradient(120% 90% at 0% 0%, rgba(240,185,11,.22), transparent 55%), linear-gradient(160deg, #fff8e1, #ffffff 70%) !important; color: #1a1300; }
+    /* a soft, blurred gold back in dark and light mode (matches the brand instead of plain black) */
+    html body .xm-back { position: relative; overflow: hidden; color: #1a1300;
+        background: linear-gradient(150deg, #f7cd4f 0%, #eeb30a 45%, #c48a06 100%) !important;
+        border: 1px solid rgba(255,255,255,.35) !important; box-shadow: 0 14px 34px rgba(240,185,11,.22), inset 0 1px 0 rgba(255,255,255,.35); }
+    html body .xm-back::before { content: ''; position: absolute; inset: -25%; z-index: 0; pointer-events: none; filter: blur(30px);
+        background: radial-gradient(circle at 18% 22%, rgba(255,240,170,.95), transparent 38%),
+                    radial-gradient(circle at 82% 78%, rgba(176,112,0,.85), transparent 42%),
+                    radial-gradient(circle at 70% 12%, rgba(255,255,255,.55), transparent 30%),
+                    radial-gradient(circle at 30% 85%, rgba(255,214,90,.8), transparent 40%); }
+    html body .xm-back::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: rgba(255,255,255,.10); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    html body .xm-back > * { position: relative; z-index: 1; }
+    html body .xm-back dl > div { border-top-color: rgba(26,19,0,.14) !important; }
+    html body .xm-back-f a { color: #4a3000; }
+    html body .xm-turn.back { background: rgba(26,19,0,.14); }
     .xm-back .xm-det-h b { color: inherit; } .xm-back-l { font-size: 12px; opacity: .7; }
     .xm-back dl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; margin-top: 6px; }
     .xm-back dl > div { flex-direction: column; align-items: flex-start; gap: 0; padding: 5px 0; font-size: 13px; border-top: 1px solid rgba(240,185,11,.18) !important; }
     .xm-back dl > div:nth-child(-n+2) { border-top: 0 !important; }
     .xm-back dt { color: inherit; opacity: .65; font-size: 12px; } .xm-back dd { color: inherit; font-size: 14.5px; }
     .xm-back-f { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; }
-    .xm-back-f a { font-size: 13px; font-weight: 600; color: #f0b90b; } html.light .xm-back-f a { color: #8a5a00; }
+    .xm-back-f a { font-size: 13px; font-weight: 600; color: #f0b90b; }
     .xm-turn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(0,0,0,.16); color: inherit; position: relative; z-index: 1; align-self: flex-end; }
     .xm-turn.back { background: rgba(240,185,11,.16); }
     .xm-turn:hover { filter: brightness(1.1); } .xm-acct > .xm-turn { margin-top: -4px; }
