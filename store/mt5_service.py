@@ -777,12 +777,13 @@ def _realize(trade, volume, exit_price, reason, account, charge_commission=True)
     comm_in_part = q2(trade.commission or 0) if full else q2((trade.commission or 0) * ratio)
     comm_out = commission_per_side(symbol, volume) if (charge_commission and symbol in SPECS) else ZERO
     net = profit + swap_part + comm_out
+    lost = net < 0
 
     if net < 0 and account.balance + net < 0:          # negative balance protection
         net = -max(account.balance, ZERO)
         profit = net - swap_part - comm_out
 
-    status = 'WON' if net >= 0 else 'LOST'
+    status = 'LOST' if lost else 'WON'                   # a loss capped at a $0 balance is still a loss
     now = timezone.now()
 
     if full:

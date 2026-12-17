@@ -2384,37 +2384,8 @@ function updateAllPositionsPnL() {
 function checkSLTPForAllPositions() {
     const rows = document.querySelectorAll('#positions-table-body tr.position-row');
 
-    // ACCOUNT STOP-OUT: if equity (balance + floating P&L) hits $0,
-    // close the biggest loser first so the balance can never go negative
-    (function () {
-        const balEl = document.getElementById('header-balance');
-        if (!balEl || rows.length === 0) return;
-        const balance = parseFloat(balEl.textContent.replace('$', '').replace(/,/g, ''));
-        if (isNaN(balance)) return;
-
-        let total = 0, worst = null, worstPnl = 0;
-        rows.forEach(r => {
-            const sym = r.getAttribute('data-symbol');
-            const px = livePricesMap[sym];
-            if (!px || px <= 0) return;
-            const res = calculatePnL(sym, r.getAttribute('data-type'),
-                parseFloat(r.getAttribute('data-volume')), parseFloat(r.getAttribute('data-entry')), px);
-            if (!res) return;
-            total += res.pnl;
-            const id = r.getAttribute('data-trade-id');
-            if (res.pnl < worstPnl && !autoCloseInProgress[id] && r.getAttribute('data-status') !== 'CLOSING') {
-                worstPnl = res.pnl; worst = r;
-            }
-        });
-
-        if (worst && balance + total <= 0) {
-            const id = worst.getAttribute('data-trade-id');
-            autoCloseInProgress[id] = true;
-            autoCloseTrade(worst, id, worst.getAttribute('data-symbol'), worst.getAttribute('data-type'),
-                parseFloat(worst.getAttribute('data-volume')), parseFloat(worst.getAttribute('data-entry')),
-                livePricesMap[worst.getAttribute('data-symbol')], 'SO');
-        }
-    })();
+    // Stop-out is done by the server (mt5_service.check_stop_out on every metrics poll) at the broker's
+    // stop-out level. The page used to guess it from the header balance and retried a failing close on every load.
 
     rows.forEach(row => {
         const tradeId = row.getAttribute('data-trade-id');
@@ -2427,6 +2398,7 @@ function checkSLTPForAllPositions() {
         const currentPrice = livePricesMap[symbol];
 
         if (autoCloseInProgress[tradeId]) return;
+        if (autoCloseFailedRecently(tradeId)) return;
         if (row.getAttribute('data-status') === 'CLOSING') return;
         if (!wsTickReceived && !fallbackInterval) return;
         if (!currentPrice || currentPrice <= 0) return;
@@ -2453,45 +2425,55 @@ function checkSLTPForAllPositions() {
     });
 }
 
+// An auto-close the server refused is not retried (or announced again) for 10 minutes, across reloads.
+function autoCloseFailedRecently(id) {
+    try { const t = JSON.parse(localStorage.getItem('px-autoclose-fail') || '{}')[id]; return t && Date.now() - t < 600000; } catch (e) { return false; }
+}
+function rememberAutoCloseFail(id) {
+    try {
+        const m = JSON.parse(localStorage.getItem('px-autoclose-fail') || '{}'), now = Date.now();
+        Object.keys(m).forEach(k => { if (now - m[k] > 600000) delete m[k]; });
+        m[id] = now; localStorage.setItem('px-autoclose-fail', JSON.stringify(m));
+    } catch (e) {}
+}
+function dropPositionRow(row, tradeId) {
+    removeChartEntryLine(tradeId);
+    if (row.parentNode) row.parentNode.removeChild(row);
+    updateAllPositionsPnL();
+    showEmptyStateIfNeeded();
+}
+
 async function autoCloseTrade(row, tradeId, symbol, type, volume, entry, currentPrice, reason) {
-    const result = calculatePnL(symbol, type, volume, entry, currentPrice);
-    const pnl = result.pnl;
-    const status = pnl >= 0 ? 'WON' : 'LOST';
-    const finalPayout = pnl >= 0 ? (volume + pnl) : 0;
-
     row.classList.add('row-auto-close');
-
-    const label = reason === 'SL' ? 'Stop Loss Hit' : reason === 'SO' ? 'Stop-Out (equity reached $0)' : 'Take Profit Hit';
-    const toastType = pnl >= 0 ? 'success' : 'error';
-    showToast(`${label} · ${symbol} ${type} closed @ ${currentPrice.toFixed(getDecimals(symbol))} | P&L: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}`, toastType);
-
+    const label = reason === 'SL' ? 'Stop Loss hit' : 'Take Profit hit';
     try {
         const response = await fetch(`/trade/close/${tradeId}/`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
-            body: JSON.stringify({ status, exit_price: currentPrice, payout: finalPayout })
+            body: JSON.stringify({})
         });
-
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         if (response.ok && data.success) {
-            document.getElementById('header-balance').textContent =
-                `$${data.new_balance.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
-            removeChartEntryLine(tradeId);
-            row.remove();
-            updateAllPositionsPnL();
-            showEmptyStateIfNeeded();
+            const pnl = Number(data.pnl) || 0, px = Number(data.price) || currentPrice;
+            showToast(`${label} · ${symbol} ${type} closed @ ${px.toFixed(getDecimals(symbol))} | P&L: ${pnl >= 0 ? '+' : '-'}$${Math.abs(pnl).toFixed(2)}`, pnl >= 0 ? 'success' : 'error');
+            if (data.new_balance != null) document.getElementById('header-balance').textContent =
+                `$${Number(data.new_balance).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+            dropPositionRow(row, tradeId);
             historyOffset = 0;
             historyHasMore = true;
             setTimeout(() => { delete autoCloseInProgress[tradeId]; }, 5000);
         } else {
+            // the server closes S/L, T/P and stop-out itself; don't retry or pop up on every tick or reload
             row.classList.remove('row-auto-close');
+            rememberAutoCloseFail(tradeId);
             delete autoCloseInProgress[tradeId];
-            showToast('Auto-close failed: ' + (data.error || 'Unknown'), 'error');
+            if (/already closed|not found/i.test(data.error || '')) dropPositionRow(row, tradeId);
+            else console.warn('auto-close', tradeId, data.error || response.status);
         }
     } catch (err) {
         row.classList.remove('row-auto-close');
+        rememberAutoCloseFail(tradeId);
         delete autoCloseInProgress[tradeId];
-        showToast('Network error during auto-close', 'error');
     }
 }
 
