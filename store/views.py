@@ -631,6 +631,7 @@ def dashboard_view(request):
                             ('fa-chart-line', 'Open the terminal', '/terminal/'), ('fa-bell', 'Price alerts', '/price-alerts/')],
                      plan='trader', goal_name='Your trading tools')
     focus['plan_rank'] = {'academy': 1, 'trader': 2, 'pro': 3}.get(focus['plan'] or '', 0)
+    has_deposit = Transaction.objects.filter(user=request.user, transaction_type='DEPOSIT', status='completed').exists()
     return render(request, 'store/dashboard.html', {
         'focus': focus,
         'payout_crypto': __import__('store.payouts', fromlist=['bound']).bound(request.user, 'Crypto'),
@@ -651,8 +652,58 @@ def dashboard_view(request):
         'max_trade_amount': site_settings.max_trade_amount,
         'trading_enabled': site_settings.trading_enabled,
         'ai_gold': _ai_gold_summary(request.user),
-        'has_deposit': Transaction.objects.filter(user=request.user, transaction_type='DEPOSIT', status='completed').exists(),
+        'has_deposit': has_deposit,
+        'home_accounts': _home_accounts(request.user, trading_acc, exchange_acc),
+        'setup': _home_setup(request.user, has_deposit),
+        'reward_pts': _home_points(request.user),
     })
+
+
+def _home_accounts(user, trading_acc, exchange_acc):
+    """Cards for the swipeable account row on the dashboard (read-only: nothing is created here)."""
+    from .models import PropAccount, PropTrader
+    owner = (user.get_full_name() or user.username)[:40]
+    main_no = PropTrader.objects.filter(user=user).values_list('code', flat=True).first() or f'PX-{100000 + user.id}'
+    rows = [{'group': 'real', 'tag': 'Main · MT5', 'name': owner, 'balance': trading_acc.balance, 'login': main_no,
+             'url': reverse('trading_accounts'), 'main': True},
+            {'group': 'real', 'tag': 'Wallet · USD', 'name': 'Funding wallet', 'balance': exchange_acc.balance,
+             'login': f'PX-{100000 + user.id}', 'url': reverse('wallet')}]
+    tags = {'real': 'Real · MT5', 'challenge': 'Challenge · MT5', 'demo': 'Demo · MT5'}
+    for a in PropAccount.objects.filter(user=user, status='ACTIVE').order_by('kind', '-created_at')[:12]:
+        rows.append({'group': 'demo' if a.kind == 'demo' else 'real', 'tag': f"{tags.get(a.kind, 'MT5')} · 1:{a.leverage}",
+                     'name': a.nickname or a.get_kind_display(), 'balance': a.balance, 'login': a.login,
+                     'url': reverse('funded') if a.kind == 'challenge' else reverse('trading_accounts') + ('?tab=demo' if a.kind == 'demo' else ''),
+                     'demo': a.kind == 'demo'})
+    return rows
+
+
+def _home_setup(user, has_deposit):
+    """Profile setup: verify email, verify ID, first deposit. Returns None when all are done."""
+    from allauth.account.models import EmailAddress
+    kyc = KYCProfile.objects.filter(user=user).values_list('status', flat=True).first() or ''
+    kyc = str(kyc).upper()
+    steps = [
+        {'done': EmailAddress.objects.filter(user=user, email__iexact=user.email, verified=True).exists(),
+         'title': 'Verify your email', 'sub': 'Secure your account and get trade alerts.', 'url': reverse('account_email'), 'icon': 'fa-envelope-circle-check'},
+        {'done': kyc == 'APPROVED',
+         'title': 'ID in review' if kyc == 'PENDING' else ('Re-submit your ID' if kyc == 'REJECTED' else 'Complete KYC for full access'),
+         'sub': 'Usually approved within minutes.' if kyc == 'PENDING' else 'Unlock withdrawals, real trading and cash rewards.',
+         'url': reverse('kyc_status'), 'icon': 'fa-id-card'},
+        {'done': has_deposit, 'title': 'Make your first deposit', 'sub': 'Fund your wallet to start trading.',
+         'url': reverse('funding_deposit'), 'icon': 'fa-arrow-down'},
+    ]
+    done = sum(1 for x in steps if x['done'])
+    if done == len(steps):
+        return None
+    return {'done': done, 'total': len(steps), 'pct': round(done * 100 / len(steps)), 'next': next(x for x in steps if not x['done'])}
+
+
+def _home_points(user):
+    try:
+        from . import rewards
+        return rewards.points(user)
+    except Exception:
+        return 0
 
 
 def _ai_gold_summary(user):
