@@ -660,20 +660,25 @@ def dashboard_view(request):
 
 
 def _home_accounts(user, trading_acc, exchange_acc):
-    """Cards for the swipeable account row on the dashboard (read-only: nothing is created here)."""
-    from .models import PropAccount, PropTrader
+    """Accounts for the big account card on the dashboard (read-only: nothing is created here)."""
+    from .models import PropAccount, PropTrader, DepositBonus
+    from .mt5_service import user_leverage
     owner = (user.get_full_name() or user.username)[:40]
     main_no = PropTrader.objects.filter(user=user).values_list('code', flat=True).first() or f'PX-{100000 + user.id}'
-    rows = [{'group': 'real', 'tag': 'Main · MT5', 'name': owner, 'balance': trading_acc.balance, 'login': main_no,
-             'url': reverse('trading_accounts'), 'main': True},
-            {'group': 'real', 'tag': 'Wallet · USD', 'name': 'Funding wallet', 'balance': exchange_acc.balance,
-             'login': f'PX-{100000 + user.id}', 'url': reverse('wallet')}]
+    bonus = DepositBonus.objects.filter(user=user, released_at__isnull=True).values_list('amount', flat=True).first()
+    rows = [{'group': 'real', 'tag': 'Main · MT5', 'kind': 'Real', 'type': 'MT5 Standard', 'name': owner,
+             'balance': trading_acc.balance, 'login': main_no, 'url': reverse('trading_accounts'), 'main': True,
+             'lev': user_leverage(user), 'credit': bonus or 0},
+            {'group': 'real', 'tag': 'Wallet · USD', 'kind': 'Real', 'type': 'Wallet USD', 'name': 'Funding wallet',
+             'balance': exchange_acc.balance, 'login': f'PX-{100000 + user.id}', 'url': reverse('wallet'), 'lev': None, 'credit': 0}]
     tags = {'real': 'Real · MT5', 'challenge': 'Challenge · MT5', 'demo': 'Demo · MT5'}
+    types = {'real': 'MT5 Standard', 'challenge': 'MT5 Challenge', 'demo': 'MT5 Standard'}
     for a in PropAccount.objects.filter(user=user, status='ACTIVE').order_by('kind', '-created_at')[:12]:
         rows.append({'group': 'demo' if a.kind == 'demo' else 'real', 'tag': f"{tags.get(a.kind, 'MT5')} · 1:{a.leverage}",
+                     'kind': 'Demo' if a.kind == 'demo' else 'Real', 'type': types.get(a.kind, 'MT5'),
                      'name': a.nickname or a.get_kind_display(), 'balance': a.balance, 'login': a.login,
                      'url': reverse('funded') if a.kind == 'challenge' else reverse('trading_accounts') + ('?tab=demo' if a.kind == 'demo' else ''),
-                     'demo': a.kind == 'demo'})
+                     'demo': a.kind == 'demo', 'lev': a.leverage, 'credit': 0})
     return rows
 
 
