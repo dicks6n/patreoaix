@@ -21,16 +21,27 @@ def site():
     return str(getattr(settings, 'SITE_URL', '') or 'https://www.patreoaix.com').rstrip('/')
 
 
+# AI search and assistant crawlers are named so they are clearly welcome on the public pages (answer-engine
+# optimisation): ChatGPT search, OpenAI, Claude, Perplexity, Google AI (Gemini / AI Overviews), Apple, Bing Copilot…
+AI_BOTS = ['OAI-SearchBot', 'ChatGPT-User', 'GPTBot', 'Claude-SearchBot', 'Claude-User', 'ClaudeBot', 'PerplexityBot',
+           'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'DuckAssistBot', 'MistralAI-User',
+           'Amazonbot', 'meta-externalagent', 'CCBot']
+
+
 @cache_control(max_age=86400, public=True)
 def robots_txt(request):
-    lines = ['User-agent: *', 'Allow: /'] + [f'Disallow: {p}' for p in PRIVATE] + ['', f'Sitemap: {site()}/sitemap.xml', '']
+    rules = ['Allow: /'] + [f'Disallow: {p}' for p in PRIVATE]
+    lines = ['User-agent: *'] + rules + ['']
+    for bot in AI_BOTS:
+        lines += [f'User-agent: {bot}'] + rules + ['']
+    lines += [f'Sitemap: {site()}/sitemap.xml', '', f'# Summary for AI assistants: {site()}/llms.txt', '']
     return HttpResponse('\n'.join(lines), content_type='text/plain')
 
 
 def _urls():
     from . import academy_library as lib
     from .views import LEGAL_DOCS
-    out = [('/', '1.0', 'daily'), ('/academy/', '0.9', 'weekly'), ('/academy/cheatsheet/', '0.8', 'monthly'), ('/academy/practice/', '0.8', 'monthly'),
+    out = [('/', '1.0', 'daily'), ('/faq/', '0.9', 'monthly'), ('/academy/', '0.9', 'weekly'), ('/academy/cheatsheet/', '0.8', 'monthly'), ('/academy/practice/', '0.8', 'monthly'),
            ('/academy/cheatsheet/?show=patterns', '0.8', 'monthly'), ('/results/', '0.7', 'daily'),
            ('/platforms/download/', '0.7', 'monthly'), ('/legal/', '0.3', 'yearly')]
     for c in lib.COURSES:

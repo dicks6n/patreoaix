@@ -1,0 +1,59 @@
+{% extends 'base_dashboard.html' %}
+{% block message_toasts %}{% endblock %}
+{% block title %}PATREOAIX FAQ: AI signals, M-Pesa P2P, funded challenges, KYC · PATREOAIX{% endblock %}
+{% block page_title %}FAQ{% endblock %}
+{% block extra_head %}
+<meta name="description" content="Answers about PATREOAIX: how the AI trading signals work and how accurate they are, leverage and stop-out, deposits and P2P USDT with M-Pesa, withdrawals, KYC, funded challenges, the free academy and trading risk.">
+<link rel="canonical" href="{{ seo_site }}/faq/">
+<meta property="og:type" content="website"><meta property="og:title" content="PATREOAIX FAQ"><meta property="og:description" content="Short answers about AI signals, trading, M-Pesa P2P, funded challenges, KYC and risk."><meta property="og:url" content="{{ seo_site }}/faq/"><meta property="og:image" content="{{ seo_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{ ld }}</script>
+{% include 'partials/pub_css.html' %}
+<style>
+    .fq-nav { position: sticky; top: 60px; z-index: 5; }
+    .fq-sec { scroll-margin-top: 120px; }
+    .fq-q { padding: 14px 0; border-top: 1px solid var(--px-line); }
+    .fq-q:first-of-type { border-top: 0; padding-top: 2px; }
+    .fq-q h3 { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--px-text); line-height: 1.4; }
+    .fq-q p { margin: 0; font-size: 14px; line-height: 1.65; color: var(--px-dim); }
+    .fq-risk { font-size: 12.5px; color: var(--px-mute); line-height: 1.6; }
+    .fq-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .fq-btn { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 700; border: 1px solid var(--px-line); color: var(--px-text); }
+    .fq-btn.gold { background: var(--px-accent); border-color: var(--px-accent); color: #181a20; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="pb-wrap">
+    <nav class="pb-crumb" aria-label="Breadcrumb"><a href="/">PATREOAIX</a><span>›</span><span>FAQ</span></nav>
+    <div class="pb-card">
+        <h1 class="pb-h1" style="margin-top:0">PATREOAIX frequently asked questions</h1>
+        <p class="pb-lead">{{ count }} short answers about the AI signals, the trading terminal, deposits and P2P USDT with M-Pesa, withdrawals and KYC, funded challenges, the free academy, and the risks of trading.</p>
+        <div class="pb-tags" style="margin-top:14px">
+            {% for name, rows in sections %}<a class="pb-tag" href="#s{{ forloop.counter }}">{{ name }}</a>{% endfor %}
+        </div>
+    </div>
+
+    {% for name, rows in sections %}
+    <section class="pb-card fq-sec" id="s{{ forloop.counter }}" aria-labelledby="h{{ forloop.counter }}">
+        <h2 class="pb-h2" id="h{{ forloop.counter }}">{{ name }}</h2>
+        {% for q, a in rows %}
+        <div class="fq-q">
+            <h3>{{ q }}</h3>
+            <p>{{ a }}</p>
+        </div>
+        {% endfor %}
+    </section>
+    {% endfor %}
+
+    <div class="pb-card">
+        <h2 class="pb-h2">Still have a question?</h2>
+        <p class="pb-lead">Read the <a href="/legal/" style="color:var(--px-accent);font-weight:700">legal pages and rules</a> or contact support at <a href="mailto:patreoaix@gmail.com" style="color:var(--px-accent);font-weight:700">patreoaix@gmail.com</a>.</p>
+        <div class="fq-cta">
+            {% if not user.is_authenticated %}<a class="fq-btn gold" href="{% url 'signup' %}">Create a free account</a>{% endif %}
+            <a class="fq-btn" href="/academy/">Free Trading Academy</a>
+            <a class="fq-btn" href="/legal/about/">About PATREOAIX</a>
+        </div>
+        <p class="fq-risk" style="margin-top:14px">Risk warning: trading forex, CFDs and crypto with leverage is high risk and most retail traders lose money. Signals are statistical estimates, not personal advice.</p>
+    </div>
+</div>
+{% endblock %}

@@ -35,7 +35,7 @@ from .models import AppLock, Passkey
 DEFAULT_MINUTES = 5
 MAX_FAILS = 5
 EXEMPT_PREFIXES = ('/lock/', '/logout/', '/accounts/logout/', '/static/', '/media/', '/favicon',
-                   '/sw.js', '/manifest', '/robots.txt', '/webhooks/', '/paystack/webhook', '/mpesa/callback')
+                   '/sw.js', '/manifest', '/robots.txt', '/llms.txt', '/webhooks/', '/paystack/webhook', '/mpesa/callback')
 
 
 def _lock_of(user):

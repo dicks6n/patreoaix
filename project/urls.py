@@ -10,11 +10,13 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView,
 )
 
-from store import seo
+from store import aeo, seo
 
 urlpatterns = [
     path('robots.txt', seo.robots_txt),
     path('sitemap.xml', seo.sitemap_xml),
+    path('llms.txt', aeo.llms_txt),                                       # summary for AI assistants (llmstxt.org)
+    path('faq/', aeo.faq_view, name='faq'),
     path('favicon.ico', seo.favicon),
     re_path(r'^(?P<name>google[0-9a-f]+\.html)$', seo.google_file),        # Search Console HTML-file verification
     path('', include('store.urls')),

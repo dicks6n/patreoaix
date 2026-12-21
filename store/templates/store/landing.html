@@ -19,7 +19,7 @@
     <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{{ seo_image }}">
     <meta name="twitter:title" content="PATREOAIX · AI trading signals & P2P USDT with M-Pesa">
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-      {"@type":"Organization","@id":"{{ seo_site }}/#org","name":"PATREOAIX","url":"{{ seo_site }}/","logo":{"@type":"ImageObject","url":"{{ seo_logo }}","width":512,"height":512},
+      {"@type":"Organization","@id":"{{ seo_site }}/#org","name":"PATREOAIX","url":"{{ seo_site }}/","description":"Online trading platform with AI trading signals for gold, forex, oil, indices and crypto, an MT5-style terminal, P2P USDT with M-Pesa, funded trader challenges and a free trading academy.","knowsAbout":["AI trading signals","Forex trading","Gold trading (XAUUSD)","Crypto trading","P2P USDT","M-Pesa","Funded trader challenges","Trading education"],"logo":{"@type":"ImageObject","url":"{{ seo_logo }}","width":512,"height":512},
        "email":"{{ support_email|default:'patreoaix@gmail.com' }}"{% if seo_telegram %},"sameAs":["{{ seo_telegram }}"]{% endif %}},
       {"@type":"WebSite","@id":"{{ seo_site }}/#site","name":"PATREOAIX","url":"{{ seo_site }}/","publisher":{"@id":"{{ seo_site }}/#org"}}
     ]}</script>
@@ -357,6 +357,7 @@
             <div class="nl-card px-faq"><h4>Can I change or cancel my plan? <i class="fa-solid fa-chevron-down"></i></h4><p>Yes, any time from your account.</p></div>
             <div class="nl-card px-faq"><h4>How do I pay? <i class="fa-solid fa-chevron-down"></i></h4><p>{% if mpesa_enabled %}M-Pesa and USDT (TRC20). Withdrawals go to M-Pesa, USDT or bank after review.{% else %}USDT on TRC20, or P2P with local money. Withdrawals go to USDT or bank after review.{% endif %}</p></div>
             <div class="nl-card px-faq"><h4>Are the signal results real? <i class="fa-solid fa-chevron-down"></i></h4><p>Yes. Every signal is checked against real candles and published, wins and losses. <a href="{% url 'public_results' %}" style="color:#f0b90b">See them</a>.</p></div>
+            <p style="text-align:center;margin:18px 0 0;font-size:14px"><a href="{% url 'faq' %}" style="color:#f0b90b;font-weight:600">All questions: signals, M-Pesa P2P, KYC, funded challenges <i class="fa-solid fa-arrow-right"></i></a></p>
         </div>
     </section>
 
@@ -439,7 +440,7 @@
                 <ul class="space-y-2 text-[11px]">
                     <li><a href="{% url 'about' %}">About us</a></li>
                     <li><a href="#contact">Contact</a></li>
-                    <li><a href="#faq">FAQ</a></li>
+                    <li><a href="{% url 'faq' %}">FAQ</a></li>
                     <li><a href="{% url 'account_login' %}">Sign in</a></li>
                     <li><a href="{% url 'account_signup' %}">Create account</a></li>
                 </ul>
