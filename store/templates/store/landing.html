@@ -28,50 +28,69 @@
     {% include 'partials/auth_skin.html' %}
     {% include 'partials/official.html' with fonts_only=1 %}
     <style>
-        html.light { --nl-hero: #0b0e11; }
-        :root { --nl-hero: #0b0e11; }
-        body { margin: 0; background: var(--px-bg); color: var(--px-text); }
+        :root { --nl-hero: #0b0e11; --nl-gold: #f0b90b; }
+        body { margin: 0; background: var(--px-bg); color: var(--px-text); overflow-x: hidden; }
         a { color: inherit; text-decoration: none; }
         .nl-wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-        .nl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 10px; font-weight: 600; font-size: 15px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; }
-        .nl-btn.gold { background: #f0b90b; color: #181a20; } .nl-btn.gold:hover { filter: brightness(1.05); }
+        .nl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 12px; font-weight: 600; font-size: 15px; border: 1px solid transparent; cursor: pointer; white-space: nowrap; transition: transform .15s, filter .15s, background .15s; }
+        .nl-btn:active { transform: scale(.98); }
+        .nl-btn.gold { background: linear-gradient(180deg, #ffd23f, #f0b90b); color: #181a20; box-shadow: 0 8px 24px rgba(240,185,11,.25); } .nl-btn.gold:hover { filter: brightness(1.06); }
         .nl-btn.line { border-color: rgba(255,255,255,.22); color: #fff; } .nl-btn.line:hover { background: rgba(255,255,255,.06); }
-        .nl-btn.sm { height: 36px; padding: 0 14px; font-size: 13px; }
+        .nl-btn.ghost { border-color: var(--px-line); color: var(--px-text); background: transparent; } .nl-btn.ghost:hover { border-color: var(--nl-gold); }
+        .nl-btn.sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 10px; box-shadow: none; }
 
-        /* header: always dark over the hero */
+        /* header */
         body > header.nl-top { background: rgba(11,14,17,.94) !important; border-color: rgba(255,255,255,.07) !important; }
-        .nl-top { position: sticky; top: 0; z-index: 50; background: rgba(11,14,17,.92); border-bottom: 1px solid rgba(255,255,255,.07); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+        .nl-top { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(255,255,255,.07); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
         .nl-top .nl-wrap { display: flex; align-items: center; gap: 24px; height: 62px; }
         .nl-logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 17px; letter-spacing: .03em; color: #fff; }
-        .nl-logo i { width: 30px; height: 30px; border-radius: 8px; background: #f0b90b; color: #181a20; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
-        .nl-logo b { color: #f0b90b; }
+        .nl-logo i { width: 30px; height: 30px; border-radius: 8px; background: var(--nl-gold); color: #181a20; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+        .nl-logo b { color: var(--nl-gold); }
         .nl-nav { display: flex; gap: 22px; font-size: 14px; color: #b7bdc6; }
         .nl-nav a:hover { color: #fff; }
         .nl-top .r { margin-left: auto; display: flex; align-items: center; gap: 10px; }
         .nl-top .login { color: #eaecef; font-size: 14px; font-weight: 600; padding: 0 6px; }
         #px-theme { width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: transparent; color: #b7bdc6; cursor: pointer; }
-        @media (max-width: 960px) { .nl-nav { display: none; } }
+        @media (max-width: 1000px) { .nl-nav { display: none; } }
         @media (max-width: 420px) { .nl-top .login { display: none; } }
 
-        /* hero: dark in both themes, globe on the right (on top on phones) */
-        .nl-hero { position: relative; background: radial-gradient(900px 500px at 70% 40%, #17130a 0, var(--nl-hero) 70%); color: #eaecef; overflow: hidden; }
-        .nl-hero .nl-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: 20px; min-height: min(640px, 86vh); }
+        /* hero: always dark */
+        .nl-hero { position: relative; background: radial-gradient(900px 520px at 72% 38%, #221a06 0, var(--nl-hero) 68%); color: #eaecef; overflow: hidden; }
+        .nl-hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(240,185,11,.35), transparent); }
+        .nl-hero .nl-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 20px; min-height: min(680px, 88vh); }
         .nl-art { position: relative; height: 560px; }
         .nl-art canvas, .nl-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
         .nl-art img { object-fit: cover; }
         .nl-art.px-flux-live img { display: none; }
-        .nl-kick { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #b7bdc6; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 6px 12px; }
-        .nl-kick i { width: 7px; height: 7px; border-radius: 50%; background: #0ecb81; box-shadow: 0 0 0 4px rgba(14,203,129,.18); }
-        .nl-hero h1 { font-size: clamp(36px, 5.2vw, 60px); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; margin: 18px 0 0; color: #fff; }
-        .nl-hero h1 span { color: #f0b90b; }
-        .nl-hero p.sub { font-size: 17px; line-height: 1.55; color: #b7bdc6; margin: 18px 0 0; max-width: 480px; }
-        .nl-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-        .nl-perks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 22px; font-size: 13px; color: #929aa5; }
-        .nl-perks span i { color: #f0b90b; margin-right: 6px; }
+        .nl-kick { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #d7dbe0; border: 1px solid rgba(240,185,11,.28); background: rgba(240,185,11,.07); border-radius: 999px; padding: 6px 12px; }
+        .nl-kick i { width: 7px; height: 7px; border-radius: 50%; background: #0ecb81; box-shadow: 0 0 0 4px rgba(14,203,129,.18); animation: nlPulse 2s infinite; }
+        @keyframes nlPulse { 50% { box-shadow: 0 0 0 7px rgba(14,203,129,0); } }
+        .nl-hero h1 { font-size: clamp(38px, 5.6vw, 66px); line-height: 1.02; font-weight: 800; letter-spacing: -.03em; margin: 18px 0 0; color: #fff; }
+        .nl-hero h1 span { background: linear-gradient(90deg, #ffe08a, #f0b90b 55%, #d99a00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nl-hero p.sub { font-size: 18px; line-height: 1.55; color: #b7bdc6; margin: 20px 0 0; max-width: 500px; }
+        .nl-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+        .nl-perks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 24px; font-size: 13px; color: #a3aab4; }
+        .nl-perks span i { color: var(--nl-gold); margin-right: 6px; }
+
+        /* floating example card over the globe */
+        .nl-float { position: absolute; z-index: 2; left: 4%; bottom: 9%; width: 270px; padding: 14px 16px; border-radius: 16px; background: rgba(16,18,24,.72); border: 1px solid rgba(240,185,11,.25); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0,0,0,.45); animation: nlFloat 6s ease-in-out infinite; font-size: 13px; color: #d7dbe0; }
+        .nl-float.b { left: auto; right: 4%; bottom: auto; top: 12%; width: 220px; animation-delay: -3s; }
+        @keyframes nlFloat { 50% { transform: translateY(-10px); } }
+        .nl-float .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .nl-float .hd b { color: #fff; font-size: 15px; }
+        .nl-pill { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+        .nl-pill.buy { background: rgba(14,203,129,.16); color: #0ecb81; } .nl-pill.sell { background: rgba(246,70,93,.16); color: #f6465d; }
+        .nl-pill.gr { background: rgba(240,185,11,.16); color: var(--nl-gold); } .nl-pill.mu { background: rgba(255,255,255,.08); color: #b7bdc6; }
+        .nl-float .hd small { margin-left: auto; color: #848e9c; font-size: 11px; }
+        .nl-lv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .nl-lv div { background: rgba(255,255,255,.04); border-radius: 8px; padding: 6px 8px; } .nl-lv span { display: block; font-size: 10px; color: #848e9c; } .nl-lv b { font-size: 12px; color: #eaecef; }
+        .nl-coach { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 12px; line-height: 1.4; color: #b7bdc6; } .nl-coach i { color: var(--nl-gold); margin-top: 2px; }
+        .nl-float.b .row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; } .nl-float.b .row + .row { border-top: 1px solid rgba(255,255,255,.06); }
         @media (max-width: 860px) {
-            .nl-hero .nl-wrap { grid-template-columns: 1fr; min-height: 0; padding-bottom: 36px; gap: 0; }
-            .nl-art { order: -1; height: 320px; margin: 0 -20px; }
-            .nl-hero h1 { margin-top: 10px; }
+            .nl-hero .nl-wrap { grid-template-columns: 1fr; min-height: 0; padding-bottom: 40px; gap: 0; }
+            .nl-art { order: -1; height: 340px; margin: 0 -20px; }
+            .nl-float { width: 230px; left: 16px; bottom: 6px; padding: 12px; } .nl-float.b { display: none; }
+            .nl-hero h1 { margin-top: 12px; }
         }
 
         /* live prices */
@@ -86,97 +105,155 @@
         @keyframes pxMarquee { to { transform: translateX(-50%); } }
         @media (max-width: 600px) { .nl-tape small { display: none; } }
 
+        /* trust row */
+        .nl-trust { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 28px 0; }
+        .nl-trust div { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+        .nl-trust i { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; background: var(--px-accent-soft); color: var(--nl-gold); display: inline-flex; align-items: center; justify-content: center; }
+        @media (max-width: 900px) { .nl-trust { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nl-trust div:last-child { grid-column: 1 / -1; } }
+
         /* sections */
-        .nl-sec { padding: 72px 0; }
+        .nl-sec { padding: 80px 0; }
         .nl-sec.alt { background: var(--px-panel); border-top: 1px solid var(--px-line); border-bottom: 1px solid var(--px-line); }
-        .nl-h { max-width: 640px; margin-bottom: 32px; }
+        .nl-h { max-width: 660px; margin-bottom: 36px; }
         .nl-h.c { margin-left: auto; margin-right: auto; text-align: center; }
-        .nl-h h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; letter-spacing: -.015em; margin: 0; line-height: 1.15; }
-        .nl-h p { color: var(--px-dim); font-size: 15px; margin: 10px 0 0; line-height: 1.55; }
-        .nl-card { background: var(--px-panel); border: 1px solid var(--px-line); border-radius: 12px; }
+        .nl-eye { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--px-accent); margin-bottom: 10px; }
+        .nl-h h2 { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1.12; }
+        .nl-h p { color: var(--px-dim); font-size: 16px; margin: 12px 0 0; line-height: 1.6; }
+        .nl-card { background: var(--px-panel); border: 1px solid var(--px-line); border-radius: 16px; }
         .nl-sec.alt .nl-card { background: var(--px-bg); }
 
-        .nl-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-        .nl-stat { padding: 18px; } .nl-stat b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.02em; }
-        .nl-stat span { font-size: 13px; color: var(--px-dim); }
-        @media (max-width: 900px) { .nl-stats { grid-template-columns: repeat(2, 1fr); } .nl-stats .nl-stat:last-child { grid-column: 1 / -1; } }
+        /* product rows */
+        .nl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+        .nl-row + .nl-row { margin-top: 96px; }
+        .nl-row.flip .nl-copy { order: 2; }
+        .nl-copy h3 { font-size: clamp(24px, 2.8vw, 32px); font-weight: 800; letter-spacing: -.02em; margin: 0 0 12px; line-height: 1.15; }
+        .nl-copy p { color: var(--px-dim); font-size: 16px; line-height: 1.6; margin: 0; }
+        .nl-ticks { list-style: none; padding: 0; margin: 20px 0 26px; display: grid; gap: 10px; font-size: 15px; }
+        .nl-ticks i { color: var(--px-up); width: 22px; }
+        @media (max-width: 860px) { .nl-row { grid-template-columns: 1fr; gap: 28px; } .nl-row.flip .nl-copy { order: 0; } .nl-row + .nl-row { margin-top: 64px; } }
 
+        /* product mocks: dark screens in both themes */
+        .nl-mock { position: relative; border-radius: 20px; padding: 18px; background: linear-gradient(160deg, #161a22, #0d1016); border: 1px solid #262b36; color: #d7dbe0; box-shadow: 0 30px 80px rgba(0,0,0,.28); overflow: hidden; }
+        .nl-mock::before { content: ""; position: absolute; width: 320px; height: 320px; right: -120px; top: -140px; background: radial-gradient(closest-side, rgba(240,185,11,.18), transparent); pointer-events: none; }
+        .nl-mock .bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 13px; color: #848e9c; }
+        .nl-mock .bar b { color: #fff; font-size: 14px; }
+        .nl-mock .bar .live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #0ecb81; } .nl-mock .bar .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0ecb81; }
+        .nl-sig { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.05); }
+        .nl-sig + .nl-sig { margin-top: 8px; }
+        .nl-sig .sym { width: 40px; height: 40px; border-radius: 10px; background: rgba(240,185,11,.12); color: var(--nl-gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
+        .nl-sig .nm b { color: #fff; font-size: 14px; } .nl-sig .nm div { font-size: 12px; color: #848e9c; margin-top: 2px; }
+        .nl-sig .st { font-size: 12px; color: #b7bdc6; text-align: right; }
+        .nl-sig.on { border-color: rgba(240,185,11,.35); background: rgba(240,185,11,.06); }
+        .nl-chart { height: 200px; border-radius: 12px; background: #0b0e13; border: 1px solid rgba(255,255,255,.05); overflow: hidden; }
+        .nl-chart svg { width: 100%; height: 100%; display: block; }
+        .nl-ord { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; margin-top: 12px; align-items: center; }
+        .nl-ord div { border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; font-size: 13px; }
+        .nl-ord .s { background: #f6465d; color: #fff; } .nl-ord .b { background: #0ecb81; color: #062b1c; }
+        .nl-ord .v { background: rgba(255,255,255,.05); color: #d7dbe0; font-weight: 600; padding: 10px 14px; }
+        .nl-ord small { display: block; font-weight: 600; font-size: 12px; opacity: .85; }
+        .nl-p2p .tabs { display: grid; grid-template-columns: 1fr 1fr; background: rgba(255,255,255,.04); border-radius: 10px; padding: 4px; margin-bottom: 14px; font-size: 13px; font-weight: 700; text-align: center; }
+        .nl-p2p .tabs span { padding: 8px; border-radius: 8px; color: #848e9c; } .nl-p2p .tabs .on { background: #0ecb81; color: #062b1c; }
+        .nl-field { border-radius: 10px; background: rgba(255,255,255,.04); padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #848e9c; }
+        .nl-field b { color: #fff; font-size: 15px; }
+        .nl-mpesa { display: inline-flex; align-items: center; gap: 6px; background: rgba(14,203,129,.14); color: #0ecb81; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 12px; }
+        .nl-esc { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(240,185,11,.35); font-size: 12px; color: #d7dbe0; } .nl-esc i { color: var(--nl-gold); }
+        .nl-mock .go { margin-top: 12px; width: 100%; border-radius: 10px; padding: 12px; background: #0ecb81; color: #062b1c; font-weight: 800; text-align: center; font-size: 14px; }
+
+        /* paths */
         .nl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        .nl-path { padding: 26px; display: flex; flex-direction: column; gap: 12px; }
-        .nl-path .ic { width: 44px; height: 44px; border-radius: 10px; background: var(--px-accent-soft); color: #f0b90b; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
-        .nl-path h3 { font-size: 22px; margin: 0; font-weight: 700; }
-        .nl-path p { margin: 0; color: var(--px-dim); font-size: 14px; line-height: 1.55; }
-        .nl-path ul { list-style: none; padding: 0; margin: 4px 0 8px; display: grid; gap: 8px; font-size: 14px; }
-        .nl-path li i { color: #0ecb81; width: 20px; }
+        .nl-path { padding: 28px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+        .nl-path .ic { width: 46px; height: 46px; border-radius: 12px; background: var(--px-accent-soft); color: var(--nl-gold); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+        .nl-path h3 { font-size: 24px; margin: 0; font-weight: 800; }
+        .nl-path p { margin: 0; color: var(--px-dim); font-size: 15px; line-height: 1.55; }
+        .nl-path ul { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 9px; font-size: 14px; }
+        .nl-path li i { color: var(--px-up); width: 20px; }
         .nl-path .nl-btn { margin-top: auto; align-self: flex-start; }
-        .nl-path .nl-btn.line { border-color: var(--px-line); color: var(--px-text); }
         @media (max-width: 760px) { .nl-two { grid-template-columns: 1fr; } }
 
-        .nl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-        .nl-feat { padding: 22px; display: block; transition: border-color .15s; }
-        .nl-feat:hover { border-color: #f0b90b; }
-        .nl-feat i.ic { color: #f0b90b; font-size: 20px; }
-        .nl-feat h3 { font-size: 17px; font-weight: 600; margin: 14px 0 6px; }
-        .nl-feat p { font-size: 14px; color: var(--px-dim); margin: 0; line-height: 1.5; }
-        .nl-feat .new { float: right; font-size: 11px; font-weight: 600; color: #f0b90b; background: var(--px-accent-soft); padding: 2px 8px; border-radius: 6px; }
-        @media (max-width: 900px) { .nl-grid { grid-template-columns: 1fr 1fr; } }
+        /* feature grid */
+        .nl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .nl-feat { padding: 24px; display: block; transition: border-color .15s, transform .15s; }
+        .nl-feat:hover { border-color: var(--nl-gold); transform: translateY(-2px); }
+        .nl-feat i.ic { width: 42px; height: 42px; border-radius: 12px; background: var(--px-accent-soft); color: var(--nl-gold); font-size: 17px; display: inline-flex; align-items: center; justify-content: center; }
+        .nl-feat h3 { font-size: 17px; font-weight: 700; margin: 16px 0 6px; }
+        .nl-feat p { font-size: 14px; color: var(--px-dim); margin: 0; line-height: 1.55; }
+        .nl-feat .go { display: inline-flex; gap: 6px; align-items: center; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--px-accent); }
+        @media (max-width: 900px) { .nl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (max-width: 560px) { .nl-grid { grid-template-columns: 1fr; } }
 
-        .nl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        .nl-table th { text-align: left; font-weight: 500; color: var(--px-dim); font-size: 12px; padding: 12px 16px; border-bottom: 1px solid var(--px-line); }
-        .nl-table td { padding: 12px 16px; border-bottom: 1px solid var(--px-line); white-space: nowrap; }
-        .nl-table tr:last-child td { border-bottom: 0; }
-        .nl-side { font-weight: 600; text-transform: uppercase; font-size: 12px; } .nl-side.BUY { color: var(--px-up); } .nl-side.SELL { color: var(--px-down); }
-        .nl-oc { font-weight: 600; font-size: 13px; } .nl-oc.TP { color: var(--px-up); } .nl-oc.SL { color: var(--px-down); } .nl-oc.EX, .nl-oc.OPEN { color: var(--px-dim); }
-        .nl-scroll { overflow-x: auto; }
-        @media (max-width: 640px) { .hide-sm { display: none; } .nl-table td, .nl-table th { padding: 10px 12px; } }
+        /* funded band */
+        .nl-band { position: relative; overflow: hidden; border-radius: 24px; padding: 48px; background: radial-gradient(600px 300px at 85% 20%, rgba(240,185,11,.28), transparent 70%), linear-gradient(135deg, #17130a, #0b0e11 60%); color: #eaecef; display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: center; border: 1px solid rgba(240,185,11,.25); }
+        .nl-band h2 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1.1; color: #fff; }
+        .nl-band h2 span { color: var(--nl-gold); }
+        .nl-band p { color: #b7bdc6; font-size: 16px; line-height: 1.6; margin: 14px 0 24px; }
+        .nl-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .nl-kv div { border-radius: 14px; padding: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+        .nl-kv b { display: block; font-size: 24px; font-weight: 800; color: var(--nl-gold); letter-spacing: -.02em; }
+        .nl-kv span { font-size: 13px; color: #b7bdc6; }
+        @media (max-width: 860px) { .nl-band { grid-template-columns: 1fr; padding: 28px 22px; } }
 
+        /* safety */
+        .nl-safe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+        .nl-safe .nl-card { padding: 22px; }
+        .nl-safe i { color: var(--nl-gold); font-size: 22px; }
+        .nl-safe h3 { font-size: 16px; font-weight: 700; margin: 14px 0 6px; } .nl-safe p { margin: 0; font-size: 14px; color: var(--px-dim); line-height: 1.55; }
+        @media (max-width: 900px) { .nl-safe { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 520px) { .nl-safe { grid-template-columns: 1fr; } }
+
+        /* pricing */
         .nl-prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-        .nl-tier { padding: 24px; display: flex; flex-direction: column; gap: 14px; position: relative; }
-        .nl-tier.pop { border-color: #f0b90b; }
-        .nl-tier .tag { position: absolute; top: -11px; left: 20px; background: #f0b90b; color: #181a20; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
+        .nl-tier { padding: 26px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+        .nl-tier.pop { border-color: var(--nl-gold); box-shadow: 0 0 0 1px var(--nl-gold), 0 20px 50px rgba(240,185,11,.12); }
+        .nl-tier .tag { position: absolute; top: -11px; left: 20px; background: var(--nl-gold); color: #181a20; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 6px; }
         .nl-tier h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--px-dim); }
-        .nl-tier .pr { font-size: 36px; font-weight: 600; letter-spacing: -.02em; } .nl-tier .pr small { font-size: 14px; color: var(--px-dim); font-weight: 500; }
-        .nl-tier ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
-        .nl-tier li i { color: #0ecb81; width: 20px; }
+        .nl-tier .pr { font-size: 38px; font-weight: 800; letter-spacing: -.02em; } .nl-tier .pr small { font-size: 14px; color: var(--px-dim); font-weight: 500; }
+        .nl-tier ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; font-size: 14px; }
+        .nl-tier li i { color: var(--px-up); width: 20px; }
         .nl-tier .nl-btn { margin-top: auto; width: 100%; }
-        .nl-tier .nl-btn.line { border-color: var(--px-line); color: var(--px-text); }
 
-        .nl-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: s; }
-        .nl-step { padding: 22px; } .nl-step::before { counter-increment: s; content: counter(s); display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; background: var(--px-accent-soft); color: #f0b90b; font-weight: 600; font-size: 14px; }
-        .nl-step h3 { font-size: 16px; margin: 14px 0 6px; font-weight: 600; } .nl-step p { margin: 0; font-size: 14px; color: var(--px-dim); line-height: 1.5; }
+        /* steps */
+        .nl-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
+        .nl-step { padding: 24px; } .nl-step::before { counter-increment: s; content: counter(s); display: inline-flex; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; background: var(--nl-gold); color: #181a20; font-weight: 800; font-size: 15px; }
+        .nl-step h3 { font-size: 17px; margin: 14px 0 6px; font-weight: 700; } .nl-step p { margin: 0; font-size: 14px; color: var(--px-dim); line-height: 1.55; }
         @media (max-width: 760px) { .nl-steps { grid-template-columns: 1fr; } }
 
+        /* faq */
         .px-faq { padding: 0; } .px-faq + .px-faq { margin-top: 10px; }
-        .px-faq h4 { margin: 0; padding: 18px 20px; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .px-faq h4 { margin: 0; padding: 18px 20px; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
         .px-faq h4 i { transition: transform .2s; color: var(--px-dim); }
         .px-faq p { display: none; margin: 0; padding: 0 20px 18px; font-size: 14px; color: var(--px-dim); line-height: 1.6; }
         .px-faq.open p { display: block; } .px-faq.open h4 i { transform: rotate(180deg); }
 
+        /* contact */
         .nl-contact { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
         .nl-contact .nl-card { padding: 26px; }
         .nl-contact label { display: block; font-size: 13px; color: var(--px-dim); margin: 0 0 6px; }
         .nl-contact input, .nl-contact textarea { width: 100%; box-sizing: border-box; background: var(--px-bg); border: 1px solid var(--px-line); border-radius: 10px; padding: 12px; color: var(--px-text); font: inherit; font-size: 14px; }
-        .nl-contact input:focus, .nl-contact textarea:focus { outline: none; border-color: #f0b90b; }
+        .nl-contact input:focus, .nl-contact textarea:focus { outline: none; border-color: var(--nl-gold); }
         .nl-contact form > div { margin-bottom: 14px; }
         .nl-msg { padding: 12px; border-radius: 10px; font-size: 14px; margin-bottom: 14px; }
-        .nl-msg.ok { background: var(--px-up-soft, rgba(14,203,129,.12)); color: var(--px-up); } .nl-msg.err { background: rgba(246,70,93,.12); color: var(--px-down); }
+        .nl-msg.ok { background: rgba(14,203,129,.12); color: var(--px-up); } .nl-msg.err { background: rgba(246,70,93,.12); color: var(--px-down); }
         @media (max-width: 760px) { .nl-contact { grid-template-columns: 1fr; } }
 
-        .nl-end { text-align: center; padding: 56px 24px; }
-        .nl-end h2 { margin: 0 0 18px; font-size: clamp(24px, 3vw, 32px); font-weight: 700; }
+        /* closing call */
+        .nl-end { padding: 80px 0; }
+        .nl-end .in { text-align: center; border-radius: 24px; padding: 56px 24px; background: radial-gradient(500px 240px at 50% 0, rgba(240,185,11,.22), transparent 70%), #0b0e11; color: #eaecef; border: 1px solid rgba(240,185,11,.22); }
+        .nl-end h2 { margin: 0 0 12px; font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -.02em; color: #fff; }
+        .nl-end p { margin: 0 0 26px; color: #b7bdc6; font-size: 16px; }
 
-        .rv { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; } .rv.in { opacity: 1; transform: none; }
-        @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .px-marquee-track { animation: none; } }
+        .rv { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; } .rv.in { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } .px-marquee-track, .nl-float, .nl-kick i { animation: none; } }
 
         .lp-foot a:hover { color: var(--px-text); }
-        .lp-gold { color: #f0b90b !important; }
-        .lp-logo { width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: #f0b90b; color: #181a20; font-size: 15px; }
+        .lp-gold { color: var(--nl-gold) !important; }
+        .lp-logo { width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; background: var(--nl-gold); color: #181a20; font-size: 15px; }
         .lp-foot { margin-top: 0 !important; background: var(--px-panel) !important; border-color: var(--px-line) !important; }
         .nl-mbar { display: none; }
         @media (max-width: 640px) {
-            .nl-mbar { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; height: 50px; border-radius: 12px; background: #f0b90b; color: #181a20; font-weight: 600; font-size: 15px; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+            .nl-mbar { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; height: 52px; border-radius: 14px; background: linear-gradient(180deg, #ffd23f, #f0b90b); color: #181a20; font-weight: 700; font-size: 15px; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: translateY(140%); transition: transform .25s; }
+            .nl-mbar.show { transform: none; }
             body { padding-bottom: 76px; }
+            .nl-sec { padding: 60px 0; } .nl-end { padding: 56px 0; }
         }
     </style>
 </head>
@@ -186,9 +263,9 @@
             <a href="#home" class="nl-logo"><i class="fa-solid fa-chart-line"></i><span>PATREO<b>AIX</b></span></a>
             <nav class="nl-nav">
                 <a href="#platform">Platform</a>
-                <a href="{% url 'public_results' %}">Results</a>
+                <a href="#funded">Funded</a>
                 <a href="/p2p/">P2P</a>
-                <a href="/funded/">Funded</a>
+                <a href="/academy/">Academy</a>
                 <a href="#pricing">Pricing</a>
                 <a href="#faq">FAQ</a>
                 <a href="/app/">App</a>
@@ -204,22 +281,32 @@
     <section id="home" class="nl-hero">
         <div class="nl-wrap">
             <div>
-                <span class="nl-kick"><i></i>AI scanning {{ stat_markets|default:"30" }}+ markets, 24/7</span>
-                <h1>Trade the world's markets with <span>AI on your side.</span></h1>
-                <p class="sub">Signals with entry, stop and target for gold, forex, crypto and indices. Every result is public.</p>
+                <span class="nl-kick"><i></i>AI market scanner, live 24/7</span>
+                <h1>Trade smarter. <span>Let AI find the setup.</span></h1>
+                <p class="sub">Clear entry, stop and target on gold, forex, crypto and indices. A pro terminal on your phone, {% if mpesa_enabled %}M-Pesa and {% endif %}USDT funding, and funded accounts, all in one app.</p>
                 <div class="nl-ctas">
                     <a href="{% url 'signup' %}" class="nl-btn gold">Open free account <i class="fa-solid fa-arrow-right"></i></a>
-                    <a href="{% url 'public_results' %}" class="nl-btn line">See results</a>
+                    <a href="#platform" class="nl-btn line">See how it works</a>
                 </div>
                 <div class="nl-perks">
-                    <span><i class="fa-solid fa-crown"></i>{{ trial_days }} days Pro free</span>
+                    <span><i class="fa-solid fa-crown"></i>{{ trial_days }} days of Pro free</span>
                     {% if bonus_on %}<span><i class="fa-solid fa-gift"></i>{{ bonus_pct }}% first-deposit bonus</span>{% endif %}
-                    <span><i class="fa-solid fa-mobile-screen"></i>{% if mpesa_enabled %}M-Pesa, {% endif %}USDT, P2P</span>
+                    <span><i class="fa-solid fa-shield-halved"></i>Negative balance protection</span>
                 </div>
             </div>
             <div class="nl-art" aria-hidden="true">
                 <img src="{% static 'store/img/patreoaix-globe.gif' %}" alt="">
                 <canvas data-px-globe></canvas>
+                <div class="nl-float">
+                    <div class="hd"><b>XAUUSD</b><span class="nl-pill buy">BUY</span><span class="nl-pill gr">A+</span><small>Example</small></div>
+                    <div class="nl-lv"><div><span>Entry</span><b>Zone</b></div><div><span>Stop</span><b>Set</b></div><div><span>Targets</span><b>2 set</b></div></div>
+                    <div class="nl-coach"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Coach: wait for the 15m candle to close above the zone, then enter.</span></div>
+                </div>
+                <div class="nl-float b">
+                    <div class="row"><span>Gold</span><span class="nl-pill gr">Scanning</span></div>
+                    <div class="row"><span>EUR/USD</span><span class="nl-pill mu">Waiting</span></div>
+                    <div class="row"><span>Bitcoin</span><span class="nl-pill buy">Setup</span></div>
+                </div>
             </div>
         </div>
     </section>
@@ -231,28 +318,95 @@
         </div>
     </div>
 
-    <section class="nl-sec">
-        <div class="nl-wrap rv">
-            <div class="nl-stats">
-                <div class="nl-card nl-stat"><b data-count="{{ stat_signals|default:0 }}">0</b><span>Signals tracked</span></div>
-                <div class="nl-card nl-stat"><b {% if stat_winrate is not None %}data-count="{{ stat_winrate }}" data-suffix="%"{% endif %}>{% if stat_winrate is None %}–{% else %}0{% endif %}</b><span>Win rate (decided)</span></div>
-                <div class="nl-card nl-stat"><b data-count="{{ stat_markets|default:0 }}">0</b><span>Markets scanned</span></div>
-                <div class="nl-card nl-stat"><b data-count="{{ stat_currencies|default:0 }}" data-suffix="+">0</b><span>P2P currencies</span></div>
-                <div class="nl-card nl-stat"><b data-count="{{ stat_methods|default:0 }}" data-suffix="+">0</b><span>Payment methods</span></div>
+    <div class="nl-wrap rv">
+        <div class="nl-trust">
+            <div><i class="fa-solid fa-lock"></i>Escrow on every P2P trade</div>
+            <div><i class="fa-solid fa-shield-halved"></i>Negative balance protection</div>
+            <div><i class="fa-solid fa-mobile-screen-button"></i>{% if mpesa_enabled %}M-Pesa, {% endif %}USDT and bank</div>
+            <div><i class="fa-solid fa-id-card"></i>Verified accounts (KYC)</div>
+            <div><i class="fa-solid fa-headset"></i>Real people on support</div>
+        </div>
+    </div>
+
+    <section id="platform" class="nl-sec alt">
+        <div class="nl-wrap">
+            <div class="nl-h c rv"><span class="nl-eye">The platform</span><h2>Everything you need to trade, in one place</h2><p>Find the setup, place the trade and fund your account without switching apps.</p></div>
+
+            <div class="nl-row rv">
+                <div class="nl-copy">
+                    <span class="nl-eye">AI signals</span>
+                    <h3>Know where to enter, where to stop and where to take profit.</h3>
+                    <p>The scanner watches the markets around the clock and grades every setup, so you only spend time on the good ones.</p>
+                    <ul class="nl-ticks">
+                        <li><i class="fa-solid fa-check"></i>Entry, stop and two targets on every setup</li>
+                        <li><i class="fa-solid fa-check"></i>An AI coach that tells you when to enter</li>
+                        <li><i class="fa-solid fa-check"></i>Alerts on your phone, or copy trading on autopilot</li>
+                    </ul>
+                    <a href="{% url 'signup' %}" class="nl-btn gold">Get signals free <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="nl-mock" aria-hidden="true">
+                    <div class="bar"><b>AI scanner</b><span class="live">Live</span></div>
+                    <div class="nl-sig on"><span class="sym">XAU</span><div class="nm"><b>Gold</b> <span class="nl-pill buy">BUY</span> <span class="nl-pill gr">A+</span><div>Entry, stop and 2 targets ready</div></div><span class="st">Now</span></div>
+                    <div class="nl-sig"><span class="sym">EUR</span><div class="nm"><b>EUR/USD</b> <span class="nl-pill sell">SELL</span> <span class="nl-pill gr">A</span><div>Waiting for the candle to close</div></div><span class="st">15m</span></div>
+                    <div class="nl-sig"><span class="sym">BTC</span><div class="nm"><b>Bitcoin</b> <span class="nl-pill mu">Scanning</span><div>Checking trend and volume</div></div><span class="st">1h</span></div>
+                    <div class="nl-coach" style="margin-top:14px"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Coach: gold is pulling back into the buy zone. Get ready.</span></div>
+                </div>
+            </div>
+
+            <div class="nl-row flip rv">
+                <div class="nl-copy">
+                    <span class="nl-eye">Terminal</span>
+                    <h3>A pro trading terminal that fits in your pocket.</h3>
+                    <p>Live charts with drawing tools, one-tap buy and sell, pending orders and trailing stops, on any phone or computer.</p>
+                    <ul class="nl-ticks">
+                        <li><i class="fa-solid fa-check"></i>Gold, forex, oil, indices and crypto</li>
+                        <li><i class="fa-solid fa-check"></i>Leverage up to 1:{{ f.lev_max|default:"2000" }}, you choose</li>
+                        <li><i class="fa-solid fa-check"></i>Real and practice accounts, switch in one tap</li>
+                    </ul>
+                    <a href="{% url 'signup' %}" class="nl-btn gold">Open the terminal <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="nl-mock" aria-hidden="true">
+                    <div class="bar"><b>XAUUSD</b><span>Gold · M15</span><span class="live" id="nl-mock-px">Live</span></div>
+                    <div class="nl-chart"><svg id="nl-candles" viewBox="0 0 400 200" preserveAspectRatio="none"></svg></div>
+                    <div class="nl-ord"><div class="s">SELL<small>Market</small></div><div class="v">0.10</div><div class="b">BUY<small>Market</small></div></div>
+                </div>
+            </div>
+
+            <div class="nl-row rv">
+                <div class="nl-copy">
+                    <span class="nl-eye">P2P and wallet</span>
+                    <h3>Fund your account with {% if mpesa_enabled %}M-Pesa{% else %}local money{% endif %} in minutes.</h3>
+                    <p>Buy and sell USDT with people near you. The coins sit in escrow until both sides confirm, so nobody can run with your money.</p>
+                    <ul class="nl-ticks">
+                        <li><i class="fa-solid fa-check"></i>{% if mpesa_enabled %}M-Pesa, mobile money{% else %}Mobile money{% endif %} and banks{% if f.p2p_currencies %} in {{ f.p2p_currencies }} currencies{% endif %}</li>
+                        <li><i class="fa-solid fa-check"></i>Escrow on every order{% if f.p2p_fee is not None %}, {{ f.p2p_fee }}% fee{% endif %}</li>
+                        <li><i class="fa-solid fa-check"></i>Send money to any user instantly</li>
+                    </ul>
+                    <a href="/p2p/" class="nl-btn gold">Open P2P <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="nl-mock nl-p2p" aria-hidden="true">
+                    <div class="tabs"><span class="on">Buy</span><span>Sell</span></div>
+                    <div class="nl-field"><span>You pay</span><b>KES</b></div>
+                    <div class="nl-field"><span>You receive</span><b>USDT</b></div>
+                    <div class="nl-field"><span>Pay with</span><span class="nl-mpesa"><i class="fa-solid fa-mobile-screen-button"></i>M-Pesa</span></div>
+                    <div class="nl-esc"><i class="fa-solid fa-lock"></i>Coins are held in escrow until you confirm payment.</div>
+                    <div class="go">Buy USDT</div>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="nl-sec alt">
+    <section class="nl-sec">
         <div class="nl-wrap rv">
-            <div class="nl-h c"><h2>Start your way</h2></div>
+            <div class="nl-h c"><span class="nl-eye">Your way</span><h2>Trade now, or learn first</h2><p>New to trading? Start in the academy. Ready? Go straight to the terminal.</p></div>
             <div class="nl-two">
                 <div class="nl-card nl-path">
                     <span class="ic"><i class="fa-solid fa-chart-line"></i></span>
                     <h3>Trade</h3>
+                    <p>Signals, a live terminal and copy trading from day one.</p>
                     <ul>
                         <li><i class="fa-solid fa-check"></i>AI signals with entry, stop and target</li>
-                        <li><i class="fa-solid fa-check"></i>MT5-style terminal, real and demo</li>
+                        <li><i class="fa-solid fa-check"></i>Real and practice accounts</li>
                         <li><i class="fa-solid fa-check"></i>Copy trading, bots and funded challenges</li>
                     </ul>
                     <a href="{% url 'signup' %}?space=trade" class="nl-btn gold">Start trading</a>
@@ -260,64 +414,66 @@
                 <div class="nl-card nl-path">
                     <span class="ic"><i class="fa-solid fa-graduation-cap"></i></span>
                     <h3>Learn</h3>
+                    <p>{% if f.lessons %}{{ f.lessons }} short lessons in {{ f.courses }} courses, {% else %}Short lessons, {% endif %}from your first trade to your own strategy.</p>
                     <ul>
-                        <li><i class="fa-solid fa-check"></i>Short lessons with quizzes</li>
-                        <li><i class="fa-solid fa-check"></i>Practice on real charts</li>
-                        <li><i class="fa-solid fa-check"></i>AI coach that reads your chart</li>
+                        <li><i class="fa-solid fa-check"></i>Quizzes after every lesson</li>
+                        <li><i class="fa-solid fa-check"></i>Practice on real charts with no risk</li>
+                        <li><i class="fa-solid fa-check"></i>An AI coach that reads your chart</li>
                     </ul>
-                    <a href="{% url 'signup' %}?space=learn" class="nl-btn line">Start learning</a>
+                    <a href="{% url 'signup' %}?space=learn" class="nl-btn ghost">Start learning</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="platform" class="nl-sec">
+    <section id="funded" class="nl-sec" style="padding-top:0">
         <div class="nl-wrap rv">
-            <div class="nl-h"><h2>One app for everything you trade</h2></div>
+            <div class="nl-band">
+                <div>
+                    <span class="nl-eye">Funded accounts</span>
+                    <h2>Trade our money. <span>Keep the profit.</span></h2>
+                    <p>Pass a challenge to show you can manage risk, then trade a funded account and get paid on a schedule.</p>
+                    <a href="/funded/" class="nl-btn gold">Take the challenge <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+                <div class="nl-kv">
+                    <div><b>{{ f.prop_max|default:"Large" }}</b><span>Account sizes up to</span></div>
+                    <div><b>{% if f.prop_split %}{{ f.prop_split|last }}%{% else %}Most{% endif %}</b><span>Profit you keep</span></div>
+                    <div><b>{% if f.prop_from %}${{ f.prop_from }}{% else %}Low{% endif %}</b><span>Challenges from</span></div>
+                    <div><b>{% if f.prop_payout_days %}{{ f.prop_payout_days }} days{% else %}Fast{% endif %}</b><span>Between payouts</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="nl-sec alt">
+        <div class="nl-wrap rv">
+            <div class="nl-h"><span class="nl-eye">More inside</span><h2>Tools that work together</h2></div>
             <div class="nl-grid">
-                <a class="nl-card nl-feat" href="{% url 'account_signup' %}"><i class="ic fa-solid fa-brain"></i><h3>AI signals</h3><p>Graded setups with entry, stop and targets, and a coach that says when to enter.</p></a>
-                <a class="nl-card nl-feat" href="{% url 'account_signup' %}"><i class="ic fa-solid fa-mobile-screen"></i><h3>Mobile terminal</h3><p>Market and pending orders, trailing stops and live charts on your phone.</p></a>
-                <a class="nl-card nl-feat" href="{% url 'account_signup' %}"><span class="new">NEW</span><i class="ic fa-solid fa-robot"></i><h3>Copy trading</h3><p>One switch copies every A+ signal to your Deriv account.</p></a>
-                <a class="nl-card nl-feat" href="/p2p/"><span class="new">NEW</span><i class="ic fa-solid fa-people-arrows"></i><h3>P2P</h3><p>Buy and sell USDT with mobile money and banks. Coins held in escrow.</p></a>
-                <a class="nl-card nl-feat" href="/funded/"><i class="ic fa-solid fa-trophy"></i><h3>Funded accounts</h3><p>Pass a challenge, trade our capital and keep most of the profit.</p></a>
-                <a class="nl-card nl-feat" href="{% url 'account_signup' %}"><i class="ic fa-solid fa-wallet"></i><h3>Wallet</h3><p>Deposit, withdraw and send money to any user in seconds.</p></a>
+                <a class="nl-card nl-feat" href="/copy-trading/"><i class="ic fa-solid fa-robot"></i><h3>Copy trading</h3><p>One switch places every top-grade signal for you, with your own risk settings.</p><span class="go">Learn more <i class="fa-solid fa-arrow-right"></i></span></a>
+                <a class="nl-card nl-feat" href="/calendar/"><i class="ic fa-solid fa-calendar-days"></i><h3>News scanner</h3><p>NFP, CPI and rate decisions with the expected move, so news never catches you out.</p><span class="go">Open calendar <i class="fa-solid fa-arrow-right"></i></span></a>
+                <a class="nl-card nl-feat" href="/academy/"><i class="ic fa-solid fa-graduation-cap"></i><h3>Academy</h3><p>Learn trading step by step, then practise on live charts before you risk money.</p><span class="go">Start a lesson <i class="fa-solid fa-arrow-right"></i></span></a>
+                <a class="nl-card nl-feat" href="{% url 'signup' %}"><i class="ic fa-solid fa-wallet"></i><h3>Wallet</h3><p>Deposit, withdraw and send money to any user in seconds.</p><span class="go">Open wallet <i class="fa-solid fa-arrow-right"></i></span></a>
+                <a class="nl-card nl-feat" href="{% url 'signup' %}"><i class="ic fa-solid fa-book"></i><h3>Trade journal</h3><p>Every trade logged with notes and AI feedback, so you learn from each one.</p><span class="go">Start journaling <i class="fa-solid fa-arrow-right"></i></span></a>
+                <a class="nl-card nl-feat" href="/app/"><i class="ic fa-brands fa-android"></i><h3>Android app</h3><p>Install PATREOAIX on your phone with alerts for every setup.</p><span class="go">Get the app <i class="fa-solid fa-arrow-right"></i></span></a>
             </div>
         </div>
     </section>
 
-    {% if track_rows %}
-    <section id="results" class="nl-sec alt">
+    <section class="nl-sec">
         <div class="nl-wrap rv">
-            <div class="nl-h"><h2>Every signal, win or lose</h2><p>The latest calls from the scanner, checked against real candles.</p></div>
-            <div class="nl-card nl-scroll">
-                <table class="nl-table">
-                    <thead><tr><th>Time</th><th>Market</th><th>Side</th><th class="hide-sm">Entry</th><th class="hide-sm">Stop</th><th class="hide-sm">Target</th><th>Result</th></tr></thead>
-                    <tbody>
-                    {% for r in track_rows %}
-                    <tr>
-                        <td>{{ r.when|date:"d M H:i" }}</td>
-                        <td><b>{{ r.symbol }}</b> <span style="color:var(--px-dim)">{{ r.timeframe|upper }}</span></td>
-                        <td><span class="nl-side {{ r.direction }}">{{ r.direction }}</span> <span style="color:var(--px-dim)">{{ r.grade }}</span></td>
-                        <td class="hide-sm">{{ r.entry }}</td>
-                        <td class="hide-sm px-down">{{ r.sl }}</td>
-                        <td class="hide-sm px-up">{{ r.tp }}</td>
-                        <td>{% if r.outcome == 'TP' %}<span class="nl-oc TP">Target {% if r.result_r >= 0 %}+{% endif %}{{ r.result_r }}R</span>
-                            {% elif r.outcome == 'SL' %}<span class="nl-oc SL">Stopped{% if r.result_r is not None %} {{ r.result_r }}R{% endif %}</span>
-                            {% elif r.outcome == 'EXPIRED' %}<span class="nl-oc EX">Expired{% if r.result_r is not None %} {{ r.result_r }}R{% endif %}</span>
-                            {% else %}<span class="nl-oc OPEN">Open</span>{% endif %}</td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
+            <div class="nl-h c"><span class="nl-eye">Safety</span><h2>Built to protect your money</h2></div>
+            <div class="nl-safe">
+                <div class="nl-card"><i class="fa-solid fa-shield-halved"></i><h3>Negative balance protection</h3><p>You can never lose more than the money in your account.</p></div>
+                <div class="nl-card"><i class="fa-solid fa-lock"></i><h3>Escrow on P2P</h3><p>Coins stay locked until the payment is confirmed by both sides.</p></div>
+                <div class="nl-card"><i class="fa-solid fa-gauge-high"></i><h3>Clear risk levels</h3><p>Margin call at {{ f.margin_call|default:"100" }}% and stop-out at {{ f.stop_out|default:"50" }}%, shown live on your screen.</p></div>
+                <div class="nl-card"><i class="fa-solid fa-user-check"></i><h3>Checked withdrawals</h3><p>Every withdrawal goes to a verified account after a review.</p></div>
             </div>
-            <div class="nl-ctas"><a href="{% url 'public_results' %}" class="nl-btn gold">Full track record</a></div>
         </div>
     </section>
-    {% endif %}
 
-    <section id="pricing" class="nl-sec">
+    <section id="pricing" class="nl-sec alt">
         <div class="nl-wrap rv">
-            <div class="nl-h c"><h2>Simple pricing</h2><p>{{ trial_days }} days of Pro free when you sign up. Cancel any time.</p></div>
+            <div class="nl-h c"><span class="nl-eye">Pricing</span><h2>Start free. Upgrade when you're ready.</h2><p>{{ trial_days }} days of Pro free when you sign up. Cancel any time.</p></div>
             <div class="nl-prices">
                 {% for t in tiers %}
                 <div class="nl-card nl-tier{% if t.key == 'pro' %} pop{% endif %}">
@@ -330,46 +486,48 @@
                         {% if t.funded %}<li><i class="fa-solid fa-check"></i>Every AI signal, with alerts</li>
                         <li><i class="fa-solid fa-check"></i>Auto-trading and copy trading</li>
                         <li><i class="fa-solid fa-check"></i>${{ t.funded|floatformat:"0" }} funded account</li>
-                        {% else %}<li><i class="fa-solid fa-check"></i>Trade with your own deposit</li>{% endif %}
+                        {% else %}<li><i class="fa-solid fa-check"></i>Academy and economic calendar</li>
+                        <li><i class="fa-solid fa-check"></i>Trade with your own deposit</li>{% endif %}
                     </ul>
-                    <a href="{% if t.price %}{% url 'subscribe' %}{% else %}{% url 'signup' %}{% endif %}" class="nl-btn {% if t.key == 'pro' %}gold{% else %}line{% endif %}">{% if t.price %}Choose {{ t.name }}{% else %}Start free{% endif %}</a>
+                    <a href="{% if t.price %}{% url 'subscribe' %}{% else %}{% url 'signup' %}{% endif %}" class="nl-btn {% if t.key == 'pro' %}gold{% else %}ghost{% endif %}">{% if t.price %}Choose {{ t.name }}{% else %}Start free{% endif %}</a>
                 </div>
                 {% endfor %}
             </div>
         </div>
     </section>
 
-    <section class="nl-sec alt">
+    <section class="nl-sec">
         <div class="nl-wrap rv">
-            <div class="nl-h c"><h2>Live in three steps</h2></div>
+            <div class="nl-h c"><span class="nl-eye">Get started</span><h2>Trading in three steps</h2></div>
             <div class="nl-steps">
-                <div class="nl-card nl-step"><h3>Open an account</h3><p>Free, under a minute. {{ trial_days }} days of Pro included.</p></div>
+                <div class="nl-card nl-step"><h3>Open an account</h3><p>Free and takes under a minute. {{ trial_days }} days of Pro included.</p></div>
                 <div class="nl-card nl-step"><h3>Fund your wallet</h3><p>{% if mpesa_enabled %}M-Pesa, {% endif %}USDT or P2P with local money.</p></div>
-                <div class="nl-card nl-step"><h3>Trade with the AI</h3><p>Take signals by hand, or let copy trading place them.</p></div>
+                <div class="nl-card nl-step"><h3>Trade with the AI</h3><p>Take signals yourself, or let copy trading place them for you.</p></div>
             </div>
         </div>
     </section>
 
-    <section id="faq" class="nl-sec">
+    <section id="faq" class="nl-sec alt">
         <div class="nl-wrap rv" style="max-width:800px">
-            <div class="nl-h c"><h2>Questions</h2></div>
-            <div class="nl-card px-faq open"><h4>Is there a free plan? <i class="fa-solid fa-chevron-down"></i></h4><p>Yes. Starter is free: the terminal, live prices, the AI chart scanner and the economic calendar. Pro and VIP add every signal and a funded account.</p></div>
+            <div class="nl-h c"><span class="nl-eye">FAQ</span><h2>Questions</h2></div>
+            <div class="nl-card px-faq open"><h4>Is there a free plan? <i class="fa-solid fa-chevron-down"></i></h4><p>Yes. Starter is free: the terminal, live prices, the AI chart scanner, the academy and the economic calendar. Pro and VIP add every signal and a funded account.</p></div>
+            <div class="nl-card px-faq"><h4>How do I deposit and withdraw? <i class="fa-solid fa-chevron-down"></i></h4><p>{% if mpesa_enabled %}Deposit with M-Pesa, USDT (TRC20) or P2P. Withdrawals go to M-Pesa, USDT or bank after a review.{% else %}Deposit with USDT (TRC20) or P2P with local money. Withdrawals go to USDT or bank after a review.{% endif %}</p></div>
+            <div class="nl-card px-faq"><h4>I'm new to trading. Where do I start? <i class="fa-solid fa-chevron-down"></i></h4><p>Start in the academy and practise on a practice account. When you're ready, follow the AI signals with small sizes first.</p></div>
+            <div class="nl-card px-faq"><h4>Can I lose more than I deposit? <i class="fa-solid fa-chevron-down"></i></h4><p>No. Negative balance protection means your balance never goes below zero.</p></div>
             <div class="nl-card px-faq"><h4>Can I change or cancel my plan? <i class="fa-solid fa-chevron-down"></i></h4><p>Yes, any time from your account.</p></div>
-            <div class="nl-card px-faq"><h4>How do I pay? <i class="fa-solid fa-chevron-down"></i></h4><p>{% if mpesa_enabled %}M-Pesa and USDT (TRC20). Withdrawals go to M-Pesa, USDT or bank after review.{% else %}USDT on TRC20, or P2P with local money. Withdrawals go to USDT or bank after review.{% endif %}</p></div>
-            <div class="nl-card px-faq"><h4>Are the signal results real? <i class="fa-solid fa-chevron-down"></i></h4><p>Yes. Every signal is checked against real candles and published, wins and losses. <a href="{% url 'public_results' %}" style="color:#f0b90b">See them</a>.</p></div>
-            <p style="text-align:center;margin:18px 0 0;font-size:14px"><a href="{% url 'faq' %}" style="color:#f0b90b;font-weight:600">All questions: signals, M-Pesa P2P, KYC, funded challenges <i class="fa-solid fa-arrow-right"></i></a></p>
+            <p style="text-align:center;margin:18px 0 0;font-size:14px"><a href="{% url 'faq' %}" style="color:var(--px-accent);font-weight:600">All questions: signals, M-Pesa P2P, KYC, funded challenges <i class="fa-solid fa-arrow-right"></i></a></p>
         </div>
     </section>
 
-    <section id="contact" class="nl-sec alt">
+    <section id="contact" class="nl-sec">
         <div class="nl-wrap rv">
-            <div class="nl-h"><h2>Contact us</h2></div>
+            <div class="nl-h"><span class="nl-eye">Contact</span><h2>Talk to us</h2></div>
             <div class="nl-contact">
                 <div class="nl-card">
                     <p style="margin:0 0 18px;color:var(--px-dim);font-size:14px">We usually reply within a day.</p>
-                    <p style="margin:0 0 10px;font-size:14px"><i class="fa-regular fa-envelope" style="color:#f0b90b;width:22px"></i><a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
-                    {% if support_phone %}<p style="margin:0 0 10px;font-size:14px"><i class="fa-solid fa-phone" style="color:#f0b90b;width:22px"></i>{{ support_phone }}</p>{% endif %}
-                    {% if support_address %}<p style="margin:0;font-size:14px"><i class="fa-solid fa-location-dot" style="color:#f0b90b;width:22px"></i>{{ support_address }}</p>{% endif %}
+                    <p style="margin:0 0 10px;font-size:14px"><i class="fa-regular fa-envelope" style="color:var(--nl-gold);width:22px"></i><a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+                    {% if support_phone %}<p style="margin:0 0 10px;font-size:14px"><i class="fa-solid fa-phone" style="color:var(--nl-gold);width:22px"></i>{{ support_phone }}</p>{% endif %}
+                    {% if support_address %}<p style="margin:0;font-size:14px"><i class="fa-solid fa-location-dot" style="color:var(--nl-gold);width:22px"></i>{{ support_address }}</p>{% endif %}
                 </div>
                 <div class="nl-card">
                     {% if messages %}{% for m in messages %}<div class="nl-msg {% if m.tags == 'error' %}err{% else %}ok{% endif %}">{{ m }}</div>{% endfor %}{% endif %}
@@ -386,9 +544,14 @@
         </div>
     </section>
 
-    <section class="nl-end rv">
-        <h2>Ready when the market is.</h2>
-        <a href="{% url 'signup' %}" class="nl-btn gold">Open free account <i class="fa-solid fa-arrow-right"></i></a>
+    <section class="nl-end">
+        <div class="nl-wrap rv">
+            <div class="in">
+                <h2>Your next trade starts here.</h2>
+                <p>Free account, {{ trial_days }} days of Pro included. No card needed.</p>
+                <a href="{% url 'signup' %}" class="nl-btn gold">Open free account <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </div>
     </section>
 
     <footer class="lp-foot border-t border-slate-800 bg-[#0d1322] py-12 px-6 mt-20">
@@ -409,7 +572,6 @@
                 <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Trade</h4>
                 <ul class="space-y-2 text-[11px]">
                     <li><a href="#platform">AI signals</a></li>
-                    <li><a href="{% url 'public_results' %}">Results</a></li>
                     <li><a href="/copy-trading/">Copy trading</a></li>
                     <li><a href="/terminal/">Mobile terminal</a></li>
                     <li><a href="#pricing">Pricing</a></li>
@@ -429,10 +591,9 @@
                 <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-3">Markets</h4>
                 <ul class="space-y-2 text-[11px]">
                     <li><a href="/calendar/">Economic calendar</a></li>
-                    <li><a href="/news/">NFP, CPI &amp; FOMC results</a></li>
+                    <li><a href="/news/">NFP, CPI &amp; FOMC news</a></li>
                     <li><a href="/news/nfp/">NFP history</a></li>
                     <li><a href="/blog/">Weekly outlook</a></li>
-                    <li><a href="/results/">Signal results</a></li>
                 </ul>
             </div>
             <div>
@@ -459,17 +620,17 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto border-t border-slate-800/80 mt-10 pt-6 text-center text-[11px] text-slate-500">
-            <p class="max-w-3xl mx-auto mb-3 leading-relaxed"><strong class="text-slate-400">Risk warning:</strong> CFDs, forex, crypto and synthetic indices are leveraged products and carry a high level of risk; you can lose more than your initial deposit. AI signals and backtests are not guarantees of future results. <a href="{% url 'risk_disclosure' %}" class="underline">Read the risk disclosure</a>.</p>
+            <p class="max-w-3xl mx-auto mb-3 leading-relaxed"><strong class="text-slate-400">Risk warning:</strong> CFDs, forex, crypto and synthetic indices are leveraged products and carry a high level of risk; you can lose all the money you deposit. AI signals and backtests are not guarantees of future results. <a href="{% url 'risk_disclosure' %}" class="underline">Read the risk disclosure</a>.</p>
             &copy; {% now "Y" %} PATREOAIX. All rights reserved. · <a href="{% url 'legal' %}" class="underline">Legal center</a> · <a href="#" onclick="window.pxCookies&&pxCookies.open();return false" class="underline">Cookie notice</a>
         </div>
     </footer>
 
-    <a href="{% url 'signup' %}" class="nl-mbar">Open free account <i class="fa-solid fa-arrow-right"></i></a>
+    <a href="{% url 'signup' %}" class="nl-mbar" id="nl-mbar">Open free account <i class="fa-solid fa-arrow-right"></i></a>
 
     <script src="{% static 'store/js/px-globe.js' %}" defer></script>
     <script>
     (function () {
-        // live prices tape
+        // live prices tape (also feeds the terminal mock's gold price)
         var names = { XAUUSD: 'Gold', BTCUSD: 'Bitcoin', ETHUSD: 'Ethereum', EURUSD: 'EUR/USD', GBPUSD: 'GBP/USD', USDJPY: 'USD/JPY', USOIL: 'WTI Oil' };
         function fmt(p) { return p.toLocaleString('en-US', { minimumFractionDigits: p >= 10 ? 2 : 4, maximumFractionDigits: p >= 1000 ? 2 : p >= 10 ? 3 : 5 }); }
         function load() {
@@ -481,12 +642,36 @@
                 }).join('');
                 document.getElementById('px-strip').innerHTML = '<div class="px-marquee"><div class="px-marquee-track">' + items + items.replace(/class="px-tick"/g, 'class="px-tick" aria-hidden="true"') + '</div></div>';
                 document.getElementById('px-live-label').textContent = 'Live · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                var g = d.quotes.filter(function (q) { return q.symbol === 'XAUUSD'; })[0];
+                if (g) document.getElementById('nl-mock-px').textContent = fmt(g.price);
             }).catch(function () {
                 var s = document.getElementById('px-strip');
                 if (s.textContent.indexOf('Loading') >= 0) s.innerHTML = '<span style="color:var(--px-dim)">Live prices are unavailable right now.</span>';
             });
         }
         load(); setInterval(function () { if (!document.hidden) load(); }, 15000);
+
+        // decorative candles for the terminal mock
+        (function () {
+            var svg = document.getElementById('nl-candles'); if (!svg) return;
+            var n = 34, w = 400 / n, v = 120, seed = 7, out = '', hi = [], lo = [];
+            function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+            var bars = [];
+            for (var i = 0; i < n; i++) {
+                var o = v, c = o + (rnd() - 0.45) * 22, h = Math.min(o, c) - rnd() * 9, l = Math.max(o, c) + rnd() * 9;
+                c = Math.max(30, Math.min(175, c)); bars.push([o, c, h, l]); v = c;
+            }
+            bars.forEach(function (b, i) {
+                var x = i * w + w / 2, up = b[1] < b[0], col = up ? '#0ecb81' : '#f6465d', top = Math.min(b[0], b[1]), hgt = Math.max(2, Math.abs(b[1] - b[0]));
+                out += '<line x1="' + x + '" x2="' + x + '" y1="' + b[2] + '" y2="' + b[3] + '" stroke="' + col + '" stroke-width="1"/>';
+                out += '<rect x="' + (x - w * 0.32) + '" y="' + top + '" width="' + (w * 0.64) + '" height="' + hgt + '" fill="' + col + '" rx="1"/>';
+            });
+            var last = bars[n - 1][1];
+            out += '<line x1="0" x2="400" y1="' + last + '" y2="' + last + '" stroke="#f0b90b" stroke-dasharray="4 4" stroke-width="1"/>';
+            out += '<line x1="0" x2="400" y1="60" y2="60" stroke="#0ecb81" stroke-opacity=".5" stroke-width="1"/><text x="6" y="56" fill="#0ecb81" font-size="10">TP</text>';
+            out += '<line x1="0" x2="400" y1="175" y2="175" stroke="#f6465d" stroke-opacity=".5" stroke-width="1"/><text x="6" y="171" fill="#f6465d" font-size="10">SL</text>';
+            svg.innerHTML = out;
+        })();
 
         document.getElementById('px-theme').addEventListener('click', function () {
             var light = !document.documentElement.classList.contains('light');
@@ -496,24 +681,16 @@
         document.querySelectorAll('.px-faq h4').forEach(function (h) { h.addEventListener('click', function () { h.parentElement.classList.toggle('open'); }); });
         document.getElementById('px-contact').addEventListener('submit', function (e) { var b = e.target.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Sending…'; });
 
-        // count-up numbers and fade-in sections
-        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        function count(el) {
-            var to = parseFloat(el.dataset.count) || 0, suf = el.dataset.suffix || '', t0 = null;
-            if (reduce) { el.textContent = to.toLocaleString() + suf; return; }
-            (function step(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e).toLocaleString() + suf; if (p < 1) requestAnimationFrame(step); })(performance.now());
-        }
-        if (!('IntersectionObserver' in window)) {
-            document.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); });
-            document.querySelectorAll('[data-count]').forEach(count); return;
-        }
+        // phone sign-up bar appears once the hero buttons scroll away
+        var mbar = document.getElementById('nl-mbar'), ctas = document.querySelector('.nl-hero .nl-ctas');
+        if ('IntersectionObserver' in window && ctas) {
+            new IntersectionObserver(function (es) { mbar.classList.toggle('show', !es[0].isIntersecting); }).observe(ctas);
+        } else { mbar.classList.add('show'); }
+
+        // fade-in sections
+        if (!('IntersectionObserver' in window)) { document.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); }); return; }
         var io = new IntersectionObserver(function (es) {
-            es.forEach(function (en) {
-                if (!en.isIntersecting) return;
-                en.target.classList.add('in');
-                en.target.querySelectorAll('[data-count]').forEach(function (c) { if (!c.dataset.done) { c.dataset.done = 1; count(c); } });
-                io.unobserve(en.target);
-            });
+            es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
         }, { threshold: 0.12 });
         document.querySelectorAll('.rv').forEach(function (e) { io.observe(e); });
     })();

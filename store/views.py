@@ -150,40 +150,28 @@ def landing_page_view(request):
             messages.success(request, "Thanks — your message reached our support team. We'll reply by email.")
         return redirect(request.path + '#contact')
 
-    # Real plans and real platform numbers (the page had invented prices and stats)
+    # Real plans from TIER_CONFIG
     tiers = [{'key': 'starter', 'name': 'Starter', 'price': Decimal('0'), 'funded': None}] + [
         {'key': k, 'name': k.upper() if k == 'vip' else k.title(), 'price': v['price'], 'funded': v['funded_amount']}
         for k, v in TIER_CONFIG.items()
     ]
-    track, track_rows = {}, []
-    try:
-        from . import signal_alerts
-        from datetime import datetime as _dt
-        track_rows, track = signal_alerts.history(None, limit=8, days=30)
-        for r in track_rows:
-            r['when'] = _dt.fromisoformat(r['created_at'])
-    except Exception as e:
-        logger.warning(f'Landing track record unavailable: {e}')
     context = {
         'tiers': tiers,
-        'track': track, 'track_rows': track_rows,
         'pro_price': TIER_CONFIG.get('pro', {}).get('price'),
         'telegram_url': getattr(settings, 'TELEGRAM_INVITE_URL', ''),
-        'trade_count': Trade.objects.count(),
         'support_email': settings.SUPPORT_EMAIL,
         'mpesa_enabled': getattr(settings, 'MPESA_DEPOSITS_ENABLED', False),
         'support_phone': getattr(settings, 'SUPPORT_PHONE', ''),
         'support_address': getattr(settings, 'SUPPORT_ADDRESS', ''),
     }
-    # real numbers for the animated counters (never invented)
-    try:
-        from . import chart_scanner, p2p_markets, public_results
-        allstats = public_results.build()['all']
-        context.update(stat_signals=allstats['signals'], stat_winrate=allstats['win_rate'],
-                       stat_markets=len(chart_scanner.SCAN_SYMBOLS), stat_currencies=len(p2p_markets.CURRENCIES),
-                       stat_methods=len(p2p_markets.METHODS))
+    try:  # product facts only (fees, splits, leverage), never user counts or signal results
+        from . import aeo
+        context['f'] = aeo._facts()
+        if context['f'].get('prop_sizes'):
+            context['f']['prop_max'] = f"${context['f']['prop_sizes'][1]:,}"
     except Exception as e:
-        logger.warning(f'Landing stats unavailable: {e}')
+        logger.warning(f'Landing facts unavailable: {e}')
+        context['f'] = {}
     return render(request, 'store/landing.html', context)
 
 
