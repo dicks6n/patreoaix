@@ -148,6 +148,56 @@
     .dp-panel.dx-crypto.on.dx-rise { animation: dxRise .55s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: 180ms; }
     @media (max-width: 760px) { .dx-grid { grid-template-columns: minmax(0,1fr); } .dx-right { order: -1; } .dx-pills { margin-left: 0; } .dx-crypto-in { padding: 16px; } }
     @media (prefers-reduced-motion: reduce) { .dx-rise, .dx-steps li { opacity: 1; animation: none !important; } .dx-orb, .dx-gift-ic, .dx-gift::after, .dx-crypto::before, .dx-coin, .dx-coin span, .dx-scan, .dx-shine::after, .dx-soon-ic, .dp-panel.on { animation: none; } }
+    /* ---- funding header, withdraw and transfer ---- */
+    .fx-hide { position: absolute !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .fx-head { position: relative; overflow: hidden; padding: 20px 22px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--px-accent) 30%, var(--px-line));
+        background: radial-gradient(420px 200px at 100% 0, color-mix(in srgb, var(--px-accent) 22%, transparent), transparent 70%), var(--px-panel); }
+    .fx-head-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .fx-total { font: 800 36px/1.1 'JetBrains Mono', monospace; color: var(--px-text); margin-top: 4px; letter-spacing: -.02em; }
+    .fx-live { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--px-up); margin-top: 6px; }
+    .fx-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--px-up); box-shadow: 0 0 0 3px color-mix(in srgb, var(--px-up) 25%, transparent); }
+    .fx-head-ic { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; background: var(--px-accent); color: var(--px-accent-ink, #1a1400); box-shadow: 0 10px 24px color-mix(in srgb, var(--px-accent) 30%, transparent); flex-shrink: 0; }
+    .fx-accts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .fx-acct { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 14px; background: var(--px-panel-2); border: 1px solid var(--px-line); min-width: 0; }
+    .fx-acct small { display: block; font-size: 11px; color: var(--px-mute); font-weight: 700; }
+    .fx-acct b { font: 800 15px 'JetBrains Mono', monospace; color: var(--px-text); }
+    .fx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); flex-shrink: 0; }
+    .fx-card { max-width: 620px; }
+    .fx-avail { font-size: 12px; color: var(--px-dim); } .fx-avail b { font-family: 'JetBrains Mono', monospace; color: var(--px-up); }
+    .fx-link { font-size: 12.5px; font-weight: 700; color: var(--px-accent); }
+    .fx-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .fx-m .dp-mt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fx-unit { font-style: normal; font-size: 13px; font-weight: 800; color: var(--px-mute); }
+    .fx-in-wrap { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border-radius: 14px; background: var(--px-panel-2); border: 1.5px solid var(--px-line); }
+    .fx-in-wrap:focus-within { border-color: var(--px-accent); }
+    .fx-in-wrap i { color: var(--px-mute); }
+    .fx-in { width: 100%; min-width: 0; background: transparent; border: 0; outline: none; color: var(--px-text); font: 600 15px 'JetBrains Mono', monospace; }
+    .fx-new .fx-in { height: 50px; padding: 0 14px; border-radius: 14px; background: var(--px-panel-2); border: 1.5px solid var(--px-line); box-sizing: border-box; }
+    .fx-new .fx-in:focus { border-color: var(--px-accent); }
+    .fx-new { display: grid; gap: 8px; margin-top: 8px; } .fx-new[hidden] { display: none; }
+    .fx-saved { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--px-up) 8%, var(--px-panel-2)); border: 1px solid color-mix(in srgb, var(--px-up) 35%, transparent); }
+    .fx-saved > i { color: var(--px-up); font-size: 18px; }
+    .fx-saved small { display: block; font-size: 11px; color: var(--px-mute); font-weight: 700; }
+    .fx-saved b { display: block; font-size: 14px; color: var(--px-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fx-saved button { margin-left: auto; flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--px-accent); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--px-line); background: var(--px-panel); }
+    .fx-route { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+    .fx-side { padding: 14px; border-radius: 16px; background: var(--px-panel-2); border: 1.5px solid var(--px-line); min-width: 0; transition: border-color .2s; }
+    .fx-side small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--px-mute); margin-bottom: 10px; }
+    .fx-side-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .fx-side-row b { display: block; font-size: 15px; color: var(--px-text); }
+    .fx-side-row span[data-bal] { font: 700 13px 'JetBrains Mono', monospace; color: var(--px-dim); }
+    #trFrom { border-color: color-mix(in srgb, var(--px-accent) 55%, var(--px-line)); }
+    .fx-swap { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--px-accent); background: var(--px-panel); color: var(--px-accent); font-size: 15px; cursor: pointer; transition: transform .35s cubic-bezier(.2,.8,.2,1), background .15s; }
+    .fx-swap:hover { background: var(--px-accent-soft); } .fx-swap.spin { transform: rotate(180deg); }
+    @media (max-width: 560px) {
+        .fx-route { grid-template-columns: 1fr; gap: 0; }
+        .fx-swap { justify-self: center; margin: -10px 0; position: relative; z-index: 1; transform: rotate(90deg); }
+        .fx-swap.spin { transform: rotate(270deg); }
+        .fx-total { font-size: 30px; } .fx-head { padding: 16px; }
+        .fx-methods { grid-template-columns: 1fr; }
+        .fx-methods .dp-m { flex-direction: row; align-items: center; }
+        .fx-methods .dp-tag { position: static; margin-left: auto; }
+    }
 </style>
 {% include 'partials/promo_banner.html' %}
 <!-- LOADING SPINNER -->
@@ -271,71 +321,20 @@
 <div class="max-w-7xl mx-auto space-y-5 pb-4">
 
     <!-- ========================================== -->
-    <!-- HEADER BANNER -->
+    <!-- BALANCE HEADER -->
     <!-- ========================================== -->
-    <div class="funding-card p-5 sm:p-6 relative overflow-hidden">
-        <div class="absolute -top-20 -right-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-        <div class="relative z-10">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                <div class="flex items-center gap-4">
-                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center shadow-xl shadow-emerald-500/20">
-                        <i class="fa-solid fa-wallet text-white text-lg"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <h1 class="text-xl sm:text-2xl font-black text-white">Funding</h1>
-                    </div>
-                </div>
-
-                <div class="bg-slate-950/70 border border-slate-800/60 rounded-2xl px-5 py-4 text-center lg:text-right min-w-[180px]">
-                    <span class="text-[10px] text-slate-500 uppercase font-bold tracking-wider block mb-1">Total Net Balance</span>
-                    <span class="text-2xl font-black text-emerald-400 font-mono leading-none block">
-                        ${{ balance|default:"0.00" }}
-                    </span>
-                    <div class="flex items-center justify-center lg:justify-end gap-1.5 mt-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="text-[9px] text-slate-500 font-mono uppercase">Live Balance</span>
-                    </div>
-                </div>
+    <div class="fx-head">
+        <div class="fx-head-top">
+            <div>
+                <span class="dp-kicker">Total balance</span>
+                <div class="fx-total">${{ balance|floatformat:2|default:"0.00" }}</div>
+                <span class="fx-live"><i></i>Live</span>
             </div>
+            <div class="fx-head-ic"><i class="fa-solid fa-wallet"></i></div>
         </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- ACCOUNT BREAKDOWN -->
-    <!-- ========================================== -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        <div class="funding-card p-5 flex items-center justify-between">
-            <div class="min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exchange Account</span>
-                </div>
-                <p class="text-xl sm:text-2xl font-black text-white font-mono leading-none mt-1">
-                    ${{ exchange_balance|default:"0.00" }}
-                </p>
-                <p class="text-[10px] text-slate-500 mt-1.5">Main account · Deposits & withdrawals</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
-                <i class="fa-solid fa-building-columns text-lg"></i>
-            </div>
-        </div>
-
-        <div class="funding-card p-5 flex items-center justify-between">
-            <div class="min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                    <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
-                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Trading Account</span>
-                </div>
-                <p class="text-xl sm:text-2xl font-black text-white font-mono leading-none mt-1">
-                    ${{ trading_balance|default:"0.00" }}
-                </p>
-                <p class="text-[10px] text-slate-500 mt-1.5">For live trading operations</p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
-                <i class="fa-solid fa-chart-line text-lg"></i>
-            </div>
+        <div class="fx-accts">
+            <div class="fx-acct"><span class="fx-dot" style="--c:#f0b90b"></span><div><small>Exchange</small><b>${{ exchange_balance|floatformat:2|default:"0.00" }}</b></div></div>
+            <div class="fx-acct"><span class="fx-dot" style="--c:#0ecb81"></span><div><small>Trading</small><b>${{ trading_balance|floatformat:2|default:"0.00" }}</b></div></div>
         </div>
     </div>
 
@@ -596,65 +595,60 @@
     <!-- TAB 2: WITHDRAWAL -->
     <!-- ========================================== -->
     <div id="content-withdrawal" class="tab-content space-y-3 hidden">
-        <div class="funding-card p-5 sm:p-6 max-w-xl">
-            <div class="mb-5 pb-4 border-b border-slate-800/60">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-money-bill-transfer text-rose-400 text-sm"></i>
-                    Request Withdrawal
-                </h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Withdrawals process from your Exchange account</p>
-            </div>
+        <div class="dp-panel on fx-card">
+            <div class="dp-head"><h3><i class="fa-solid fa-arrow-up-from-bracket"></i>Withdraw</h3><span class="fx-avail">Available <b>${{ exchange_balance|floatformat:2|default:"0.00" }}</b></span></div>
 
-            <form method="POST" action="{% url 'request_withdrawal' %}" class="space-y-4">
+            <form method="POST" action="{% url 'request_withdrawal' %}" id="wdForm">
                 {% csrf_token %}
-                
-                <div>
-                    <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2">
-                        <i class="fa-solid fa-dollar-sign text-[9px] mr-1.5 text-rose-400"></i>
-                        Amount (USD)
-                    </label>
-                    <input type="number" step="0.01" name="amount" required placeholder="0.00" class="input-field">
-                    <p class="text-[10px] text-slate-500 mt-1.5">
-                        Available: <span class="text-emerald-400 font-bold font-mono">${{ exchange_balance|default:"0.00" }}</span>
-                    </p>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2">
-                        <i class="fa-solid fa-wallet text-[9px] mr-1.5 text-rose-400"></i>
-                        Withdrawal Method
-                    </label>
-                    <select name="method" class="input-field cursor-pointer" id="pxPayMethod">
-                        {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_enabled %}<option value="{{ m.key }}">{{ m.label }}</option>{% endif %}{% endfor %}
-                    </select>
+                <label class="dp-label">Send to</label>
+                <select name="method" id="pxPayMethod" class="fx-hide" tabindex="-1" aria-hidden="true">
+                    {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_enabled %}<option value="{{ m.key }}">{{ m.label }}</option>{% endif %}{% endfor %}
+                </select>
+                <div class="fx-methods" id="wdMethods">
+                    {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_enabled %}
+                    <button type="button" class="dp-m fx-m" data-pm="{{ m.key }}">
+                        {% if m.key == 'M-Pesa' %}<span class="dp-ic" style="--c:#0ecb81"><i class="fa-solid fa-mobile-screen-button"></i></span>
+                        {% elif m.key == 'Crypto' %}<span class="dp-ic" style="--c:#26a17b"><i class="fa-solid fa-coins"></i></span>
+                        {% else %}<span class="dp-ic" style="--c:#38bdf8"><i class="fa-solid fa-building-columns"></i></span>{% endif %}
+                        <span class="dp-mt"><b>{{ m.label }}</b><small>{% if m.dest %}{{ m.masked|default:m.dest }}{% elif m.key == 'M-Pesa' %}To your phone{% elif m.key == 'Crypto' %}TRON network{% else %}Any local bank{% endif %}</small></span>
+                        {% if m.dest %}<span class="dp-tag">Saved</span>{% endif %}
+                    </button>
+                    {% endif %}{% endfor %}
                 </div>
 
                 {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_enabled %}
-                <div class="px-paybox" data-pm="{{ m.key }}" hidden>
+                <div class="px-paybox fx-paybox" data-pm="{{ m.key }}" hidden>
                     {% if m.dest %}
-                    <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950/60 border border-emerald-500/30">
-                        <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                        <div class="flex-1 min-w-0"><div class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Withdraw to your saved account</div>
-                            <div class="text-sm font-bold text-white font-mono truncate">{{ m.dest }}</div></div>
-                        <button type="button" class="px-paychange text-[11px] font-bold text-indigo-300 hover:text-white px-2 py-1 rounded-lg border border-slate-700">Change</button>
+                    <div class="fx-saved">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <div class="min-w-0"><small>Withdraw to your saved {{ m.what|lower }}</small><b class="font-mono">{{ m.dest }}</b></div>
+                        <button type="button" class="px-paychange">Change</button>
                     </div>
-                    <div class="px-paynew space-y-2 mt-2" hidden>
-                        <input type="text" name="wallet_address" inputmode="{{ m.mode }}" placeholder="New {{ m.what|lower }}: {{ m.ph }}" class="input-field" autocomplete="off" disabled>
-                        <input type="password" name="password" placeholder="Your account password (needed to change it)" class="input-field" autocomplete="current-password" disabled>
-                        <p class="text-[10px] text-slate-500">For your safety, changing a withdrawal account needs your password and we'll alert you by email.</p>
+                    <div class="px-paynew fx-new" hidden>
+                        <input type="text" name="wallet_address" inputmode="{{ m.mode }}" placeholder="New {{ m.what|lower }}: {{ m.ph }}" class="fx-in" autocomplete="off" disabled>
+                        <input type="password" name="password" placeholder="Your account password (needed to change it)" class="fx-in" autocomplete="current-password" disabled>
+                        <span class="dp-fine" style="margin-top:0">For your safety, changing a withdrawal account needs your password and we'll alert you by email.</span>
                     </div>
                     {% else %}
-                    <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2"><i class="fa-solid fa-link text-[9px] mr-1.5 text-rose-400"></i> Bind your {{ m.what|lower }}</label>
-                    <input type="text" name="wallet_address" inputmode="{{ m.mode }}" required placeholder="{{ m.ph }}" class="input-field" autocomplete="off" disabled>
-                    <p class="text-[10px] text-slate-500 mt-1.5">Saved to your account, so next time you only enter the amount. You can change it any time.</p>
+                    <label class="dp-label">Your {{ m.what|lower }}</label>
+                    <div class="fx-in-wrap">{% if m.key == 'M-Pesa' %}<i class="fa-solid fa-phone"></i>{% elif m.key == 'Crypto' %}<i class="fa-solid fa-link"></i>{% else %}<i class="fa-solid fa-building-columns"></i>{% endif %}
+                        <input type="text" name="wallet_address" inputmode="{{ m.mode }}" required placeholder="{{ m.ph }}" class="fx-in" autocomplete="off" disabled></div>
+                    <span class="dp-fine">Saved to your account, so next time you only enter the amount. You can change it any time.</span>
                     {% endif %}
                 </div>
                 {% endif %}{% endfor %}
 
-                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-sm transition shadow-lg shadow-rose-600/25 flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-paper-plane text-[10px]"></i>
-                    <span>Submit Withdrawal Request</span>
-                </button>
+                <label class="dp-label" style="margin-top:16px">Amount</label>
+                <div class="dp-amount"><span>$</span><input type="number" step="0.01" min="0" name="amount" id="wdAmt" required placeholder="0.00" inputmode="decimal" aria-label="Amount in USD"><em class="fx-unit">USD</em></div>
+                <div class="dp-chips" id="wdChips">
+                    <button type="button" data-p="0.25">25%</button><button type="button" data-p="0.5">50%</button><button type="button" data-p="0.75">75%</button><button type="button" data-p="1">Max</button>
+                </div>
+                <div class="dp-sum">
+                    <div><span>You receive</span><b id="wdGet">$0.00</b></div>
+                    <div><span>Left in wallet</span><b id="wdLeft">${{ exchange_balance|floatformat:2|default:"0.00" }}</b></div>
+                </div>
+                <button type="submit" class="dp-go"><i class="fa-solid fa-paper-plane"></i> Request withdrawal</button>
+                <span class="dp-fine" style="text-align:center"><i class="fa-solid fa-shield-halved" style="color:var(--px-accent)"></i> Every withdrawal is checked by our team, then sent to you.</span>
             </form>
         </div>
 
@@ -738,61 +732,36 @@
     <!-- TAB 3: INTERNAL TRANSFER -->
     <!-- ========================================== -->
     <div id="content-transfer" class="tab-content space-y-3 hidden">
-        <div class="funding-card p-5 sm:p-6 max-w-xl">
-            <div class="mb-5 pb-4 border-b border-slate-800/60">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-right-left text-indigo-400 text-sm"></i>
-                    Transfer Between Accounts
-                </h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Move funds between Exchange and Trading accounts</p>
-                <a href="{% url 'wallet_send' %}" class="inline-flex items-center gap-1.5 mt-2 text-[12px] font-bold" style="color:var(--px-accent)"><i class="fa-solid fa-paper-plane text-[10px]"></i> Send money to another PATREOAIX user →</a>
-            </div>
+        <div class="dp-panel on fx-card">
+            <div class="dp-head"><h3><i class="fa-solid fa-right-left"></i>Transfer between accounts</h3><a href="{% url 'wallet_send' %}" class="fx-link"><i class="fa-solid fa-paper-plane"></i> Send to a user</a></div>
 
-            <form method="POST" action="{% url 'transfer_between_accounts' %}" class="space-y-4">
+            <form method="POST" action="{% url 'transfer_between_accounts' %}" id="trForm">
                 {% csrf_token %}
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2">
-                            <i class="fa-solid fa-arrow-up-from-bracket text-[9px] mr-1.5 text-indigo-400"></i>
-                            From Account
-                        </label>
-                        <select name="source_type" required class="input-field cursor-pointer">
-                            <option value="EXCHANGE">Exchange Account</option>
-                            <option value="TRADING">Trading Account</option>
-                        </select>
+                <input type="hidden" name="source_type" value="EXCHANGE">
+                <input type="hidden" name="target_type" value="TRADING">
+                <div class="fx-route">
+                    <div class="fx-side" id="trFrom">
+                        <small>From</small>
+                        <div class="fx-side-row"><span class="dp-ic" style="--c:#f0b90b"><i class="fa-solid fa-building-columns"></i></span><div><b data-name>Exchange</b><span data-bal>${{ exchange_balance|floatformat:2|default:"0.00" }}</span></div></div>
                     </div>
-                    <div>
-                        <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2">
-                            <i class="fa-solid fa-arrow-down-to-bracket text-[9px] mr-1.5 text-indigo-400"></i>
-                            To Account
-                        </label>
-                        <select name="target_type" required class="input-field cursor-pointer">
-                            <option value="TRADING">Trading Account</option>
-                            <option value="EXCHANGE">Exchange Account</option>
-                        </select>
+                    <button type="button" class="fx-swap" id="trSwap" aria-label="Swap accounts"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+                    <div class="fx-side" id="trTo">
+                        <small>To</small>
+                        <div class="fx-side-row"><span class="dp-ic" style="--c:#0ecb81"><i class="fa-solid fa-chart-line"></i></span><div><b data-name>Trading</b><span data-bal>${{ trading_balance|floatformat:2|default:"0.00" }}</span></div></div>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-2">
-                        <i class="fa-solid fa-dollar-sign text-[9px] mr-1.5 text-indigo-400"></i>
-                        Amount (USD)
-                    </label>
-                    <input type="number" step="0.01" name="amount" required placeholder="0.00" class="input-field">
+                <label class="dp-label" style="margin-top:16px">Amount</label>
+                <div class="dp-amount"><span>$</span><input type="number" step="0.01" min="0" name="amount" id="trAmt" required placeholder="0.00" inputmode="decimal" aria-label="Amount in USD"><em class="fx-unit">USD</em></div>
+                <div class="dp-chips" id="trChips">
+                    <button type="button" data-v="10">$10</button><button type="button" data-v="50">$50</button><button type="button" data-v="100">$100</button><button type="button" data-v="500">$500</button><button type="button" data-v="max">Max</button>
                 </div>
-
-                <div class="grid grid-cols-4 gap-2">
-                    <button type="button" onclick="setTransferAmount(10)" class="py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400 hover:text-white hover:border-indigo-500/40 text-[10px] font-bold transition">$10</button>
-                    <button type="button" onclick="setTransferAmount(50)" class="py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400 hover:text-white hover:border-indigo-500/40 text-[10px] font-bold transition">$50</button>
-                    <button type="button" onclick="setTransferAmount(100)" class="py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400 hover:text-white hover:border-indigo-500/40 text-[10px] font-bold transition">$100</button>
-                    <button type="button" onclick="setTransferAmount(500)" class="py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400 hover:text-white hover:border-indigo-500/40 text-[10px] font-bold transition">$500</button>
+                <div class="dp-sum">
+                    <div><span id="trFromL">Exchange after</span><b id="trFromAfter">$0.00</b></div>
+                    <div><span id="trToL">Trading after</span><b id="trToAfter" class="dp-up">$0.00</b></div>
                 </div>
-
-                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-left text-[10px]"></i>
-                    <span>Transfer Funds</span>
-                </button>
+                <button type="submit" class="dp-go"><i class="fa-solid fa-right-left"></i> <span id="trGo">Transfer</span></button>
+                <span class="dp-fine" style="text-align:center"><i class="fa-solid fa-bolt" style="color:var(--px-accent)"></i> Instant and free between your own accounts.</span>
             </form>
         </div>
     </div>
@@ -1425,6 +1394,62 @@
             .catch(() => setTimeout(() => pollMpesa(id, started), 5000));
     }
 
+    // ── withdraw tiles, % chips and transfer route ──
+    (function () {
+        const bal = { EXCHANGE: parseFloat('{{ exchange_balance|default:0|stringformat:"s" }}') || 0, TRADING: parseFloat('{{ trading_balance|default:0|stringformat:"s" }}') || 0 };
+        const money = v => '$' + (Math.max(0, v) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const sel = document.getElementById('pxPayMethod');
+        const tiles = document.querySelectorAll('#wdMethods .fx-m');
+        function pick(k) {
+            tiles.forEach(t => t.classList.toggle('on', t.dataset.pm === k));
+            if (sel && sel.value !== k) { sel.value = k; sel.dispatchEvent(new Event('change')); }
+        }
+        tiles.forEach(t => t.addEventListener('click', () => pick(t.dataset.pm)));
+        if (sel && tiles.length) pick(sel.value);
+        const wAmt = document.getElementById('wdAmt');
+        function wSum() {
+            const v = parseFloat(wAmt.value) || 0;
+            document.getElementById('wdGet').textContent = money(v);
+            document.getElementById('wdLeft').textContent = money(bal.EXCHANGE - v);
+            document.querySelectorAll('#wdChips button').forEach(b => b.classList.toggle('on', v > 0 && Math.abs(v - Math.floor(bal.EXCHANGE * b.dataset.p * 100) / 100) < 0.005));
+        }
+        if (wAmt) {
+            wAmt.addEventListener('input', wSum);
+            document.querySelectorAll('#wdChips button').forEach(b => b.addEventListener('click', () => { wAmt.value = (Math.floor(bal.EXCHANGE * b.dataset.p * 100) / 100).toFixed(2); wSum(); }));
+            wSum();
+        }
+        const f = document.getElementById('trForm');
+        if (!f) return;
+        const NAMES = { EXCHANGE: 'Exchange', TRADING: 'Trading' };
+        const amt = document.getElementById('trAmt');
+        function paint() {
+            const src = f.source_type.value, dst = f.target_type.value, v = parseFloat(amt.value) || 0;
+            [['trFrom', src], ['trTo', dst]].forEach(([id, k]) => {
+                const el = document.getElementById(id);
+                el.querySelector('[data-name]').textContent = NAMES[k];
+                el.querySelector('[data-bal]').textContent = money(bal[k]);
+                const ic = el.querySelector('.dp-ic');
+                ic.style.setProperty('--c', k === 'EXCHANGE' ? '#f0b90b' : '#0ecb81');
+                ic.innerHTML = k === 'EXCHANGE' ? '<i class="fa-solid fa-building-columns"></i>' : '<i class="fa-solid fa-chart-line"></i>';
+            });
+            document.getElementById('trFromL').textContent = NAMES[src] + ' after';
+            document.getElementById('trToL').textContent = NAMES[dst] + ' after';
+            document.getElementById('trFromAfter').textContent = money(bal[src] - v);
+            document.getElementById('trToAfter').textContent = money(bal[dst] + Math.min(v, bal[src]));
+            document.getElementById('trGo').textContent = v > 0 ? 'Transfer ' + money(v) + ' to ' + NAMES[dst] : 'Transfer';
+            document.querySelectorAll('#trChips button').forEach(b => b.classList.toggle('on', v > 0 && (b.dataset.v === 'max' ? Math.abs(v - bal[src]) < 0.005 : v === +b.dataset.v)));
+        }
+        document.getElementById('trSwap').addEventListener('click', e => {
+            const a = f.source_type.value; f.source_type.value = f.target_type.value; f.target_type.value = a;
+            e.currentTarget.classList.toggle('spin'); paint();
+        });
+        document.querySelectorAll('#trChips button').forEach(b => b.addEventListener('click', () => {
+            amt.value = b.dataset.v === 'max' ? bal[f.source_type.value].toFixed(2) : b.dataset.v; paint();
+        }));
+        amt.addEventListener('input', paint);
+        paint();
+    })();
+
     // ── Added: amount checks against the real balances, live KES, history filter / CSV ──
     (function () {
         const bal = { EXCHANGE: parseFloat('{{ exchange_balance|default:0|stringformat:"s" }}') || 0, TRADING: parseFloat('{{ trading_balance|default:0|stringformat:"s" }}') || 0 };
@@ -1462,13 +1487,6 @@
         });
         const tForm = document.querySelector('form[action="{% url 'transfer_between_accounts' %}"]');
         if (tForm) {
-            const max = document.createElement('button');
-            max.type = 'button';
-            max.className = 'py-2 rounded-lg bg-slate-950/60 border border-slate-800 text-slate-400 hover:text-white text-[10px] font-bold transition';
-            max.textContent = 'Max';
-            max.addEventListener('click', () => { tForm.amount.value = bal[tForm.source_type.value].toFixed(2); });
-            const quick = tForm.querySelector('.grid-cols-4');
-            if (quick) { quick.classList.replace('grid-cols-4', 'grid-cols-5'); quick.appendChild(max); }
             tForm.addEventListener('submit', e => {
                 const v = parseFloat(tForm.amount.value), src = tForm.source_type.value;
                 if (src === tForm.target_type.value) { e.preventDefault(); return showToast('Choose two different accounts.', 'warn'); }
