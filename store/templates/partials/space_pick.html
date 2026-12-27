@@ -1,56 +1,85 @@
-{% comment %}Trade / AI Scanner / Learn chooser on the login and signup forms (store/spaces.py). Inside the <form>: posts "space".{% endcomment %}
+{% comment %}Trade / AI Scanner / Learn chooser on the login and signup forms (store/spaces.py). Inside the <form>: posts "space".
+  login  (default): a slim row of three tiles, "Open in", placed just above the Sign in button.
+  signup=True     : three cards that sell each side, with what it costs in one quiet line.{% endcomment %}
 <style>
-  .sp-pick { display: grid; gap: 8px; margin-bottom: 4px; }
   .sp-pick input { position: absolute; opacity: 0; pointer-events: none; }
-  .sp-pick label { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; padding: 12px 40px 12px 12px; border-radius: 14px; cursor: pointer;
-                   background: #090d16; border: 1.5px solid #1e293b; transition: border-color .15s, background .15s, transform .15s; text-align: left; }
-  .sp-pick label:hover { transform: translateY(-1px); border-color: #334155; }
-  .sp-pick .ic { grid-row: span 3; width: 38px; height: 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; align-self: start; }
-  .sp-pick b { font-size: 14px; color: #fff; font-weight: 800; }
-  .sp-pick small { font-size: 11.5px; color: #94a3b8; line-height: 1.4; }
-  .sp-pick .req { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .sp-pick .req em { font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: #111827; color: #cbd5e1; border: 1px solid #1f2937; }
-  .sp-pick .req em.free { background: rgba(14,203,129,.12); color: #34d399; border-color: rgba(14,203,129,.3); }
-  .sp-pick .tick { position: absolute; top: 50%; right: 12px; margin-top: -10px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: transparent; }
-  .sp-pick .learn .ic { background: rgba(56,189,248,.14); color: #38bdf8; }
-  .sp-pick .trade .ic { background: rgba(245,179,1,.14); color: #f5b301; }
-  .sp-pick .scan .ic { background: rgba(168,85,247,.16); color: #c084fc; }
-  .sp-pick input:checked + label.learn { border-color: #38bdf8; background: rgba(56,189,248,.08); }
-  .sp-pick input:checked + label.trade { border-color: #f5b301; background: rgba(245,179,1,.08); }
-  .sp-pick input:checked + label.scan { border-color: #c084fc; background: rgba(168,85,247,.08); }
-  .sp-pick input:checked + label.learn .tick { background: #38bdf8; border-color: #38bdf8; color: #0b0e14; }
-  .sp-pick input:checked + label.trade .tick { background: #f5b301; border-color: #f5b301; color: #0b0e14; }
-  .sp-pick input:checked + label.scan .tick { background: #c084fc; border-color: #c084fc; color: #0b0e14; }
-  .sp-pick input:focus-visible + label { outline: 2px solid #f5b301; outline-offset: 2px; }
   .sp-q { display: block; font-size: 10px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 8px; }
-  html.light .sp-pick label { background: #fff; border-color: #e2e8f0; } html.light .sp-pick b { color: #0f172a; }
-  html.light .sp-pick .req em { background: #f1f5f9; color: #334155; border-color: #e2e8f0; }
-  html.light .sp-pick .req em.free { background: rgba(14,203,129,.1); color: #047857; }
+  .sp-pick label { position: relative; cursor: pointer; border: 1.5px solid #1e293b; background: #090d16; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; }
+  .sp-pick label:hover { transform: translateY(-1px); border-color: #334155; }
+  .sp-pick .ic { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sp-pick .trade { --c: #f5b301; --cs: rgba(245,179,1,.14); --ink: #1a1200; }
+  .sp-pick .scan  { --c: #c084fc; --cs: rgba(168,85,247,.16); --ink: #1e0b33; }
+  .sp-pick .learn { --c: #38bdf8; --cs: rgba(56,189,248,.14); --ink: #04202e; }
+  .sp-pick .ic { background: var(--cs); color: var(--c); }
+  .sp-pick input:checked + label { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, #090d16); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 10%, transparent); }
+  .sp-pick input:checked + label .ic { background: var(--c); color: var(--ink); }
+  .sp-pick input:focus-visible + label { outline: 2px solid #f5b301; outline-offset: 2px; }
+
+  /* login: three tiles in a row */
+  .sp-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sp-row label { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 14px; text-align: center; }
+  .sp-row .ic { width: 34px; height: 34px; border-radius: 11px; font-size: 14px; }
+  .sp-row b { font-size: 12.5px; color: #fff; font-weight: 800; line-height: 1.1; }
+  .sp-row small { font-size: 10.5px; color: #94a3b8; line-height: 1.2; }
+
+  /* signup: cards */
+  .sp-cards { display: grid; gap: 8px; }
+  .sp-cards label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 13px 14px; border-radius: 16px; text-align: left; }
+  .sp-cards .ic { width: 42px; height: 42px; border-radius: 13px; font-size: 17px; }
+  .sp-cards b { display: block; font-size: 14.5px; color: #fff; font-weight: 800; }
+  .sp-cards small { display: block; font-size: 12px; color: #94a3b8; line-height: 1.45; margin-top: 2px; }
+  .sp-cards .cost { display: block; font-size: 11px; font-weight: 700; color: var(--c); margin-top: 5px; }
+  .sp-cards .tick { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #334155; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: transparent; }
+  .sp-cards input:checked + label .tick { background: var(--c); border-color: var(--c); color: var(--ink); }
+  .sp-foot { font-size: 11px; color: #64748b; margin-top: 8px; }
+
+  html.light .sp-pick label { background: #fff; border-color: #e2e8f0; }
+  html.light .sp-pick input:checked + label { background: color-mix(in srgb, var(--c) 8%, #fff); }
+  html.light .sp-pick b { color: #0f172a; } html.light .sp-pick small { color: #64748b; }
+  html.light .sp-pick .trade { --c: #c98a00; } html.light .sp-pick .scan { --c: #9333ea; } html.light .sp-pick .learn { --c: #0284c7; }
+  html.light .sp-pick input:checked + label .ic, html.light .sp-cards input:checked + label .tick { color: #fff; }
 </style>
+{% if signup %}
 <div>
-  <span class="sp-q">{% if signup %}What do you want to do first?{% else %}Where do you want to go?{% endif %}</span>
-  <div class="sp-pick" role="radiogroup">
+  <span class="sp-q">What do you want to do first?</span>
+  <div class="sp-pick sp-cards" role="radiogroup" aria-label="What do you want to do first?">
     <div>
       <input type="radio" name="space" id="sp-trade" value="trade" {% if space != 'learn' and space != 'scan' %}checked{% endif %}>
-      <label for="sp-trade" class="trade"><span class="tick"><i class="fa-solid fa-check"></i></span>
-        <span class="ic"><i class="fa-solid fa-chart-line"></i></span><b>Trade</b>
-        <small>Deposit, trade gold, forex and crypto, withdraw. Like any broker.</small>
-        <span class="req"><em class="free">Free</em><em>No plan needed</em><em>ID check to withdraw</em></span></label>
+      <label for="sp-trade" class="trade"><span class="ic"><i class="fa-solid fa-chart-line"></i></span>
+        <span><b>Trade the markets</b><small>Gold, forex and crypto on live prices, with a pro terminal in your pocket.</small><span class="cost">Free to trade · no subscription</span></span>
+        <span class="tick"><i class="fa-solid fa-check"></i></span></label>
     </div>
     <div>
       <input type="radio" name="space" id="sp-scan" value="scan" {% if space == 'scan' %}checked{% endif %}>
-      <label for="sp-scan" class="scan"><span class="tick"><i class="fa-solid fa-check"></i></span>
-        <span class="ic"><i class="fa-solid fa-bolt"></i></span><b>AI Scanner</b>
-        <small>The AI reads a market and gives entry, stop and targets.</small>
-        <span class="req"><em>Pay per scan with M-Pesa</em><em>or a Trader plan</em></span></label>
+      <label for="sp-scan" class="scan"><span class="ic"><i class="fa-solid fa-bolt"></i></span>
+        <span><b>Let the AI read the chart</b><small>Direction, entry, stop and two targets for any market, in seconds.</small><span class="cost">Pay per scan with M-Pesa · or any plan</span></span>
+        <span class="tick"><i class="fa-solid fa-check"></i></span></label>
     </div>
     <div>
       <input type="radio" name="space" id="sp-learn" value="learn" {% if space == 'learn' %}checked{% endif %}>
-      <label for="sp-learn" class="learn"><span class="tick"><i class="fa-solid fa-check"></i></span>
-        <span class="ic"><i class="fa-solid fa-graduation-cap"></i></span><b>Learn trading</b>
-        <small>Academy, practice games and the chart coach.</small>
-        <span class="req"><em class="free">First lessons free</em><em>Academy plan for every course</em></span></label>
+      <label for="sp-learn" class="learn"><span class="ic"><i class="fa-solid fa-graduation-cap"></i></span>
+        <span><b>Learn to trade</b><small>Short lessons, practice games and a coach that shows you what to look for.</small><span class="cost">Start free</span></span>
+        <span class="tick"><i class="fa-solid fa-check"></i></span></label>
     </div>
   </div>
-  {% if signup %}<p style="font-size:11px;color:#64748b;margin-top:8px">Trading is always free.{% if trial_days %} Your {{ trial_days }}-day Pro trial also gives unlimited scans and every course.{% endif %} Switch sides any time from the top bar.</p>{% endif %}
+  <p class="sp-foot">You get all three. Switch any time from the top bar.</p>
 </div>
+{% else %}
+<div>
+  <span class="sp-q">Open in</span>
+  <div class="sp-pick sp-row" role="radiogroup" aria-label="Open in">
+    <div>
+      <input type="radio" name="space" id="sp-trade" value="trade" {% if space != 'learn' and space != 'scan' %}checked{% endif %}>
+      <label for="sp-trade" class="trade"><span class="ic"><i class="fa-solid fa-chart-line"></i></span><b>Trade</b><small>Live markets</small></label>
+    </div>
+    <div>
+      <input type="radio" name="space" id="sp-scan" value="scan" {% if space == 'scan' %}checked{% endif %}>
+      <label for="sp-scan" class="scan"><span class="ic"><i class="fa-solid fa-bolt"></i></span><b>AI Scanner</b><small>Signals in seconds</small></label>
+    </div>
+    <div>
+      <input type="radio" name="space" id="sp-learn" value="learn" {% if space == 'learn' %}checked{% endif %}>
+      <label for="sp-learn" class="learn"><span class="ic"><i class="fa-solid fa-graduation-cap"></i></span><b>Learn</b><small>Lessons &amp; practice</small></label>
+    </div>
+  </div>
+</div>
+{% endif %}

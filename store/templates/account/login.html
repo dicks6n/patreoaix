@@ -45,11 +45,11 @@
         <section class="px-auth-hero" aria-hidden="false">
             <div class="px-flux px-flux-hero" aria-hidden="true"><img class="px-flux-gif" src="{% static 'store/img/patreoaix-ai.gif' %}" alt=""><canvas data-px-flux></canvas></div>
             <h2>Trade gold with an AI that reads <span>every candle.</span></h2>
-            <p>Live AI signals, MT5 accounts, funded challenges and a wallet that takes crypto, card and P2P.</p>
+            <p>Live markets, an AI that reads the chart for you, and an academy that takes you from your first lesson to your first trade.</p>
             <ul>
-                <li><i class="fa-solid fa-bolt"></i>AI signals graded A+ to B, with entry, stop and target</li>
-                <li><i class="fa-solid fa-chart-line"></i>MT5-style terminal on phone and laptop</li>
-                <li><i class="fa-solid fa-wallet"></i>Deposit with USDT, card or P2P</li>
+                <li><i class="fa-solid fa-chart-line"></i>Trade gold, forex and crypto on live prices, free</li>
+                <li><i class="fa-solid fa-bolt"></i>AI scans with entry, stop and two targets, in seconds</li>
+                <li><i class="fa-solid fa-wallet"></i>Fund with mobile money, USDT or P2P</li>
             </ul>
         </section>
         <div class="w-full max-w-md">
@@ -64,8 +64,8 @@
                     
                     <div class="text-center mb-6">
                         {% include 'partials/auth_flux.html' %}
-                        <h2 class="text-2xl font-bold text-white tracking-wide">Welcome Back</h2>
-                        <p class="text-xs text-slate-400 mt-1">Sign in to access your AI trading dashboard</p>
+                        <h2 class="text-2xl font-bold text-white tracking-wide">Welcome back</h2>
+                        <p class="text-xs text-slate-400 mt-1">Your markets, your AI scans and your lessons are waiting.</p>
                     </div>
 
                     <!-- Login Method Toggle Tabs -->
@@ -97,7 +97,6 @@
                     <!-- Login Form -->
                     <form method="POST" action="{% url 'account_login' %}" class="space-y-4">
                         {% csrf_token %}
-                        {% include 'partials/space_pick.html' %}
                         {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
 
                         <!-- Email / Username Input Group -->
@@ -112,7 +111,7 @@
                                            name="login" 
                                            id="input-login"
                                            class="w-full bg-[#090d16] border border-slate-800 rounded-xl py-3 pl-10 pr-4 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition font-mono" 
-                                           placeholder="Enter your username or email">
+                                           placeholder="Username or email">
                                 </div>
                             </div>
                         </div>
@@ -148,15 +147,17 @@
                                 <input type="password" 
                                        name="password" 
                                        class="w-full bg-[#090d16] border border-slate-800 rounded-xl py-3 pl-10 pr-4 text-xs text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition font-mono" 
-                                       placeholder="Enter your password" 
+                                       placeholder="Your password" 
                                        required>
                             </div>
                         </div>
 
+                        {% include 'partials/space_pick.html' %}
+
                         <!-- Submit Button -->
                         <button type="submit" 
                                 class="w-full py-3 px-4 mt-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Account
+                            <i class="fa-solid fa-right-to-bracket"></i> Log in
                         </button>
                     </form>
 
