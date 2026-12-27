@@ -1,14 +1,16 @@
 # store/spaces.py
 """
-Two sides of one website: LEARN (Academy, practice, chart coach, news explained) and TRADE (wallet, terminal,
-signals, bots, funded). Picked on the login / signup page and switched any time from the header.
+Three sides of one website, picked on the login / signup page and switched any time from the header:
+  TRADE  like a broker: wallet, terminal, P2P, funded. Free, no plan needed.
+  SCAN   the AI Scanner and signals: pay per scan with M-Pesa or the wallet (store/scan_pay.py), or a plan.
+  LEARN  Academy, practice, chart coach: first lessons free, the Academy plan opens everything.
 
 The choice is saved on UserProfile.space and in a cookie (so the login page remembers it before you sign in).
 Each side has its own home, sidebar and phone bar; nothing is locked: a link to the other side always works.
 """
-SPACES = ('learn', 'trade')
+SPACES = ('trade', 'scan', 'learn')
 COOKIE = 'px_space'
-HOME = {'learn': '/academy/', 'trade': '/'}
+HOME = {'learn': '/academy/', 'trade': '/', 'scan': '/scanner/'}
 
 
 def clean(v):
@@ -18,6 +20,14 @@ def clean(v):
 
 def of(request):
     """The visitor's side: saved choice, else cookie, else 'learn' for students (start card), else 'trade'."""
+    hit = getattr(request, '_px_space', None)
+    if hit:
+        return hit
+    request._px_space = _of(request)
+    return request._px_space
+
+
+def _of(request):
     user = getattr(request, 'user', None)
     if user is not None and user.is_authenticated:
         from .models import UserProfile
@@ -34,6 +44,7 @@ def save(request, user, space, response=None):
     space = clean(space)
     if not space:
         return ''
+    request._px_space = space
     if user is not None and user.is_authenticated:
         from .models import UserProfile
         UserProfile.objects.update_or_create(user=user, defaults={'space': space})

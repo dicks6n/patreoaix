@@ -709,7 +709,9 @@
         .sp-sw a:hover { color: var(--px-text); }
         .sp-sw a.on.learn { background: #38bdf8; color: #06202c; }
         .sp-sw a.on.trade { background: var(--px-accent); color: var(--px-accent-ink, #0b0e14); }
-        .sp-side { display: flex; margin: 0 0 10px; } .sp-side .sp-sw { width: 100%; } .sp-side .sp-sw a { flex: 1; justify-content: center; }
+        .sp-sw a.on.scan { background: #c084fc; color: #1e0b33; }
+        .sp-side { display: flex; margin: 0 0 10px; } .sp-side .sp-sw { width: 100%; } .sp-side .sp-sw a { flex: 1; justify-content: center; padding: 0 6px; gap: 5px; font-size: 12px; }
+        @media (min-width: 768px) { .sp-side { display: none; } }
         body.space-learn .nav-grp[data-grp="wallet"], body.space-learn .nav-grp[data-grp="trade"], body.space-learn .nav-grp[data-grp="auto"],
         body.space-learn .nav-grp[data-grp="funded"], body.space-learn .nav-grp[data-grp="portfolio"],
         body.space-learn .nav-top { display: none; }
@@ -717,6 +719,8 @@
         body:not(.space-learn) .px-dock-learn { display: none; }
         body.space-learn .px-dock-trade { display: none; }
         body.space-learn .sub-cta { border-color: #38bdf8; }
+        body.space-trade #sideNav .sub-cta { display: none; }       /* the Trade side is free: no plan prompt */
+        body.space-scan .sub-cta { border-color: #c084fc; }
         .px-tab {
             position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; min-width: 0; height: 100%;
             color: var(--px-mute); text-decoration: none; -webkit-tap-highlight-color: transparent; border-radius: 999px; transition: color .2s ease;
@@ -856,6 +860,11 @@
         </div>
 
         <nav class="flex-1 overflow-y-auto no-scrollbar px-3 py-4 space-y-1" id="sideNav">
+            {% if user.is_authenticated %}<div class="sp-side"><div class="sp-sw" aria-label="Side of the site">
+                <a href="{% url 'switch_space' 'trade' %}" class="trade{% if px_space != 'learn' and px_space != 'scan' %} on{% endif %}"><i class="fa-solid fa-chart-line"></i> Trade</a>
+                <a href="{% url 'switch_space' 'scan' %}" class="scan{% if px_space == 'scan' %} on{% endif %}"><i class="fa-solid fa-bolt"></i> Scanner</a>
+                <a href="{% url 'switch_space' 'learn' %}" class="learn{% if px_space == 'learn' %} on{% endif %}"><i class="fa-solid fa-graduation-cap"></i> Learn</a>
+            </div></div>{% endif %}
             {% if trial_available %}
             <form method="post" action="{% url 'start_trial' %}">{% csrf_token %}
                 <button type="submit" class="sub-cta w-full text-left"><i class="fa-solid fa-crown"></i><span><b>Try Pro free · {{ trial_days }} days</b></span><i class="fa-solid fa-chevron-right sub-cta-go"></i></button>
@@ -912,8 +921,9 @@
             </div>
 
             {% if user.is_authenticated %}<div class="hidden md:flex ml-3"><div class="sp-sw" aria-label="Side of the site">
+                <a href="{% url 'switch_space' 'trade' %}" class="trade{% if px_space != 'learn' and px_space != 'scan' %} on{% endif %}" title="Deposit, trade and withdraw: free"><i class="fa-solid fa-chart-line"></i> Trade</a>
+                <a href="{% url 'switch_space' 'scan' %}" class="scan{% if px_space == 'scan' %} on{% endif %}" title="AI Scanner: pay per scan or a plan"><i class="fa-solid fa-bolt"></i> Scanner</a>
                 <a href="{% url 'switch_space' 'learn' %}" class="learn{% if px_space == 'learn' %} on{% endif %}" title="Academy, practice and the chart coach"><i class="fa-solid fa-graduation-cap"></i> Learn</a>
-                <a href="{% url 'switch_space' 'trade' %}" class="trade{% if px_space != 'learn' %} on{% endif %}" title="Terminal, signals, wallet and bots"><i class="fa-solid fa-chart-line"></i> Trade</a>
             </div></div>{% endif %}
             <div class="ml-auto flex items-center gap-2">
                 <div class="hidden xl:block">
@@ -1118,9 +1128,15 @@
             <a href="{% url 'academy_practice' %}" class="px-tab px-tab-main {% if u == 'academy_practice' %}active{% endif %}" aria-label="Practice"><span class="px-tab-ic" style="background:#38bdf8"><i class="fa-solid fa-gamepad"></i></span><span class="sr">Practice</span></a>
             <a href="{% url 'academy_cheatsheet' %}" class="px-tab {% if u == 'academy_cheatsheet' %}active{% endif %}"><i class="fa-solid fa-file-lines"></i><span class="sr">Cheat sheets</span><span class="px-dot"></span></a>
             <a href="{% url 'switch_space' 'trade' %}" class="px-tab" title="Switch to Trade"><i class="fa-solid fa-chart-line"></i><span class="sr">Switch to Trade</span><span class="px-dot"></span></a>
+        {% elif user.is_authenticated and px_space == 'scan' %}
+            <a href="{% url 'market_overview' %}" class="px-tab {% if u == 'market_overview' %}active{% endif %}"><i class="fa-solid fa-earth-americas"></i><span class="sr">Overview</span><span class="px-dot"></span></a>
+            <a href="{% url 'price_alerts' %}" class="px-tab {% if u == 'price_alerts' %}active{% endif %}"><i class="fa-solid fa-bell"></i><span class="sr">Alerts</span><span class="px-dot"></span></a>
+            <a href="{% url 'scanner' %}" class="px-tab px-tab-main {% if u == 'scanner' %}active{% endif %}" aria-label="Scanner"><span class="px-tab-ic"><i class="fa-solid fa-bolt"></i></span><span class="sr">Scanner</span></a>
+            <a href="{% url 'trade' %}" class="px-tab {% if px_section == 'trade' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i><span class="sr">Trade</span><span class="px-dot"></span></a>
+            <button type="button" onclick="toggleSidebar()" class="px-tab"><i class="fa-solid fa-grip"></i><span class="sr">More</span><span class="px-dot"></span></button>
         {% elif user.is_authenticated %}
             <a href="{% url 'dashboard' %}" class="px-tab {% if px_section == 'home' %}active{% endif %}"><i class="fa-solid fa-house"></i><span class="sr">Home</span><span class="px-dot"></span></a>
-            <a href="{% url 'market_overview' %}" class="px-tab {% if px_section == 'markets' or px_section == 'news' %}active{% endif %}"><i class="fa-solid fa-chart-simple"></i><span class="sr">Markets</span><span class="px-dot"></span></a>
+            <a href="{% url 'p2p' %}" class="px-tab {% if u|slice:':3' == 'p2p' %}active{% endif %}"><i class="fa-solid fa-people-arrows"></i><span class="sr">P2P</span><span class="px-dot"></span></a>
             <a href="{% url 'trade' %}" class="px-tab {% if px_section == 'trade' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i><span class="sr">Trade</span><span class="px-dot"></span></a>
             <a href="{% url 'funding_deposit' %}" class="px-tab {% if px_section == 'wallet' %}active{% endif %}"><i class="fa-solid fa-circle-dollar-to-slot"></i><span class="sr">Funding</span><span class="px-dot"></span></a>
             <button type="button" onclick="toggleSidebar()" class="px-tab {% if px_section == 'portfolio' or px_section == 'account' or px_section == 'funded' or px_section == 'learn' %}active{% endif %}"><i class="fa-solid fa-grip"></i><span class="sr">More</span><span class="px-dot"></span></button>

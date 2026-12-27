@@ -62,6 +62,12 @@ def _money(v):
 def faq_items():
     """[(section, [(question, answer), …]), …] — answers are plain text, 1–4 sentences, direct first."""
     f = _facts()
+    try:
+        from . import scan_pay
+        _p = scan_pay.packs(usd=False)
+        scan_from = _p[0]['kes'] if _p else None
+    except Exception:
+        scan_from = None
     split = ' or '.join(f'{s}%' for s in f.get('prop_split', [])) if f.get('prop_split') else None
     about = [
         ("What is PATREOAIX?",
@@ -72,9 +78,13 @@ def faq_items():
          "Beginner and experienced traders who want AI signals with clear entry, stop loss and targets, a phone-first "
          "terminal, and an easy way to fund an account with local money such as M-Pesa."),
         ("Is PATREOAIX free?",
-         "Yes, there is a free Starter plan: the terminal, live prices, the AI chart scanner, the economic calendar, demo "
-         "accounts and the trading academy. Paid Pro and VIP plans add every signal and a funded account; funded "
-         "challenges and P2P trades have their own fee, shown before you pay."),
+         "Trading is free: open an account, deposit, trade and withdraw with no subscription, like any broker. The AI "
+         "Scanner is separate: pay per scan with M-Pesa or your wallet" + (f", from KES {scan_from}" if scan_from else '') +
+         ", or take a Trader, Pro or VIP plan for unlimited scans and signals. The first academy lessons are free too; "
+         "funded challenges and P2P trades have their own fee, shown before you pay."),
+        ("Do I need a subscription to trade?",
+         "No. Trading on PATREOAIX needs no plan: you only need a funded wallet, and an ID check before your first withdrawal. "
+         "Plans are only for the AI Scanner, signals, bots and the full academy."),
         ("Does PATREOAIX have an app?",
          "Yes. Android users can install the APK from the download page, and iPhone or iPad users can add PATREOAIX to "
          "the Home Screen from Safari; it then opens full screen like an app."),

@@ -210,6 +210,11 @@
         .nl-tier ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; font-size: 14px; }
         .nl-tier li i { color: var(--px-up); width: 20px; }
         .nl-tier .nl-btn { margin-top: auto; width: 100%; }
+        .nl-scanpay { display: flex; align-items: center; gap: 14px; padding: 16px 20px; margin: -14px 0 18px; border-color: color-mix(in srgb, var(--px-accent) 45%, var(--px-line)); }
+        .nl-scanpay > i { width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; background: var(--px-accent-soft); color: var(--nl-gold); display: inline-flex; align-items: center; justify-content: center; }
+        .nl-scanpay b { display: block; font-size: 15px; } .nl-scanpay small { display: block; font-size: 13px; color: var(--px-dim); margin-top: 2px; }
+        .nl-scanpay em { margin-left: auto; font-style: normal; font-weight: 700; font-size: 14px; color: var(--px-accent); white-space: nowrap; }
+        @media (max-width: 600px) { .nl-scanpay { flex-wrap: wrap; } .nl-scanpay em { margin-left: 56px; } }
 
         /* steps */
         .nl-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
@@ -289,6 +294,7 @@
                     <a href="#platform" class="nl-btn line">See how it works</a>
                 </div>
                 <div class="nl-perks">
+                    <span><i class="fa-solid fa-circle-check"></i>Trading is free, no plan needed</span>
                     <span><i class="fa-solid fa-crown"></i>{{ trial_days }} days of Pro free</span>
                     {% if bonus_on %}<span><i class="fa-solid fa-gift"></i>{{ bonus_pct }}% first-deposit bonus</span>{% endif %}
                     <span><i class="fa-solid fa-shield-halved"></i>Negative balance protection</span>
@@ -473,7 +479,8 @@
 
     <section id="pricing" class="nl-sec alt">
         <div class="nl-wrap rv">
-            <div class="nl-h c"><span class="nl-eye">Pricing</span><h2>Start free. Upgrade when you're ready.</h2><p>{{ trial_days }} days of Pro free when you sign up. Cancel any time.</p></div>
+            <div class="nl-h c"><span class="nl-eye">Pricing</span><h2>Trading is free. Pay only for the AI.</h2><p>Deposit and trade with no plan. Plans unlock unlimited AI scans, signals and bots. {{ trial_days }} days of Pro free when you sign up.</p></div>
+            {% if scan_from %}<a href="{% url 'signup' %}?space=scan" class="nl-card nl-scanpay"><i class="fa-solid fa-bolt"></i><span><b>No plan? Pay per scan.</b><small>Scan any market from KES {{ scan_from }} with M-Pesa. Unused scans never expire.</small></span><em>Try the scanner <i class="fa-solid fa-arrow-right"></i></em></a>{% endif %}
             <div class="nl-prices">
                 {% for t in tiers %}
                 <div class="nl-card nl-tier{% if t.key == 'pro' %} pop{% endif %}">
@@ -510,7 +517,7 @@
     <section id="faq" class="nl-sec alt">
         <div class="nl-wrap rv" style="max-width:800px">
             <div class="nl-h c"><span class="nl-eye">FAQ</span><h2>Questions</h2></div>
-            <div class="nl-card px-faq open"><h4>Is there a free plan? <i class="fa-solid fa-chevron-down"></i></h4><p>Yes. Starter is free: the terminal, live prices, the AI chart scanner, the academy and the economic calendar. Pro and VIP add every signal and a funded account.</p></div>
+            <div class="nl-card px-faq open"><h4>Do I need a subscription to trade? <i class="fa-solid fa-chevron-down"></i></h4><p>No. Trading is free, like any broker: deposit, trade and withdraw with no plan. The AI Scanner is separate: pay per scan with M-Pesa{% if scan_from %} from KES {{ scan_from }}{% endif %}, or take a plan for unlimited scans.</p></div>
             <div class="nl-card px-faq"><h4>How do I deposit and withdraw? <i class="fa-solid fa-chevron-down"></i></h4><p>{% if mpesa_enabled %}Deposit with M-Pesa, USDT (TRC20) or P2P. Withdrawals go to M-Pesa, USDT or bank after a review.{% else %}Deposit with USDT (TRC20) or P2P with local money. Withdrawals go to USDT or bank after a review.{% endif %}</p></div>
             <div class="nl-card px-faq"><h4>I'm new to trading. Where do I start? <i class="fa-solid fa-chevron-down"></i></h4><p>Start in the academy and practise on a practice account. When you're ready, follow the AI signals with small sizes first.</p></div>
             <div class="nl-card px-faq"><h4>Can I lose more than I deposit? <i class="fa-solid fa-chevron-down"></i></h4><p>No. Negative balance protection means your balance never goes below zero.</p></div>

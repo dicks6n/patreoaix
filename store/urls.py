@@ -6,7 +6,7 @@ from . import mt5_messages
 from . import pwa
 from .membership import members_only, auto_trading_only   # signals: Pro / VIP only · Starter trades manually
 from . import p2p_views, wallet_views, applock, security
-from . import public_pages, practice_views
+from . import public_pages, practice_views, scan_views
 from store.views import cryptomus_verify , landing_page_view , connect_ctrader
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
@@ -227,7 +227,7 @@ urlpatterns = [
     path('api/notifications/read-all/', site_views.api_notifications_read_all, name='api_notifications_read_all'),
     path('api/market/overview/', site_views.api_market_overview, name='api_market_overview'),
     path('api/ai-scan/', members_only(site_views.api_ai_scan), name='api_ai_scan'),
-    path('api/ai-scan/<str:symbol>/', members_only(site_views.api_ai_scan_detail), name='api_ai_scan_detail'),
+    path('api/ai-scan/<str:symbol>/', scan_views.open_scan_or_members(site_views.api_ai_scan_detail), name='api_ai_scan_detail'),
     path('api/signals/confluence/', members_only(site_views.api_signal_confluence), name='api_signal_confluence'),
     path('api/indicators/<str:symbol>/', members_only(site_views.api_indicators), name='api_indicators'),
     path('api/signals/alerts/', members_only(site_views.api_signal_alerts), name='api_signal_alerts'),
@@ -338,6 +338,11 @@ urlpatterns = [
     path('rewards/surveys/', views.survey_rewards_view, name='survey_rewards'),
     path('welcome/', views.welcome, name='welcome'),
     path('space/<str:space>/', views.switch_space, name='switch_space'),
+    # AI Scanner side: pay per scan with M-Pesa or the wallet, or unlimited on a plan (store/scan_pay.py)
+    path('scanner/', scan_views.scanner_page, name='scanner'),
+    path('api/scanner/status/', scan_views.api_status, name='scanner_status'),
+    path('api/scanner/run/', scan_views.api_run, name='scanner_run'),
+    path('api/scanner/buy/', scan_views.api_buy, name='scanner_buy'),
     path('rewards/claim/<int:reward_id>/', views.claim_survey_reward, name='claim_survey_reward'),
     path('subscription/', views.subscription_billing, name='subscription_billing'),
     path('subscription/trial/', views.start_trial_view, name='start_trial'),

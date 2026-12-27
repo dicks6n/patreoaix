@@ -52,6 +52,9 @@ SECTIONS = [
     ('funded', 'Funded', 'fa-trophy', [
         ('funded', 'Challenges', ('funded_*',), ''),
     ]),
+    ('scan', 'Scanner', 'fa-bolt', [
+        ('scanner', 'Scanner', (), ''),
+    ]),
     ('learn', 'Learn', 'fa-graduation-cap', [
         ('academy', 'Academy', ('academy_course', 'academy_topic', 'academy_lesson'), ''),
         ('academy_practice', 'Practice', (), ''),
@@ -72,20 +75,39 @@ SECTIONS = [
 ]
 
 # The sidebar: only the essentials, by name. Every other page is a tab inside its section.
+# Each side of the site (store/spaces.py) has its own list. Trade is a plain broker: no scanner, no plan prompts.
 # (label, icon, url_name, section key)
-SIDEBAR = [
-    ('Home', 'fa-house', 'dashboard', 'home'),
-    ('Funding', 'fa-circle-dollar-to-slot', 'funding_deposit', 'wallet'),
-    ('Trade', 'fa-chart-line', 'trade', 'trade'),
-    ('AI Signal Generator', 'fa-bolt', 'digits_trading', 'markets'),
-    ('Market Overview', 'fa-earth-americas', 'market_overview', 'markets'),
-    ('Portfolio', 'fa-briefcase', 'portfolio', 'portfolio'),
-    ('P2P', 'fa-people-arrows', 'p2p', 'wallet'),
-    ('Funded', 'fa-trophy', 'funded', 'funded'),
-    ('News', 'fa-newspaper', 'news_sentiment', 'news'),
-    ('Learn', 'fa-graduation-cap', 'academy', 'learn'),
-    ('Account', 'fa-user', 'profile', 'account'),
-]
+SIDEBAR = {
+    'trade': [
+        ('Home', 'fa-house', 'dashboard', 'home'),
+        ('Funding', 'fa-circle-dollar-to-slot', 'funding_deposit', 'wallet'),
+        ('Trade', 'fa-chart-line', 'trade', 'trade'),
+        ('Portfolio', 'fa-briefcase', 'portfolio', 'portfolio'),
+        ('P2P', 'fa-people-arrows', 'p2p', 'wallet'),
+        ('Funded', 'fa-trophy', 'funded', 'funded'),
+        ('News', 'fa-newspaper', 'news_sentiment', 'news'),
+        ('Account', 'fa-user', 'profile', 'account'),
+    ],
+    'scan': [
+        ('AI Scanner', 'fa-bolt', 'scanner', 'scan'),
+        ('Market Overview', 'fa-earth-americas', 'market_overview', 'markets'),
+        ('AI Signal Generator', 'fa-wand-magic-sparkles', 'digits_trading', 'markets'),
+        ('Alerts', 'fa-bell', 'price_alerts', 'markets'),
+        ('News', 'fa-newspaper', 'news_sentiment', 'news'),
+        ('Funding', 'fa-circle-dollar-to-slot', 'funding_deposit', 'wallet'),
+        ('Plans', 'fa-crown', 'subscription_billing', 'account'),
+        ('Account', 'fa-user', 'profile', 'account'),
+    ],
+    'learn': [
+        ('Academy', 'fa-graduation-cap', 'academy', 'learn'),
+        ('Practice', 'fa-gamepad', 'academy_practice', 'learn'),
+        ('Chart coach', 'fa-camera', 'chart_ai', 'learn'),
+        ('Cheat sheets', 'fa-file-lines', 'academy_cheatsheet', 'learn'),
+        ('News', 'fa-newspaper', 'news_sentiment', 'news'),
+        ('Plans', 'fa-crown', 'subscription_billing', 'account'),
+        ('Account', 'fa-user', 'profile', 'account'),
+    ],
+}
 
 ADMIN = ('admin', 'Admin', 'fa-gauge', [
     ('admin_dashboard_hub', 'Hub', (), ''),
@@ -152,7 +174,12 @@ def nav(request):
     match = getattr(request, 'resolver_match', None)
     name = match.url_name if match else ''
     sec, page = find_section(name, staff)
-    side = [{'label': l, 'icon': i, 'name': n, 'sec': k, 'url': _url(n)} for l, i, n, k in SIDEBAR]
+    try:
+        from .spaces import of as _space
+        space = _space(request) if user and user.is_authenticated else 'trade'
+    except Exception:
+        space = 'trade'
+    side = [{'label': l, 'icon': i, 'name': n, 'sec': k, 'url': _url(n)} for l, i, n, k in SIDEBAR.get(space) or SIDEBAR['trade']]
     if staff:
         side.append({'label': 'Admin', 'icon': 'fa-gauge', 'name': 'admin_dashboard_hub', 'sec': 'admin', 'url': _url('admin_dashboard_hub')})
     side = [x for x in side if x['url']]

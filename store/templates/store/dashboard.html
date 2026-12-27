@@ -393,10 +393,9 @@
                 <button type="button" onclick="hmMore(false);openModal('withdrawal-modal')"><i class="fa-solid fa-arrow-up"></i>Withdraw</button>
                 <a href="{% url 'p2p' %}"><i class="fa-solid fa-people-arrows"></i>P2P</a>
                 <a href="{% url 'ai_gold_page' %}"><i class="fa-solid fa-bolt"></i>AI Gold</a>
-                <a href="{% url 'live_signals' %}"><i class="fa-solid fa-signal"></i>Signals</a>
                 <a href="{% url 'copy_trading' %}"><i class="fa-solid fa-copy"></i>Copy</a>
                 <a href="{% url 'funded' %}"><i class="fa-solid fa-trophy"></i>Funded</a>
-                <a href="{% url 'market_overview' %}"><i class="fa-solid fa-magnifying-glass-chart"></i>Scanner</a>
+                <a href="{% url 'scanner' %}"><i class="fa-solid fa-magnifying-glass-chart"></i>AI Scanner</a>
                 <a href="{% url 'price_alerts' %}"><i class="fa-solid fa-bell"></i>Alerts</a>
                 <a href="{% url 'academy' %}"><i class="fa-solid fa-graduation-cap"></i>Academy</a>
                 <a href="{% url 'portfolio' %}"><i class="fa-solid fa-briefcase"></i>Portfolio</a>
@@ -514,7 +513,7 @@
         <div id="px-markets" class="mb-list">
             <div class="p-4 space-y-3"><div class="px-skel h-8"></div><div class="px-skel h-8"></div><div class="px-skel h-8"></div></div>
         </div>
-        <a href="{% url 'market_overview' %}" class="mb-more">View all markets <i class="fa-solid fa-chevron-right"></i></a>
+        <a href="{% url 'trade' %}" class="mb-more">Trade all markets <i class="fa-solid fa-chevron-right"></i></a>
     </section>
     </div>
 

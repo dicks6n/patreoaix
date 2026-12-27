@@ -32,7 +32,8 @@ class UserProfile(models.Model):
     payout_accounts = models.JSONField(default=dict, blank=True)   # saved withdrawal accounts (store/payouts.py)
     p2p_unlocked_at = models.DateTimeField(null=True, blank=True)    # staff lifted a P2P buying pause: older cancels no longer count
     goal = models.CharField(max_length=10, blank=True)               # start card: learn | part | pro | funded | skip
-    space = models.CharField(max_length=6, blank=True, default='')       # learn | trade: which side of the site (store/spaces.py)
+    space = models.CharField(max_length=6, blank=True, default='')       # learn | trade | scan: which side of the site (store/spaces.py)
+    scan_credits = models.PositiveIntegerField(default=0)            # pay-per-scan credits bought with M-Pesa or the wallet (store/scan_pay.py)
     pass_tier = models.CharField(max_length=12, blank=True)          # reward pass: days of a plan won in Rewards
     pass_until = models.DateTimeField(null=True, blank=True)
     p2p_fee_off_pct = models.PositiveSmallIntegerField(default=0)    # reward: P2P fee discount …
@@ -614,6 +615,20 @@ class PaymentRequest(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.transaction_type} ${self.amount} ({self.payment_method})"
+
+class ScanUnlock(models.Model):
+    """One paid scan: the full AI analysis of one market stays open until `until` (store/scan_pay.py)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='scan_unlocks')
+    symbol = models.CharField(max_length=12)
+    until = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['user', 'symbol', 'until'])]
+
+    def __str__(self):
+        return f"{self.user} · {self.symbol} until {self.until:%Y-%m-%d %H:%M}"
+
 
 class MpesaPayment(models.Model):
     payment_request = models.OneToOneField(PaymentRequest, on_delete=models.CASCADE, related_name='mpesa_details', null=True, blank=True)

@@ -3456,6 +3456,20 @@ function showAutoExecutionBanner(symbol, lots, direction) {
 async function autoExecuteFromScanner() {
     const params = new URLSearchParams(window.location.search);
     const symbolParam = params.get('execute');
+    // ?symbol=XAUUSD (AI Scanner "Trade" button): only open that market, never place an order
+    const viewSym = (params.get('symbol') || '').toUpperCase();
+    if (viewSym && !symbolParam) {
+        let n = 0;
+        const t = setInterval(() => {
+            const sel = document.getElementById('order-symbol');
+            if (sel && [...sel.options].some(o => o.value === viewSym)) {
+                clearInterval(t);
+                sel.value = viewSym; sel.dispatchEvent(new Event('change', { bubbles: true }));
+                currentSelectedSymbol = viewSym;
+            } else if (++n > 30) clearInterval(t);
+        }, 300);
+        return;
+    }
     const lotsParam = parseFloat(params.get('lots')) || null;
     const directionParam = params.get('direction');
     const slParam = params.get('sl');

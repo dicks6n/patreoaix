@@ -371,6 +371,12 @@ else:  #
 
 MPESA_CALLBACK_URL = os.getenv('MPESA_CALLBACK_URL', f'{SITE_URL}/account-operations/funding/payment-methods/deposit/mpesa-callback/')  #
 
+# Pay-per-scan (store/scan_pay.py): on by itself once the M-Pesa keys are in .env; MPESA_SCANS_ENABLED=0 turns it off
+MPESA_SCANS_ENABLED = os.getenv('MPESA_SCANS_ENABLED', '1' if (MPESA_CONSUMER_KEY and MPESA_PASSKEY and MPESA_SHORTCODE) else '0') == '1'
+# packs as "scans:KES,…" e.g. "1:50,5:200,20:600"
+SCAN_PACKS = os.getenv('SCAN_PACKS', '1:50,5:200,20:600')
+SCAN_UNLOCK_HOURS = int(os.getenv('SCAN_UNLOCK_HOURS', '4'))
+
 # =============================================
 # LOGGING CONFIGURATION
 # =============================================

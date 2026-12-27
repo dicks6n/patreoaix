@@ -167,6 +167,9 @@ def landing_page_view(request):
     try:  # product facts only (fees, splits, leverage), never user counts or signal results
         from . import aeo
         context['f'] = aeo._facts()
+        from . import scan_pay
+        _p = scan_pay.packs(usd=False)
+        context['scan_from'] = _p[0]['kes'] if _p else None
         if context['f'].get('prop_sizes'):
             context['f']['prop_max'] = f"${context['f']['prop_sizes'][1]:,}"
     except Exception as e:
@@ -205,7 +208,9 @@ def _usd_kes_rate():
             return rate
     except Exception as e:
         logger.warning(f"USD/KES rate fetch failed: {e}")
-    return cache.get('fx:usdkes:last') or Decimal('130.00')
+    rate = cache.get('fx:usdkes:last') or Decimal('130.00')
+    cache.set('fx:usdkes', rate, 120)          # don't wait on Yahoo again on every page for the next 2 minutes
+    return rate
 
 
 def _deposit_response(request, success, message, redirect_to='funding_deposit', extra=None):
@@ -470,6 +475,8 @@ def signup_view(request):
         if space == 'learn' and not after:                # a learner goes straight to the Academy
             UserProfile.objects.filter(user=auth_user).update(goal='learn')
             resp = redirect('/academy/')
+        elif space == 'scan' and not after:               # came for the AI Scanner: straight to it
+            resp = redirect('/scanner/')
         else:                                             # traders pick how they trade (part-time / pro / funded)
             resp = redirect(reverse('welcome') + (f'?next={after}' if after else ''))
         spaces.save(request, auth_user, space, resp)
@@ -1201,6 +1208,11 @@ def mpesa_callback(request):
                     payment_req.status = 'APPROVED'
                     payment_req.processed = True
                     payment_req.save()
+
+                    from . import scan_pay
+                    if scan_pay.is_scan_payment(payment_req):       # pay-per-scan: credits, never wallet money
+                        scan_pay.paid_by_mpesa(payment_req, receipt_number)
+                        return JsonResponse({"ResultCode": 0, "ResultDesc": "Success"})
 
                     if payment_req.transaction_type.startswith('SUB_'):
                         tier_name = payment_req.transaction_type.split('_')[1].lower()
