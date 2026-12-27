@@ -31,7 +31,8 @@ AUTO_TRADING_MSG = 'Automated trading is for Pro and VIP members. Upgrade to unl
 
 
 TRIAL_TIER = 'pro_trial'          # the free trial: Pro features, ends by itself
-TRIAL_DAYS = 7
+from django.conf import settings as _settings
+TRIAL_DAYS = int(getattr(_settings, 'TRIAL_DAYS', 0) or 0)   # 0 = no free trial at signup
 
 
 def tier_of(user):
@@ -114,7 +115,7 @@ def grant_pass(user, tier, days, title='', message=''):
 def trial_available(user):
     from .models import UserProfile
     p = UserProfile.objects.filter(user=user).first()
-    return bool(user.is_authenticated and sub_rank(user) == 0 and not user.is_staff and not (p and p.trial_used))
+    return bool(TRIAL_DAYS > 0 and user.is_authenticated and sub_rank(user) == 0 and not user.is_staff and not (p and p.trial_used))
 
 
 def start_trial(user, days=None):
@@ -122,7 +123,9 @@ def start_trial(user, days=None):
     from datetime import timedelta
     from django.utils import timezone
     from .models import UserProfile, Notification
-    days = days or TRIAL_DAYS
+    days = TRIAL_DAYS if days is None else days
+    if not days or days <= 0:
+        return False
     p, _ = UserProfile.objects.get_or_create(user=user)
     if p.trial_used or (p.is_active_subscription and p.subscription_tier != TRIAL_TIER):
         return False

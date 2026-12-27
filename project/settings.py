@@ -373,6 +373,8 @@ MPESA_CALLBACK_URL = os.getenv('MPESA_CALLBACK_URL', f'{SITE_URL}/account-operat
 
 # pawaPay (store/pawapay.py) sends the M-Pesa PIN prompt when PAWAPAY_API_TOKEN is set; it is used before Daraja.
 # Callback URL to enter in the pawaPay Dashboard (Deposits): {SITE_URL}/api/pawapay/callback/
+# Free Pro trial at signup: 0 = off (TRIAL_DAYS=7 in .env brings it back). Referral invite gifts are separate.
+TRIAL_DAYS = int(os.getenv('TRIAL_DAYS', '0') or 0)
 PAWAPAY_API_TOKEN = os.getenv('PAWAPAY_API_TOKEN', '')
 PAWAPAY_ENV = os.getenv('PAWAPAY_ENV', 'sandbox').strip().lower()          # sandbox | live
 PAWAPAY_PROVIDER = os.getenv('PAWAPAY_PROVIDER', 'MPESA_KEN')

@@ -468,7 +468,7 @@ def signup_view(request):
         from .membership import start_trial, TRIAL_DAYS
         from . import referral_rewards
         invited = Referral.objects.filter(referred_user=auth_user).exists() and referral_rewards.days() > 0
-        trial_days = max(TRIAL_DAYS, referral_rewards.days()) if invited else TRIAL_DAYS
+        trial_days = max(TRIAL_DAYS, referral_rewards.days()) if invited else TRIAL_DAYS   # 0 = no trial
         trial = start_trial(auth_user, days=trial_days)
         messages.success(request, f"Account created successfully! Welcome to PATREOAIX, {auth_user.username}."
                          + (f" Your free {trial_days}-day Pro {'invite gift' if invited else 'trial'} has started: every AI signal is unlocked." if trial else '')
@@ -11778,10 +11778,10 @@ def free_signals_view(request):
 @require_POST
 def start_trial_view(request):
     from .membership import start_trial, TRIAL_DAYS
-    if start_trial(request.user):
+    if TRIAL_DAYS and start_trial(request.user):
         messages.success(request, f'Your free {TRIAL_DAYS}-day Pro trial has started: every AI signal is unlocked.')
         return redirect('market_overview')
-    messages.info(request, 'The free trial was already used on this account.')
+    messages.info(request, 'The free trial was already used on this account.' if TRIAL_DAYS else 'Choose a plan to unlock Pro.')
     return redirect('subscription_billing')
 
 
@@ -11841,7 +11841,7 @@ def copy_trading_page(request):
         want_on = p.get('enabled') == 'on'
         error = None
         if want_on and not member:
-            error = 'AI Copy Trading is for Pro members. Start your free trial or subscribe to switch it on.'
+            error = 'AI Copy Trading is for Pro members. Choose a plan to switch it on.'
         elif want_on and account == 'demo' and not demo:
             error = 'Connect your Deriv demo account first.'
         elif want_on and account == 'real' and not real_ok:

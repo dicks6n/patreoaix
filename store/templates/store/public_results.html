@@ -141,12 +141,12 @@
 
     <div class="card cta">
         <h2>Get every signal live, with entry, stop and target</h2>
-        <p class="lead" style="margin:6px auto 16px">Free {{ trial_days }}-day Pro trial on sign-up.{% if bonus_on %} {{ bonus_pct }}% bonus on your first deposit.{% endif %}</p>
-        <a href="{% url 'subscribe' %}" class="hbtn gold" style="font-size:15px;padding:13px 22px"><i class="fa-solid fa-crown"></i> Start free trial</a>
+        <p class="lead" style="margin:6px auto 16px">{% if trial_days %}Free {{ trial_days }}-day Pro trial on sign-up.{% else %}Free account, trading needs no plan.{% endif %}{% if bonus_on %} {{ bonus_pct }}% bonus on your first deposit.{% endif %}</p>
+        <a href="{% url 'subscribe' %}" class="hbtn gold" style="font-size:15px;padding:13px 22px"><i class="fa-solid fa-crown"></i> {% if trial_days %}Start free trial{% else %}See plans{% endif %}</a>
     </div>
     <p class="note">Results are calculated in R: +2R means the target was twice as far as the stop. Past results do not guarantee future results. Trading forex, CFDs, synthetic indices and crypto carries a high risk of loss. Not financial advice.</p>
 </main>
-<a href="{% url 'subscribe' %}" class="mbar gold"><i class="fa-solid fa-crown"></i>&nbsp;Start free trial</a>
+<a href="{% url 'subscribe' %}" class="mbar gold"><i class="fa-solid fa-crown"></i>&nbsp;{% if trial_days %}Start free trial{% else %}See plans{% endif %}</a>
 
 {{ curve|json_script:"curve-data" }}
 <script>

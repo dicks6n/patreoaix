@@ -52,5 +52,5 @@
         <span class="req"><em class="free">First lessons free</em><em>Academy plan for every course</em></span></label>
     </div>
   </div>
-  {% if signup %}<p style="font-size:11px;color:#64748b;margin-top:8px">Trading is always free. Your {{ trial_days|default:7 }}-day Pro trial also gives unlimited scans and every course. Switch sides any time from the top bar.</p>{% endif %}
+  {% if signup %}<p style="font-size:11px;color:#64748b;margin-top:8px">Trading is always free.{% if trial_days %} Your {{ trial_days }}-day Pro trial also gives unlimited scans and every course.{% endif %} Switch sides any time from the top bar.</p>{% endif %}
 </div>

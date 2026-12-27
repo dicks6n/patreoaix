@@ -295,7 +295,7 @@
                 </div>
                 <div class="nl-perks">
                     <span><i class="fa-solid fa-circle-check"></i>Trading is free, no plan needed</span>
-                    <span><i class="fa-solid fa-crown"></i>{{ trial_days }} days of Pro free</span>
+                    {% if trial_days %}<span><i class="fa-solid fa-crown"></i>{{ trial_days }} days of Pro free</span>{% endif %}
                     {% if bonus_on %}<span><i class="fa-solid fa-gift"></i>{{ bonus_pct }}% first-deposit bonus</span>{% endif %}
                     <span><i class="fa-solid fa-shield-halved"></i>Negative balance protection</span>
                 </div>
@@ -479,7 +479,7 @@
 
     <section id="pricing" class="nl-sec alt">
         <div class="nl-wrap rv">
-            <div class="nl-h c"><span class="nl-eye">Pricing</span><h2>Trading is free. Pay only for the AI.</h2><p>Deposit and trade with no plan. Plans unlock unlimited AI scans, signals and bots. {{ trial_days }} days of Pro free when you sign up.</p></div>
+            <div class="nl-h c"><span class="nl-eye">Pricing</span><h2>Trading is free. Pay only for the AI.</h2><p>Deposit and trade with no plan. Plans unlock unlimited AI scans, signals and bots.{% if trial_days %} {{ trial_days }} days of Pro free when you sign up.{% endif %}</p></div>
             {% if scan_from %}<a href="{% url 'signup' %}?space=scan" class="nl-card nl-scanpay"><i class="fa-solid fa-bolt"></i><span><b>No plan? Pay per scan.</b><small>Scan any market from KES {{ scan_from }} with M-Pesa. Unused scans never expire.</small></span><em>Try the scanner <i class="fa-solid fa-arrow-right"></i></em></a>{% endif %}
             <div class="nl-prices">
                 {% for t in tiers %}
@@ -507,7 +507,7 @@
         <div class="nl-wrap rv">
             <div class="nl-h c"><span class="nl-eye">Get started</span><h2>Trading in three steps</h2></div>
             <div class="nl-steps">
-                <div class="nl-card nl-step"><h3>Open an account</h3><p>Free and takes under a minute. {{ trial_days }} days of Pro included.</p></div>
+                <div class="nl-card nl-step"><h3>Open an account</h3><p>Free and takes under a minute.{% if trial_days %} {{ trial_days }} days of Pro included.{% else %} No plan needed to trade.{% endif %}</p></div>
                 <div class="nl-card nl-step"><h3>Fund your wallet</h3><p>{% if mpesa_enabled %}M-Pesa, {% endif %}USDT or P2P with local money.</p></div>
                 <div class="nl-card nl-step"><h3>Trade with the AI</h3><p>Take signals yourself, or let copy trading place them for you.</p></div>
             </div>
@@ -555,7 +555,7 @@
         <div class="nl-wrap rv">
             <div class="in">
                 <h2>Your next trade starts here.</h2>
-                <p>Free account, {{ trial_days }} days of Pro included. No card needed.</p>
+                <p>Free account{% if trial_days %}, {{ trial_days }} days of Pro included{% endif %}. No card needed.</p>
                 <a href="{% url 'signup' %}" class="nl-btn gold">Open free account <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         </div>

@@ -8,7 +8,7 @@
 <ul>
   <li>Plans give access for the period shown when you pay and are not renewed automatically unless the page says so.</li>
   <li>Because signals and tools are available immediately, payments are not refundable once the plan has started, except where the law requires or the service was unavailable for a long period through our fault.</li>
-  <li>The free trial ends automatically and is never charged.</li>
+  {% if trial_days %}<li>The free trial ends automatically and is never charged.</li>{% endif %}
 </ul>
 
 <h2>Funded challenge fees</h2>
