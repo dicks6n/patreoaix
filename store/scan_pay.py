@@ -8,8 +8,9 @@ Pay per scan: the AI Scanner without a subscription.
     or from the wallet balance. Unused scans never expire.
   * Trader, Pro and VIP members (and the free trial) scan without credits; staff too.
 
-M-Pesa: the payment is a PaymentRequest with transaction_type "SCAN_<n>"; views.mpesa_callback calls
-paid_by_mpesa() once Safaricom has confirmed it, and nothing reaches the wallet.
+M-Pesa: the payment is a PaymentRequest with transaction_type "SCAN_<n>". The PIN prompt goes through pawaPay
+when PAWAPAY_API_TOKEN is set (settle_pawapay(), on its callback or when the page polls), else through Daraja
+(views.mpesa_callback, after Safaricom confirmed it). Either way paid_by_mpesa() adds scans; nothing reaches the wallet.
 """
 import logging
 from datetime import timedelta
@@ -167,6 +168,9 @@ def start_mpesa(user, key, phone):
     msisdn = format_mpesa_number(phone or '')
     if not (msisdn.isdigit() and len(msisdn) == 12 and msisdn.startswith('254')):
         raise ScanPayError('Enter your M-Pesa number, like 0712 345 678.')
+    from . import pawapay
+    if pawapay.on():
+        return _start_pawapay(user, p, msisdn)
     from django_daraja.mpesa.core import MpesaClient
     try:
         r = MpesaClient().stk_push(phone_number=msisdn, amount=int(p['kes']), account_reference=f"SCAN-{user.id}",
@@ -182,6 +186,72 @@ def start_mpesa(user, key, phone):
         MpesaPayment.objects.create(payment_request=req, merchant_request_id=r.merchant_request_id,
                                     checkout_request_id=r.checkout_request_id, amount=p['usd'], phone_number=msisdn)
     return {'checkout_id': r.checkout_request_id, 'kes': p['kes']}
+
+
+PAWA_TAG = 'PAWAPAY'
+
+
+def _start_pawapay(user, p, msisdn):
+    """pawaPay: store the depositId first (as its docs ask), then send the PIN prompt."""
+    from .models import PaymentRequest, MpesaPayment
+    from . import pawapay
+    dep = pawapay.new_id()
+    with transaction.atomic():
+        req = PaymentRequest.objects.create(user=user, amount=p['usd'], transaction_type=f"SCAN_{p['scans']}",
+                                            payment_method='M-Pesa', status='PROCESSING')
+        mp = MpesaPayment.objects.create(payment_request=req, merchant_request_id=f"{PAWA_TAG}:{int(p['kes'])}",
+                                         checkout_request_id=dep, amount=p['usd'], phone_number=msisdn)
+    try:
+        pawapay.start(dep, msisdn, p['kes'], text=f"{p['scans']} AI scans", ref=f"SCAN-{user.id}")
+    except pawapay.PawaPayError as e:
+        req.status = 'REJECTED'; req.save(update_fields=['status'])
+        mp.result_desc = str(e); mp.save(update_fields=['result_desc'])
+        raise ScanPayError(str(e))
+    return {'checkout_id': dep, 'kes': p['kes']}
+
+
+def is_pawapay(mp):
+    return bool(mp and str(mp.merchant_request_id or '').startswith(PAWA_TAG))
+
+
+def settle_pawapay(deposit_id):
+    """Ask pawaPay for the deposit and act on ITS answer (never on a callback body). Safe to call any number of
+    times: scans are added once. Returns 'completed' | 'failed' | 'pending' | None (unknown deposit)."""
+    from .models import MpesaPayment
+    from . import pawapay
+    mp = MpesaPayment.objects.filter(checkout_request_id=deposit_id).select_related('payment_request').first()
+    if not mp or not is_pawapay(mp) or not mp.payment_request:
+        return None
+    if mp.payment_request.status == 'APPROVED':
+        return 'completed'
+    if mp.payment_request.status == 'REJECTED':
+        return 'failed'
+    d = pawapay.fetch(deposit_id)
+    st = (d or {}).get('status')
+    if st not in pawapay.FINAL:
+        return 'pending'
+    want = str(mp.merchant_request_id).split(':', 1)[-1]
+    with transaction.atomic():
+        mp = MpesaPayment.objects.select_for_update().select_related('payment_request').get(pk=mp.pk)
+        req = mp.payment_request
+        if req.status in ('APPROVED', 'REJECTED'):                      # another request got here first
+            return 'completed' if req.status == 'APPROVED' else 'failed'
+        ok = (st == 'COMPLETED' and d.get('currency') == 'KES'
+              and str(d.get('amount', '')).split('.')[0] == want)
+        if st == 'COMPLETED' and not ok:
+            logger.error(f'pawaPay deposit {deposit_id} COMPLETED with {d.get("amount")} {d.get("currency")}, '
+                         f'expected {want} KES: not credited')
+        receipt = str(d.get('providerTransactionId') or '')
+        mp.result_code = 0 if ok else 1
+        mp.result_desc = 'Completed' if ok else pawapay.reason(d.get('failureReason'))
+        mp.mpesa_receipt_number = receipt
+        mp.save()
+        req.status = 'APPROVED' if ok else 'REJECTED'
+        req.processed = True
+        req.save()
+        if ok:
+            paid_by_mpesa(req, receipt)
+    return 'completed' if ok else 'failed'
 
 
 def is_scan_payment(payment_req):

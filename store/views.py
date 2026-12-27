@@ -1262,6 +1262,12 @@ def mpesa_callback(request):
 @login_required
 def check_payment_status(request, checkout_id):
     payment = get_object_or_404(MpesaPayment, checkout_request_id=checkout_id, payment_request__user=request.user)
+    from . import scan_pay
+    if scan_pay.is_pawapay(payment) and payment.payment_request and payment.payment_request.status == 'PROCESSING':
+        # no callback yet: ask pawaPay ourselves, at most every 5 s per payment
+        if cache.add(f'pawa:poll:{checkout_id}', 1, 5):
+            scan_pay.settle_pawapay(checkout_id)
+            payment.refresh_from_db(); payment.payment_request.refresh_from_db()
     pref_req = payment.payment_request
     status = pref_req.status if pref_req else 'PROCESSING'
     
@@ -1271,6 +1277,25 @@ def check_payment_status(request, checkout_id):
         return JsonResponse({'status': 'failed', 'message': payment.result_desc or 'Payment was cancelled or failed.'})
     else:
         return JsonResponse({'status': 'pending', 'message': 'Waiting for M-Pesa PIN entry...'})
+
+@csrf_exempt
+def pawapay_callback(request):
+    """pawaPay posts here when a deposit is final. The body is only a hint: settle_pawapay() asks pawaPay itself."""
+    if request.method != 'POST':
+        return HttpResponse("Method Not Allowed", status=405)
+    try:
+        dep = str(json.loads(request.body.decode('utf-8')).get('depositId') or '')
+    except (ValueError, AttributeError):
+        dep = ''
+    if re.fullmatch(r'[0-9a-fA-F-]{36}', dep):
+        from . import scan_pay
+        try:
+            scan_pay.settle_pawapay(dep)
+        except Exception:
+            logger.exception(f'pawaPay callback for {dep} failed')
+            return HttpResponse(status=500)                      # pawaPay retries for about 25 minutes
+    return JsonResponse({'ok': True})
+
 
 @login_required
 def request_deposit(request):

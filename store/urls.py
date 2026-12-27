@@ -176,6 +176,7 @@ urlpatterns = [
     path('transfer-accounts/', views.transfer_between_accounts, name='transfer_between_accounts'),
     path('payments/status/', RedirectView.as_view(url='/wallet/'), name='payment_status'),
     path('api/payment-status/<str:checkout_id>/', views.check_payment_status, name='check_payment_status'),
+    path('api/pawapay/callback/', views.pawapay_callback, name='pawapay_callback'),
     path('account-operations/funding/payment-methods/deposit', views.funding_deposit, name='funding_deposit'),
     path('account-operations/funding/payment-methods/deposit/mpesa-callback/', views.mpesa_callback, name='mpesa_callback'),
 
