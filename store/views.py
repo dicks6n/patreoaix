@@ -160,7 +160,8 @@ def landing_page_view(request):
         'pro_price': TIER_CONFIG.get('pro', {}).get('price'),
         'telegram_url': getattr(settings, 'TELEGRAM_INVITE_URL', ''),
         'support_email': settings.SUPPORT_EMAIL,
-        'mpesa_enabled': getattr(settings, 'MPESA_DEPOSITS_ENABLED', False),
+        'mpesa_enabled': __import__('store.pawapay', fromlist=['wallet_deposits_on']).wallet_deposits_on(),
+        'mpesa_payout': getattr(settings, 'MPESA_DEPOSITS_ENABLED', False),
         'support_phone': getattr(settings, 'SUPPORT_PHONE', ''),
         'support_address': getattr(settings, 'SUPPORT_ADDRESS', ''),
     }
@@ -177,6 +178,9 @@ def landing_page_view(request):
         context['f'] = {}
     return render(request, 'store/landing.html', context)
 
+
+
+MPESA_DEPOSIT_MIN, MPESA_DEPOSIT_MAX = Decimal('10'), Decimal('1900')     # as shown on the funding page
 
 
 def format_mpesa_number(phone_number):
@@ -1262,11 +1266,11 @@ def mpesa_callback(request):
 @login_required
 def check_payment_status(request, checkout_id):
     payment = get_object_or_404(MpesaPayment, checkout_request_id=checkout_id, payment_request__user=request.user)
-    from . import scan_pay
-    if scan_pay.is_pawapay(payment) and payment.payment_request and payment.payment_request.status == 'PROCESSING':
+    from . import pawapay
+    if pawapay.is_pawapay(payment) and payment.payment_request and payment.payment_request.status == 'PROCESSING':
         # no callback yet: ask pawaPay ourselves, at most every 5 s per payment
         if cache.add(f'pawa:poll:{checkout_id}', 1, 5):
-            scan_pay.settle_pawapay(checkout_id)
+            pawapay.settle(checkout_id)
             payment.refresh_from_db(); payment.payment_request.refresh_from_db()
     pref_req = payment.payment_request
     status = pref_req.status if pref_req else 'PROCESSING'
@@ -1280,7 +1284,7 @@ def check_payment_status(request, checkout_id):
 
 @csrf_exempt
 def pawapay_callback(request):
-    """pawaPay posts here when a deposit is final. The body is only a hint: settle_pawapay() asks pawaPay itself."""
+    """pawaPay posts here when a deposit is final. The body is only a hint: pawapay.settle() asks pawaPay itself."""
     if request.method != 'POST':
         return HttpResponse("Method Not Allowed", status=405)
     try:
@@ -1288,9 +1292,9 @@ def pawapay_callback(request):
     except (ValueError, AttributeError):
         dep = ''
     if re.fullmatch(r'[0-9a-fA-F-]{36}', dep):
-        from . import scan_pay
+        from . import pawapay
         try:
-            scan_pay.settle_pawapay(dep)
+            pawapay.settle(dep)
         except Exception:
             logger.exception(f'pawaPay callback for {dep} failed')
             return HttpResponse(status=500)                      # pawaPay retries for about 25 minutes
@@ -1329,10 +1333,33 @@ def request_deposit(request):
     # M-PESA STK PUSH
     # ==========================================
     if method_val.upper() in ('MPESA', 'M-PESA'):
+        from . import pawapay
+        if not pawapay.wallet_deposits_on():
+            return _deposit_response(request, False, "M-Pesa deposits are not available right now. Use USDT or P2P.")
         if not raw_phone:
             return _deposit_response(request, False, "Phone number is required for M-Pesa deposits.")
+        if amount < MPESA_DEPOSIT_MIN or amount > MPESA_DEPOSIT_MAX:
+            return _deposit_response(request, False, f"M-Pesa deposits are ${MPESA_DEPOSIT_MIN} to ${MPESA_DEPOSIT_MAX:,}.")
+        amount = amount.quantize(Decimal('0.01'))
 
         formatted_phone = format_mpesa_number(raw_phone)
+        if not (formatted_phone.isdigit() and len(formatted_phone) == 12 and formatted_phone.startswith('254')):
+            return _deposit_response(request, False, "Enter your M-Pesa number, like 0712 345 678.")
+
+        if pawapay.on():
+            amount_kes = int(round(amount * _usd_kes_rate()))
+            try:
+                dep = pawapay.begin(request.user, amount, amount_kes, formatted_phone, 'DEPOSIT',
+                                    text='PATREOAIX deposit', ref=f"DEP-{request.user.id}")
+            except pawapay.PawaPayError as e:
+                return _deposit_response(request, False, str(e))
+            try:
+                from .sms_service import sms_service
+                sms_service.send_deposit_submitted(request.user, amount)
+            except Exception as e:
+                logger.warning(f"Deposit submitted SMS crashed: {e}")
+            return _deposit_response(request, True, f"Check your phone: enter your M-Pesa PIN to pay Ksh {amount_kes:,} (${amount} USD).",
+                                     extra={'checkout_id': dep, 'amount_kes': amount_kes})
 
         try:
             client = MpesaClient()
@@ -5304,8 +5331,10 @@ def funding_deposit(request):
         'user_deposits': user_deposits,
         'pending_withdrawals': sum(1 for w in user_withdrawals if w.status == 'PENDING'),
         'usd_kes': _usd_kes_rate(),
-        # M-Pesa is hidden on the page until MPESA_DEPOSITS_ENABLED = True in settings (the views still work)
-        'mpesa_enabled': getattr(settings, 'MPESA_DEPOSITS_ENABLED', False),
+        # M-Pesa deposits show once pawaPay (PAWAPAY_API_TOKEN) or MPESA_DEPOSITS_ENABLED is on;
+        # M-Pesa withdrawals keep their own switch, MPESA_DEPOSITS_ENABLED
+        'mpesa_enabled': __import__('store.pawapay', fromlist=['wallet_deposits_on']).wallet_deposits_on(),
+        'mpesa_payout': getattr(settings, 'MPESA_DEPOSITS_ENABLED', False),
         'payout_methods': __import__('store.payouts', fromlist=['for_template']).for_template(request.user),
     }
     from . import bonus

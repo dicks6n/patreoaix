@@ -404,7 +404,7 @@
                 {% if mpesa_enabled %}
                 <button type="button" class="dp-m" data-m="mpesa" role="tab">
                     <span class="dp-ic" style="--c:#22c55e"><i class="fa-solid fa-mobile-screen"></i></span>
-                    <span class="dp-mt"><b>M-Pesa</b><small>STK push</small></span>
+                    <span class="dp-mt"><b>M-Pesa</b><small>PIN prompt on your phone</small></span>
                     <span class="dp-tag">Instant</span>
                 </button>
                 {% endif %}
@@ -602,10 +602,10 @@
                 {% csrf_token %}
                 <label class="dp-label">Send to</label>
                 <select name="method" id="pxPayMethod" class="fx-hide" tabindex="-1" aria-hidden="true">
-                    {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_enabled %}<option value="{{ m.key }}">{{ m.label }}</option>{% endif %}{% endfor %}
+                    {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_payout %}<option value="{{ m.key }}">{{ m.label }}</option>{% endif %}{% endfor %}
                 </select>
                 <div class="fx-methods" id="wdMethods">
-                    {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_enabled %}
+                    {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_payout %}
                     <button type="button" class="dp-m fx-m" data-pm="{{ m.key }}">
                         {% if m.key == 'M-Pesa' %}<span class="dp-ic" style="--c:#0ecb81"><i class="fa-solid fa-mobile-screen-button"></i></span>
                         {% elif m.key == 'Crypto' %}<span class="dp-ic" style="--c:#26a17b"><i class="fa-solid fa-coins"></i></span>
@@ -616,7 +616,7 @@
                     {% endif %}{% endfor %}
                 </div>
 
-                {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_enabled %}
+                {% for m in payout_methods %}{% if m.key != 'M-Pesa' or mpesa_payout %}
                 <div class="px-paybox fx-paybox" data-pm="{{ m.key }}" hidden>
                     {% if m.dest %}
                     <div class="fx-saved">

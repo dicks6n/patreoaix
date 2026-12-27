@@ -376,6 +376,8 @@ MPESA_CALLBACK_URL = os.getenv('MPESA_CALLBACK_URL', f'{SITE_URL}/account-operat
 PAWAPAY_API_TOKEN = os.getenv('PAWAPAY_API_TOKEN', '')
 PAWAPAY_ENV = os.getenv('PAWAPAY_ENV', 'sandbox').strip().lower()          # sandbox | live
 PAWAPAY_PROVIDER = os.getenv('PAWAPAY_PROVIDER', 'MPESA_KEN')
+# Daraja (Safaricom direct) for wallet deposits, plan payments and M-Pesa withdrawals; pawaPay deposits don't need it
+MPESA_DEPOSITS_ENABLED = os.getenv('MPESA_DEPOSITS_ENABLED', '0') == '1'
 
 # Pay-per-scan (store/scan_pay.py): on by itself once pawaPay or the Daraja keys are in .env; MPESA_SCANS_ENABLED=0 turns it off
 MPESA_SCANS_ENABLED = os.getenv('MPESA_SCANS_ENABLED', '1' if (PAWAPAY_API_TOKEN or (MPESA_CONSUMER_KEY and MPESA_PASSKEY and MPESA_SHORTCODE)) else '0') == '1'
